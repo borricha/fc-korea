@@ -1,0 +1,406 @@
+/**
+ * FC 꼬레아 매니저 — 구글 시트 연결용 Apps Script
+ *
+ * 하는 일
+ *  - 사이트가 시트 데이터를 읽고(load) 저장(save)할 수 있게 웹 앱 주소를 열어 줌
+ *  - 보기는 링크만 있으면 누구나, 수정은 운영진 코드(EDIT_KEY)가 있어야 함
+ *    (보기에도 코드를 걸고 싶으면 스크립트 속성에 VIEW_KEY를 추가)
+ *  - 시트를 직접 고치면 버전(rev)이 올라가서, 사이트가 오래된 데이터로 덮어쓰지 못하게 막음
+ *
+ * 설치 순서는 README.md 참고. 요약:
+ *  1) 시트에서 확장 프로그램 → Apps Script → 이 파일 내용을 붙여넣고 저장
+ *  2) 함수 목록에서 setup 실행 (처음에 권한 승인) → 실행 로그에 운영진 코드가 나옴
+ *  3) 배포 → 새 배포 → 웹 앱, 실행 사용자: 나, 액세스 권한: 모든 사용자 → 나온 /exec 주소를 config.js에 넣기
+ *  코드를 고친 뒤에는 배포 관리 → 수정(연필) → 새 버전으로 다시 배포해야 반영돼요.
+ */
+
+const TAB = { players: '선수', matches: '경기', att: '출석', lineups: '스쿼드', teams: '상대팀', meta: '설정' };
+
+const B4 = ['LB', 'LCB', 'RCB', 'RB', 'GK'], B3 = ['LCB', 'CB', 'RCB', 'GK'];
+const FORMS = {
+  '4231': { name: '4-2-3-1', keys: ['ST', 'LW', 'RW', 'CAM', 'LCM', 'RCM'].concat(B4) },
+  '433': { name: '4-3-3', keys: ['ST', 'LW', 'RW', 'LCM', 'RCM', 'CDM'].concat(B4) },
+  '442': { name: '4-4-2', keys: ['LS', 'RS', 'LM', 'LCM', 'RCM', 'RM'].concat(B4) },
+  '4411': { name: '4-4-1-1', keys: ['ST', 'SS', 'LM', 'LCM', 'RCM', 'RM'].concat(B4) },
+  '4141': { name: '4-1-4-1', keys: ['ST', 'LM', 'LCM', 'RCM', 'RM', 'CDM'].concat(B4) },
+  '4312': { name: '4-3-1-2', keys: ['LS', 'RS', 'CAM', 'LCM', 'RCM', 'CDM'].concat(B4) },
+  '343': { name: '3-4-3', keys: ['ST', 'LW', 'RW', 'LWB', 'LCM', 'RCM', 'RWB'].concat(B3) },
+  '352': { name: '3-5-2', keys: ['LS', 'RS', 'LWB', 'LCM', 'RCM', 'RWB', 'CDM'].concat(B3) },
+  '3412': { name: '3-4-1-2', keys: ['LS', 'RS', 'CAM', 'LWB', 'LCM', 'RCM', 'RWB'].concat(B3) },
+  '532': { name: '5-3-2', keys: ['LS', 'RS', 'LCM', 'CM', 'RCM', 'LWB', 'LCB', 'CB', 'RCB', 'RWB', 'GK'] }
+};
+// 선수 포지션 코드. 예전 시트의 '공격/미드/수비/키퍼'도 읽을 수 있게 맞춰 둠
+const POS_CODES = ['ST', 'LW', 'RW', 'CAM', 'LM', 'RM', 'CM', 'CDM', 'LB', 'CB', 'RB', 'GK'];
+const OLD_POS = { '공격': 'ST', '미드': 'CM', '수비': 'CB', '키퍼': 'GK', '골키퍼': 'GK', FW: 'ST', MF: 'CM', DF: 'CB' };
+const TYPE_KO = { member: '회원', merc: '용병' };
+
+/* ------------------------------------------------------------------ 웹 앱 */
+
+function doGet() {
+  return json_({ ok: true, msg: 'FC 꼬레아 매니저 API가 동작 중이에요.' });
+}
+
+function doPost(e) {
+  let p = {};
+  try {
+    p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  } catch (err) {
+    return json_({ ok: false, error: 'bad_json' });
+  }
+  const props = PropertiesService.getScriptProperties();
+  const VIEW = props.getProperty('VIEW_KEY') || '';
+  const EDIT = props.getProperty('EDIT_KEY') || '';
+  const key = String(p.key || '');
+  const canEdit = EDIT !== '' && key === EDIT;
+  const canView = canEdit || VIEW === '' || key === VIEW;
+
+  try {
+    if (p.action === 'load') {
+      if (!canView) return json_({ ok: false, error: 'auth' });
+      return json_({ ok: true, canEdit: canEdit, rev: getRev_(), state: readState_() });
+    }
+    if (p.action === 'save') {
+      if (!canEdit) return json_({ ok: false, error: 'auth' });
+      const lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+      try {
+        const rev = getRev_();
+        if (String(p.rev) !== String(rev)) {
+          return json_({ ok: false, error: 'conflict', canEdit: true, rev: rev, state: readState_() });
+        }
+        writeState_(p.state);
+        return json_({ ok: true, rev: setRev_(rev + 1) });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+    return json_({ ok: false, error: 'unknown_action' });
+  } catch (err) {
+    return json_({ ok: false, error: String((err && err.message) || err) });
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** 시트를 사람이 직접 고치면 버전을 올림 (스크립트가 쓴 변경에는 실행되지 않음) */
+function onEdit(e) {
+  try {
+    const name = e.range.getSheet().getName();
+    if (name === TAB.meta) return;
+    if (Object.keys(TAB).map(function (k) { return TAB[k]; }).indexOf(name) < 0) return;
+    setRev_(getRev_() + 1);
+  } catch (err) {}
+}
+
+/** 처음 한 번 실행: 탭 만들기 + 운영진 코드 만들기 */
+function setup() {
+  Object.keys(TAB).forEach(function (k) { sheet_(TAB[k]); });
+  const m = getMeta_();
+  if (!('rev' in m)) setMeta_('rev', 0);
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('EDIT_KEY')) props.setProperty('EDIT_KEY', 'admin' + randomCode_(8));
+  Logger.log('운영진 코드(수정): ' + props.getProperty('EDIT_KEY'));
+  Logger.log(props.getProperty('VIEW_KEY') ? '보기 코드: ' + props.getProperty('VIEW_KEY') : '보기는 코드 없이 링크만 있으면 돼요.');
+  Logger.log('코드를 바꾸려면 프로젝트 설정 → 스크립트 속성에서 EDIT_KEY 값을 고치세요. 보기에도 코드를 걸려면 VIEW_KEY를 추가하세요.');
+}
+
+/** 설치 확인용: 시트를 읽어서 요약을 로그로 보여 줌 */
+function testRead() {
+  const s = readState_();
+  Logger.log('선수 %s명, 경기 %s개, 출석 날짜 %s개, 스쿼드 있는 경기 %s개',
+    s.players.length, s.matches.length, Object.keys(s.att).length,
+    s.matches.filter(function (m) { return m.lineup; }).length);
+}
+
+function randomCode_(n) {
+  const c = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let s = '';
+  for (let i = 0; i < n; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+  return s;
+}
+
+/* ------------------------------------------------------------------ 시트 입출력 */
+
+function sheet_(name) {
+  const ss = SpreadsheetApp.getActive();
+  return ss.getSheetByName(name) || ss.insertSheet(name);
+}
+
+function getMeta_() {
+  const v = sheet_(TAB.meta).getDataRange().getDisplayValues();
+  const m = {};
+  v.forEach(function (r) { if (String(r[0]).trim() !== '') m[String(r[0]).trim()] = r[1]; });
+  return m;
+}
+
+function setMeta_(k, val) {
+  const sh = sheet_(TAB.meta);
+  const v = sh.getDataRange().getValues();
+  for (let i = 0; i < v.length; i++) {
+    if (String(v[i][0]).trim() === k) {
+      sh.getRange(i + 1, 2).setNumberFormat('@').setValue(val);
+      return;
+    }
+  }
+  if (sh.getLastRow() === 0) sh.appendRow(['항목', '값']);
+  sh.appendRow([k, '']);
+  sh.getRange(sh.getLastRow(), 2).setNumberFormat('@').setValue(val);
+}
+
+function getRev_() {
+  return Number(getMeta_().rev) || 0;
+}
+
+function setRev_(n) {
+  setMeta_('rev', String(n));
+  setMeta_('마지막 저장', Utilities.formatDate(new Date(), SpreadsheetApp.getActive().getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm:ss'));
+  return n;
+}
+
+function readState_() {
+  const ss = SpreadsheetApp.getActive();
+  const t = {};
+  Object.keys(TAB).forEach(function (k) {
+    const sh = ss.getSheetByName(TAB[k]);
+    // 화면에 보이는 값 그대로 읽음 (날짜·시간이 자동 변환돼 있어도 아래에서 다시 맞춤)
+    t[k] = sh && sh.getLastRow() > 0 ? sh.getDataRange().getDisplayValues() : [];
+  });
+  return tablesToState(t);
+}
+
+function writeState_(st) {
+  if (!st || st.v !== 1 || !Array.isArray(st.players) || !Array.isArray(st.matches)) throw new Error('잘못된 데이터');
+  const t = stateToTables(st);
+  // 포지션 칸: 예전 드롭다운(공격/미드/수비/키퍼)을 지우고 포지션 코드 목록으로 바꿈
+  const ps = sheet_(TAB.players);
+  ps.getRange(1, 3, ps.getMaxRows(), 1).clearDataValidations();
+  writeTable_(TAB.players, t.players, []);
+  ps.getRange(2, 3, Math.max(ps.getMaxRows() - 1, 1), 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(POS_CODES, true).setAllowInvalid(true).build());
+  writeTable_(TAB.matches, t.matches, [2, 3]);
+  writeTable_(TAB.att, t.att, 'header');
+  writeTable_(TAB.lineups, t.lineups, [2]);
+  writeTable_(TAB.teams, t.teams, []);
+  setMeta_('draft', t.draft);
+}
+
+/** 표 하나를 통째로 다시 씀. 서식(색, 너비)은 그대로 두고 값만 바꿈 */
+function writeTable_(name, values, textCols) {
+  const sh = sheet_(name);
+  const w = Math.max.apply(null, values.map(function (r) { return r.length; }).concat([1]));
+  const rows = values.map(function (r) { const x = r.slice(); while (x.length < w) x.push(''); return x; });
+  const lr = sh.getLastRow(), lc = sh.getLastColumn();
+  if (lr > 0 && lc > 0) sh.getRange(1, 1, lr, lc).clearContent();
+  if (sh.getMaxColumns() < w) sh.insertColumnsAfter(sh.getMaxColumns(), w - sh.getMaxColumns());
+  // 날짜·시간 칸이 날짜형으로 자동 변환되지 않도록 일반 텍스트 서식
+  if (textCols === 'header') {
+    sh.getRange(1, 1, 1, w).setNumberFormat('@');
+  } else {
+    if (sh.getMaxRows() < rows.length + 300) sh.insertRowsAfter(sh.getMaxRows(), rows.length + 300 - sh.getMaxRows());
+    textCols.forEach(function (c) { sh.getRange(1, c, rows.length + 300, 1).setNumberFormat('@'); });
+  }
+  sh.getRange(1, 1, rows.length, w).setValues(rows);
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, w).setFontWeight('bold');
+}
+
+/* ------------------------------------------------------------------ 변환 (시트 표 ↔ 사이트 데이터)
+ * 아래 함수들은 시트 서비스를 쓰지 않아서 따로 테스트할 수 있어요. */
+
+function str_(v) { return String(v == null ? '' : v).trim(); }
+function pad_(n) { return ('0' + Number(n)).slice(-2); }
+
+/** '2026-10-03', '2026. 10. 3', '2026/10/3', '10/3'(올해) → '2026-10-03' */
+function normDate_(v) {
+  const x = str_(v);
+  if (!x) return '';
+  let m = x.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  if (m) return m[1] + '-' + pad_(m[2]) + '-' + pad_(m[3]);
+  m = x.match(/^(\d{1,2})\s*[\/.]\s*(\d{1,2})\.?$/);
+  if (m) return new Date().getFullYear() + '-' + pad_(m[1]) + '-' + pad_(m[2]);
+  return '';
+}
+
+/** '10-12'를 입력했는데 날짜(2026. 10. 12)로 바뀐 경우 원래 글자로 되돌림 */
+function normTime_(v) {
+  const x = str_(v);
+  const m = x.match(/^\d{4}\D+(\d{1,2})\D+(\d{1,2})\D*$/);
+  if (m) return Number(m[1]) + '-' + Number(m[2]);
+  return x;
+}
+
+function normAtt_(v) {
+  const x = str_(v);
+  if (/^[oO○◯]$/.test(x)) return 'O';
+  if (/^[xX×✕]$/.test(x)) return 'X';
+  return x;
+}
+
+function posKey_(v) {
+  const x = str_(v);
+  if (POS_CODES.indexOf(x.toUpperCase()) >= 0) return x.toUpperCase();
+  return OLD_POS[x] || OLD_POS[x.toUpperCase()] || '';
+}
+
+/** 'LB, CDM' → ['LB', 'CDM'] (최대 2개) */
+function subsKey_(v, main) {
+  const out = [];
+  str_(v).split(/[,\s\/·]+/).forEach(function (x) {
+    const k = posKey_(x);
+    if (k && k !== main && out.indexOf(k) < 0) out.push(k);
+  });
+  return out.slice(0, 2);
+}
+
+function formKey_(v) {
+  const k = str_(v).replace(/\D/g, '');
+  return FORMS[k] ? k : '';
+}
+
+/** '김태민 2, 정재민 1' → {김태민: 2, 정재민: 1} */
+function parseCounts_(v) {
+  const o = {};
+  str_(v).split(/[,\n·]/).forEach(function (x) {
+    const m = x.trim().match(/^(.+?)\s*(\d+)?$/);
+    if (!m) return;
+    const n = m[1].trim();
+    if (!n) return;
+    o[n] = (o[n] || 0) + (m[2] ? Number(m[2]) : 1);
+  });
+  return o;
+}
+
+function countsText_(o) {
+  return Object.keys(o || {}).map(function (n) { return n + ' ' + o[n]; }).join(', ');
+}
+
+function result_(m) {
+  if (m.gf == null || m.ga == null || m.gf === '' || m.ga === '') return '예정';
+  return +m.gf > +m.ga ? '승' : +m.gf < +m.ga ? '패' : '무';
+}
+
+function tablesToState(t) {
+  const body = function (a) {
+    return (a || []).slice(1).filter(function (r) { return r.some(function (c) { return str_(c) !== ''; }); });
+  };
+
+  const players = body(t.players).map(function (r) {
+    const pos = posKey_(r[2]);
+    return { name: str_(r[0]), type: str_(r[1]) === '용병' ? 'merc' : 'member', pos: pos, subs: subsKey_(r[4], pos), memo: str_(r[3]) };
+  }).filter(function (p) { return p.name; });
+
+  const matches = [];
+  (t.matches || []).slice(1).forEach(function (r, i) {
+    if (!r.some(function (c) { return str_(c) !== ''; })) return;
+    const date = normDate_(r[1]);
+    if (!date) return;
+    const gf = str_(r[5]), ga = str_(r[6]);
+    matches.push({
+      id: str_(r[0]) || ('r' + (i + 2) + '-' + date),
+      date: date, time: normTime_(r[2]), venue: str_(r[3]), opp: str_(r[4]),
+      gf: gf === '' || isNaN(Number(gf)) ? null : Number(gf),
+      ga: ga === '' || isNaN(Number(ga)) ? null : Number(ga),
+      goals: parseCounts_(r[8]), assists: parseCounts_(r[9]), lineup: null
+    });
+  });
+
+  const att = {};
+  const A = t.att || [];
+  if (A.length) {
+    const head = A[0].map(function (h, j) { return j === 0 ? '' : normDate_(h); });
+    head.forEach(function (d) { if (d) att[d] = att[d] || {}; });
+    A.slice(1).forEach(function (r) {
+      const n = str_(r[0]);
+      if (!n) return;
+      head.forEach(function (d, j) {
+        if (!d) return;
+        const v = normAtt_(r[j]);
+        if (v) att[d][n] = v;
+      });
+    });
+  }
+
+  const byId = {};
+  matches.forEach(function (m) { byId[m.id] = m; });
+  const seen = {};
+  body(t.lineups).forEach(function (r) {
+    const m = byId[str_(r[0])];
+    const q = parseInt(str_(r[3]), 10) - 1;
+    const f = formKey_(r[4]);
+    const k = str_(r[5]).toUpperCase();
+    const who = str_(r[6]);
+    if (!m || !(q >= 0 && q < 4) || !f) return;
+    if (!m.lineup) m.lineup = [0, 1, 2, 3].map(function () { return { f: '4231', s: FORMS['4231'].keys.map(function () { return []; }) }; });
+    const Q = m.lineup[q];
+    const tag = m.id + '#' + q;
+    if (!seen[tag]) { seen[tag] = 1; Q.f = f; Q.s = FORMS[f].keys.map(function () { return []; }); }
+    const i = FORMS[Q.f].keys.indexOf(k);
+    if (i < 0) return;
+    Q.s[i] = who ? who.split('/').map(function (x) { return x.trim(); }).filter(String).slice(0, 2) : [];
+  });
+
+  const teams = {};
+  body(t.teams).forEach(function (r) {
+    const n = str_(r[0]);
+    if (n) teams[n] = { age: str_(r[1]), kit: str_(r[2]), phone: str_(r[3]), memo: str_(r[4]) };
+  });
+
+  const meta = {};
+  (t.meta || []).forEach(function (r) { if (str_(r[0])) meta[str_(r[0])] = r[1]; });
+  let draft = null;
+  try { draft = JSON.parse(meta.draft || 'null'); } catch (err) { draft = null; }
+
+  // 출석표에만 있는 이름은 회원으로 추가
+  const known = {};
+  players.forEach(function (p) { known[p.name] = 1; });
+  Object.keys(att).sort().forEach(function (d) {
+    Object.keys(att[d]).forEach(function (n) {
+      if (!known[n]) { known[n] = 1; players.push({ name: n, type: 'member', pos: '', subs: [], memo: '' }); }
+    });
+  });
+
+  return { v: 1, players: players, att: att, matches: matches, teams: teams, draft: draft };
+}
+
+function stateToTables(st) {
+  const players = [['이름', '구분', '주포지션', '메모', '부포지션']].concat(st.players.map(function (p) {
+    return [p.name, TYPE_KO[p.type] || '회원', p.pos || '', p.memo || '', (p.subs || []).join(', ')];
+  }));
+
+  const ms = st.matches.slice().sort(function (a, b) {
+    return (String(a.date) + ' ' + String(a.time || '')).localeCompare(String(b.date) + ' ' + String(b.time || ''));
+  });
+  const matches = [['ID', '일자', '시간', '구장', '상대', '득점', '실점', '결과', '득점자', '어시스트']].concat(ms.map(function (m) {
+    return [m.id, m.date, String(m.time || ''), m.venue || '', m.opp || '',
+      m.gf == null ? '' : m.gf, m.ga == null ? '' : m.ga, result_(m), countsText_(m.goals), countsText_(m.assists)];
+  }));
+
+  const dates = Object.keys(st.att || {}).sort();
+  const names = st.players.filter(function (p) { return p.type !== 'merc'; }).map(function (p) { return p.name; });
+  dates.forEach(function (d) {
+    Object.keys(st.att[d]).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
+  });
+  const att = [['이름'].concat(dates)].concat(names.map(function (n) {
+    return [n].concat(dates.map(function (d) { return st.att[d][n] || ''; }));
+  }));
+
+  const lineups = [['경기ID', '일자', '상대', '쿼터', '포메이션', '자리', '선수']];
+  ms.forEach(function (m) {
+    if (!m.lineup) return;
+    m.lineup.forEach(function (Q, qi) {
+      const F = FORMS[Q.f] || FORMS['4231'];
+      F.keys.forEach(function (k, i) {
+        lineups.push([m.id, m.date, m.opp || '', (qi + 1) + 'Q', F.name, k, ((Q.s && Q.s[i]) || []).join('/')]);
+      });
+    });
+  });
+
+  const teams = [['팀', '연령대', '유니폼', '연락처', '메모']].concat(Object.keys(st.teams || {}).sort().map(function (n) {
+    const x = st.teams[n] || {};
+    return [n, x.age || '', x.kit || '', x.phone || '', x.memo || ''];
+  }));
+
+  return { players: players, matches: matches, att: att, lineups: lineups, teams: teams, draft: JSON.stringify(st.draft || null) };
+}
