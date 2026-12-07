@@ -241,7 +241,7 @@ function norm(o){
  const st={v:1,players:(Array.isArray(x.players)?x.players:[]).filter(p=>p&&p.name).map(p=>{let pos=PN[p.pos]?p.pos:(OLDPOS[p.pos]||'');const subs=(Array.isArray(p.subs)?p.subs:[]).filter(x=>PN[x]&&x!==pos).filter((x,i,a)=>a.indexOf(x)===i);if(!pos&&subs.length)pos=subs.shift();return{name:String(p.name),type:p.type==='merc'?'merc':'member',pos,subs:subs.slice(0,4),memo:p.memo||'',num:String(p.num??'').trim()}}),att:obj(x.att),matches:Array.isArray(x.matches)?x.matches:[],teams:obj(x.teams),draft:x.draft&&typeof x.draft==='object'?x.draft:newDraft()};
  const fixL=lu=>Array.isArray(lu)&&lu.length===4?lu.map(Qr=>{const f=Qr&&FORM[Qr.f]?Qr.f:'4231';return{f,s:FORM[f].slots.map((_,i)=>Array.isArray(Qr&&Qr.s&&Qr.s[i])?Qr.s[i].map(String).slice(0,2):[])}}):null;
  const num=v=>v===''||v==null||isNaN(+v)?null:+v;
- st.matches=st.matches.filter(m=>m&&m.date).map((m,i)=>({id:String(m.id||('x'+i+'-'+m.date)),date:String(m.date),time:String(m.time||''),venue:m.venue||'',opp:m.opp||'',gf:num(m.gf),ga:num(m.ga),goals:obj(m.goals),assists:obj(m.assists),cs:obj(m.cs),mom:obj(m.mom),lineup:fixL(m.lineup)}));
+ st.matches=st.matches.filter(m=>m&&m.date).map((m,i)=>({id:String(m.id||('x'+i+'-'+m.date)),date:String(m.date),time:String(m.time||''),venue:m.venue||'',opp:m.opp||'',gf:num(m.gf),ga:num(m.ga),goals:obj(m.goals),assists:obj(m.assists),lineup:fixL(m.lineup)}));
  const d=st.draft;d.date=d.date||nextSat();d.mercs=Array.isArray(d.mercs)?d.mercs:[];d.lineup=fixL(d.lineup)||emptyLineup('4231');d.quota=obj(d.quota);d.seed=d.seed||11;d.recentForms=(Array.isArray(d.recentForms)?d.recentForms:[]).filter(k=>FORM[k]);d.skip=(Array.isArray(d.skip)?d.skip:[]).map(String);d.ack=(Array.isArray(d.ack)?d.ack:[]).map(String);['time','venue','opp','kit','gk'].forEach(k=>d[k]=String(d[k]||''));
  return st;
 }
@@ -263,14 +263,13 @@ function qOf(lu){const r={};(lu||[]).forEach((Qr,qi)=>Qr.s.forEach(sl=>sl.forEac
 const tot=a=>a?sum(a):0;
 function season(){const ms=sortedM().filter(played);const t={W:0,D:0,L:0,gf:0,ga:0,n:ms.length};ms.forEach(m=>{t[res(m)]++;t.gf+=+m.gf;t.ga+=+m.ga});return{t,ms}}
 function pstats(){
- const st={};const g=n=>st[n]??={name:n,O:0,X:0,oth:0,apps:0,q:0,goals:0,ast:0,cs:0,mom:0,slots:{},grp:{}};
+ const st={};const g=n=>st[n]??={name:n,O:0,X:0,oth:0,apps:0,q:0,goals:0,ast:0,slots:{},grp:{}};
  S.players.forEach(p=>g(p.name));const td=today();
  Object.entries(S.att).forEach(([d,a])=>{if(d>td)return;Object.entries(a).forEach(([n,v])=>{const s=g(n);if(v==='O')s.O++;else if(v==='X')s.X++;else s.oth++})});
  sortedM().filter(played).forEach(m=>{
   Object.entries(m.goals||{}).forEach(([n,k])=>g(n).goals+=k);
-  Object.entries(m.cs||{}).forEach(([n,k])=>g(n).cs+=k);Object.entries(m.mom||{}).forEach(([n,k])=>g(n).mom+=k);
   Object.entries(m.assists||{}).forEach(([n,k])=>g(n).ast+=k);
-  if(!m.lineup){const ns=new Set(Object.entries(S.att[m.date]||{}).filter(([n,v])=>v==='O').map(([n])=>n));[m.goals,m.assists,m.cs,m.mom].forEach(o=>Object.keys(o||{}).forEach(n=>ns.add(n)));ns.forEach(n=>g(n).apps++)}
+  if(!m.lineup){const ns=new Set(Object.entries(S.att[m.date]||{}).filter(([n,v])=>v==='O').map(([n])=>n));[m.goals,m.assists].forEach(o=>Object.keys(o||{}).forEach(n=>ns.add(n)));ns.forEach(n=>g(n).apps++)}
   if(m.lineup){Object.entries(qOf(m.lineup)).forEach(([n,a])=>{const s=g(n);s.apps++;s.lapps=(s.lapps||0)+1;s.q+=sum(a)});
    m.lineup.forEach(Qr=>Qr.s.forEach((sl,i)=>{const k=FORM[Qr.f].slots[i][0],c=SLOTPOS[k][0];sl.forEach(n=>{const s=g(n);s.slots[c]=(s.slots[c]||0)+1;s.grp[GROUP[k]]=(s.grp[GROUP[k]]||0)+1})}))}
  });
@@ -355,11 +354,9 @@ function resolveName(t){t=String(t).trim();const ps=S.players.map(p=>p.name);if(
  const c=ps.filter(n=>n.slice(1)===t);if(c.length===1)return{n:c[0]};const c2=ps.filter(n=>n.endsWith(t));if(!c.length&&c2.length===1)return{n:c2[0]};
  const amb=c.length>1?c:c2.length>1?c2:null;return{n:t,amb,unk:!amb}}
 function parseKakao(txt){
- const goals={},ast={},notes=[],mom={},cs={};let score=null;
+ const goals={},ast={},notes=[];let score=null;
  String(txt).split(/\n/).forEach(line=>{
   const l=line.trim();if(!l)return;
-  const sp=l.match(/^(MOM|mom|맘|클린시트|클린)\s*[:：]?\s*(.+)$/);
-  if(sp){const tg=/클린/.test(sp[1])?cs:mom;sp[2].split(/[,，、\s]+/).filter(Boolean).forEach(x=>{const r=resolveName(x);if(r.unk)notes.push(`'${x}'은(는) 명단에 없어요`);tg[r.n]=1});return}
   const sm=l.match(/(\d+)\s*[:：]\s*(\d+)/);if(sm&&!score)score=[+sm[1],+sm[2]];
   if(/vs|VS|\d+\s*[:：]\s*\d+|\d{1,2}\s*\/\s*\d{1,2}|\d+\s*[-~]\s*\d+|\d+\s*월\s*\d+\s*일|[<>]/.test(l))return;
   const re=/([가-힣]+)\s*(\d+)?\s*(골|어시스트|어시|도움)?\s*(?:\(([^)]*)\))?/g;let m,seen=false;
@@ -377,7 +374,7 @@ function parseKakao(txt){
    if(par!=null)par.split(/[,，、\s]+/).filter(Boolean).forEach(x=>{const ra=resolveName(x);if(ra.unk)notes.push(`'${x}'은(는) 명단에 없어요`);ast[ra.n]=(ast[ra.n]||0)+1});
   }
  });
- return{goals,ast,score,notes,mom,cs};
+ return{goals,ast,score,notes};
 }
 const objTxt=o=>Object.entries(o||{}).map(([n,k])=>`${n} ${k}`).join(', ');
 function txtObj(s){const o={};String(s||'').split(/[,\n·]/).forEach(x=>{const m=x.trim().match(/^(.+?)\s*(\d+)?$/);if(!m)return;const r=resolveName(m[1].trim());o[r.n]=(o[r.n]||0)+(m[2]?+m[2]:1)});return o}
@@ -483,7 +480,7 @@ function vHome(){
     <div class="row" style="margin-top:8px"><a class="btn pri" href="#squad">스쿼드 짜기</a><a class="btn" href="#attendance">출석 체크</a></div></div>
    <div class="card"><h3>득점</h3>${bars(top('goals'),'goals')}<p class="mute small" style="margin:8px 0 0">득점자 기록이 있는 ${gm}경기 기준</p></div>
    <div class="card"><h3>어시스트 · 출석률</h3>${bars(top('ast',4),'ast','alt')}<div style="height:10px"></div>${ar.map(s=>`<div class="bar"><span>${esc(s.name)}</span><i class="alt" style="width:${s.r}%;opacity:.35"></i><span class="num">${s.r}%</span></div>`).join('')}</div>
-   ${EXTRA?`<div class="card"><h3>공격포인트 · MOM</h3>${bars(top('ap',5),'ap')}<div style="height:10px"></div>${bars(top('mom',3),'mom','alt')}<p class="mute small" style="margin:8px 0 0">공격포인트 = 골 + 어시스트</p></div>`:''}
+   ${EXTRA?`<div class="card"><h3>공격포인트</h3>${bars(top('ap',6),'ap')}<p class="mute small" style="margin:8px 0 0">공격포인트 = 골 + 어시스트</p></div>`:''}
   </div>
   <div class="sec"><div class="row sp"><h3>최근 경기</h3><a class="btn ghost" href="#matches">전체 보기</a></div>
    <table class="stack"><thead><tr><th>일자</th><th>상대</th><th>구장</th><th class="num">스코어</th><th>결과</th></tr></thead><tbody>
@@ -503,7 +500,6 @@ function vMatches(){
   ${isO?`<tr class="detail"><td colspan="6"><div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div><b>득점</b><br>${esc(objTxt(m.goals))||'<span class="mute">기록 없음</span>'}</div>
    <div><b>어시스트</b><br>${esc(objTxt(m.assists))||'<span class="mute">기록 없음</span>'}</div>
-   ${EXTRA?`<div><b>클린시트</b><br>${esc(Object.entries(m.cs||{}).map(([n,k])=>k>1?n+' '+k:n).join(', '))||'<span class="mute">-</span>'}</div><div><b>MOM</b><br>${esc(Object.keys(m.mom||{}).join(', '))||'<span class="mute">-</span>'}</div>`:''}
    <div><b>출전 쿼터</b><br>${q?esc(Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', ')):'<span class="mute">스쿼드 기록 없음</span>'}</div></div>
    ${m.lineup?`<div class="minis">${m.lineup.map(miniBoard).join('')}</div>`:''}
    <div class="row edit-only" style="margin-top:10px"><button class="btn" data-a="editM" data-id="${esc(m.id)}">수정</button>${m.lineup?`<button class="btn" data-a="loadL" data-id="${esc(m.id)}">스쿼드 불러오기</button>`:''}<button class="btn" data-a="skipM" data-id="${esc(m.id)}">${skp?'출석·점검에 다시 넣기':'출석·점검에서 빼기'}</button><button class="btn ghost" data-a="delM" data-id="${esc(m.id)}">삭제</button></div></td></tr>`:''}`}).join('');
@@ -535,12 +531,11 @@ function matchForm(id){
  <details class="box" ${id?'':'open'}><summary>카톡 기록 붙여넣기</summary>
   <textarea id="f_kakao" rows="6" placeholder="10/24 vs 상대팀&#10;3:1 승&#10;민수 2 (지훈, 현우)&#10;지훈 1 (민수)"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn" data-a="parseK">분석해서 채우기</button></div><div id="f_parse"></div>
-  <p class="mute small foot">단톡방에 올린 경기 결과를 그대로 붙여넣으면 스코어·득점·어시${EXTRA?'·MOM·클린시트':''}를 찾아 채워요. 예: <code>민수 2 (지훈, 현우)</code>, <code>민수 3골 지훈2어시 현우어시</code>, <code>민수2 지훈2</code>(민수 2골, 지훈 2어시), <code>민수(지훈)</code>${EXTRA?', <code>MOM 민수</code>, <code>클린시트 철수</code>':''}</p>
+  <p class="mute small foot">단톡방에 올린 경기 결과를 그대로 붙여넣으면 스코어·득점·어시를 찾아 채워요. 예: <code>민수 2 (지훈, 현우)</code>, <code>민수 3골 지훈2어시 현우어시</code>, <code>민수2 지훈2</code>(민수 2골, 지훈 2어시), <code>민수(지훈)</code></p>
 </details>
  <div class="fields" style="margin-top:12px;grid-template-columns:minmax(0,1fr)">
-  <label>득점 (이름 골수, 쉼표로 구분)<input id="f_goals" value="${esc(objTxt(m.goals))}" placeholder="김태민 2, 정재민 1"></label>
-  <label>어시스트<input id="f_ast" value="${esc(objTxt(m.assists))}" placeholder="윤호림 1, 문원준 1"></label>
-  ${EXTRA?`<label>클린시트 (이름, 쉼표로 구분)<input id="f_cs" value="${esc(Object.keys(m.cs||{}).join(', '))}" placeholder="이태형, 김동섭"></label><label>MOM<input id="f_mom" value="${esc(Object.keys(m.mom||{}).join(', '))}" placeholder="왕성빈"></label>`:''}
+  <label>득점 (이름 골수, 쉼표로 구분)<input id="f_goals" value="${esc(objTxt(m.goals))}" placeholder="민수 2, 지훈 1"></label>
+  <label>어시스트<input id="f_ast" value="${esc(objTxt(m.assists))}" placeholder="현우 1, 지훈 1"></label>
  </div>
  <div class="row" style="margin-top:16px"><button class="btn pri" data-a="saveM" data-id="${esc(id||'')}">저장</button><button class="btn" data-a="close">취소</button></div>`);
  const on=$('#f_opp');const note=()=>{const v=on.value.trim();$('#f_oppnote').textContent=v&&!opps().includes(v)?`'${v}'은(는) 처음 보는 팀이에요. 기존 팀이면 목록에서 골라 주세요 (이름이 다르면 통계가 갈라져요).`:''};on.addEventListener('input',note);note();
@@ -729,10 +724,10 @@ function vPlayers(){
  const H=(k,l,n)=>`<th class="${n?'num':''}" data-a="sort" data-k="${k}">${l}${sortK===k?(sortDir<0?' ↓':' ↑'):''}</th>`;
  return `<section class="band">
   <div class="row sp"><h2>선수 기록</h2><div class="row">${[['all','전체'],['member','회원'],['merc','용병']].map(([k,l])=>`<button class="btn ${pFilter===k?'pri':''}" data-a="pf" data-k="${k}">${l}</button>`).join('')}</div></div>
-  <div class="scroll"><table><thead><tr>${hasNum?H('numS','#',1):''}${H('name','이름')}${H('type','구분')}${H('pos','포지션')}${H('O','출석',1)}${H('rate','출석률',1)}${H('apps','경기',1)}${H('q','쿼터',1)}${H('per','경기당',1)}${H('goals','골',1)}${H('ast','어시',1)}${EXTRA?H('ap','공격P',1)+H('cs','클린',1)+H('mom','MOM',1):''}</tr></thead><tbody>
-  ${rows.map(r=>`<tr class="click" data-a="viewP" data-n="${esc(r.name)}">${hasNum?`<td class="num">${esc(r.num)}</td>`:''}<td style="white-space:nowrap"><b>${esc(r.name)}</b></td><td>${r.type==='merc'?'용병':'회원'}</td><td style="white-space:nowrap">${r.pt?esc(r.pt):r.hist?`<span class="mute">${esc(r.hist)} (기록)</span>`:'<span class="mute">-</span>'}</td><td class="num">${r.type==='merc'?'-':`${r.O}/${r.O+r.X}`}</td><td class="num">${r.rate<0||r.type==='merc'?'-':Math.round(r.rate*100)+'%'}</td><td class="num">${r.apps||'-'}</td><td class="num">${r.q?fq(r.q):'-'}</td><td class="num">${r.lapps?r.per.toFixed(1):'-'}</td><td class="num">${r.goals||'-'}</td><td class="num">${r.ast||'-'}</td>${EXTRA?`<td class="num">${r.ap||'-'}</td><td class="num">${r.cs||'-'}</td><td class="num">${r.mom||'-'}</td>`:''}</tr>`).join('')}
+  <div class="scroll"><table><thead><tr>${hasNum?H('numS','#',1):''}${H('name','이름')}${H('type','구분')}${H('pos','포지션')}${H('O','출석',1)}${H('rate','출석률',1)}${H('apps','경기',1)}${H('q','쿼터',1)}${H('per','경기당',1)}${H('goals','골',1)}${H('ast','어시',1)}${EXTRA?H('ap','공격P',1):''}</tr></thead><tbody>
+  ${rows.map(r=>`<tr class="click" data-a="viewP" data-n="${esc(r.name)}">${hasNum?`<td class="num">${esc(r.num)}</td>`:''}<td style="white-space:nowrap"><b>${esc(r.name)}</b></td><td>${r.type==='merc'?'용병':'회원'}</td><td style="white-space:nowrap">${r.pt?esc(r.pt):r.hist?`<span class="mute">${esc(r.hist)} (기록)</span>`:'<span class="mute">-</span>'}</td><td class="num">${r.type==='merc'?'-':`${r.O}/${r.O+r.X}`}</td><td class="num">${r.rate<0||r.type==='merc'?'-':Math.round(r.rate*100)+'%'}</td><td class="num">${r.apps||'-'}</td><td class="num">${r.q?fq(r.q):'-'}</td><td class="num">${r.lapps?r.per.toFixed(1):'-'}</td><td class="num">${r.goals||'-'}</td><td class="num">${r.ast||'-'}</td>${EXTRA?`<td class="num">${r.ap||'-'}</td>`:''}</tr>`).join('')}
   </tbody></table></div>
-  <p class="mute small foot">출석은 출석표, 쿼터·포지션은 스쿼드 기록, 골·어시${EXTRA?'·클린시트·MOM':''}은 경기 기록에서 자동으로 모아요. 이름을 누르면 경기별 기록이 나오고, 운영진은 거기서 등번호·포지션(주 1개와 부 4개까지)·메모를 고칠 수 있어요. 포지션을 등록하지 않은 선수는 지난 스쿼드 기록으로 추정해서 자동 배치에 써요.</p>
+  <p class="mute small foot">출석은 출석표, 쿼터·포지션은 스쿼드 기록, 골·어시는 경기 기록에서 자동으로 모아요. 이름을 누르면 경기별 기록이 나오고, 운영진은 거기서 등번호·포지션(주 1개와 부 4개까지)·메모를 고칠 수 있어요. 포지션을 등록하지 않은 선수는 지난 스쿼드 기록으로 추정해서 자동 배치에 써요.</p>
  </section>`;
 }
 
@@ -753,7 +748,7 @@ function vData(){
 
 /* ---------- 업데이트 파일 병합 ---------- */
 // {patch:1, players:[{name,type,pos}], matches:[{match:{id,date,opp}, set:{date,time,goals,assists,lineup,...}}], att:{날짜:{이름:값}}}
-const SETL={date:'날짜',time:'시간',venue:'구장',opp:'상대',gf:'득점',ga:'실점',goals:'득점자',assists:'어시스트',cs:'클린시트',mom:'MOM',lineup:'스쿼드'};
+const SETL={date:'날짜',time:'시간',venue:'구장',opp:'상대',gf:'득점',ga:'실점',goals:'득점자',assists:'어시스트',lineup:'스쿼드'};
 function applyPatch(T,o){
  const log=[],has=n=>T.players.some(p=>p.name===n);
  (o.players||[]).forEach(p=>{if(p&&p.name&&!has(p.name)){T.players.push({name:String(p.name),type:p.type==='merc'?'merc':'member',pos:PN[p.pos]?p.pos:'',subs:[],memo:p.memo||''});log.push(`선수 추가: ${p.name}${p.type==='merc'?' (용병)':''}`)}});
@@ -789,10 +784,10 @@ const A={
  delM:t=>openSheet(`<h3>경기 삭제</h3><p>이 경기 기록을 지울까요? 되돌릴 수 없어요.</p><div class="row"><button class="btn pri" data-a="delY" data-id="${esc(t.dataset.id)}">삭제</button><button class="btn" data-a="close">취소</button></div>`),
  delY:t=>{S.matches=S.matches.filter(m=>m.id!==t.dataset.id);closeSheet();commit()},
  loadL:t=>{const m=S.matches.find(x=>x.id===t.dataset.id);if(!m)return;snap();Object.assign(S.draft,{date:m.date,time:m.time,venue:m.venue,opp:m.opp,lineup:JSON.parse(JSON.stringify(m.lineup)),quota:{},sample:false});S.draft.mercs=Object.keys(qOf(m.lineup)).filter(isMerc);location.hash='#squad';queueSave()},
- parseK:()=>{const r=parseKakao($('#f_kakao').value);if(r.score){$('#f_gf').value=r.score[0];$('#f_ga').value=r.score[1]}if(Object.keys(r.goals).length)$('#f_goals').value=objTxt(r.goals);if(Object.keys(r.ast).length)$('#f_ast').value=objTxt(r.ast);if(EXTRA){if(Object.keys(r.mom).length)$('#f_mom').value=Object.keys(r.mom).join(', ');if(Object.keys(r.cs).length)$('#f_cs').value=Object.keys(r.cs).join(', ')}
+ parseK:()=>{const r=parseKakao($('#f_kakao').value);if(r.score){$('#f_gf').value=r.score[0];$('#f_ga').value=r.score[1]}if(Object.keys(r.goals).length)$('#f_goals').value=objTxt(r.goals);if(Object.keys(r.ast).length)$('#f_ast').value=objTxt(r.ast);
   const gs=sum(Object.values(r.goals));$('#f_parse').innerHTML=`<div class="parse">${r.score?`스코어 ${r.score[0]}:${r.score[1]} · `:''}득점 ${gs}골 · 어시 ${sum(Object.values(r.ast))}개 찾음${r.score&&gs!==r.score[0]?` <b style="color:var(--l)">(스코어와 득점 합계가 달라요)</b>`:''}${r.notes.length?'<br>'+[...new Set(r.notes)].map(esc).join('<br>'):''}</div>`},
  saveM:t=>{const v=id=>$(id).value.trim();const date=v('#f_date');if(!date){toast('날짜를 넣어 주세요');return}
-  const gf=v('#f_gf'),ga=v('#f_ga');const o={date,time:v('#f_time'),venue:v('#f_venue'),opp:v('#f_opp'),gf:gf===''?null:+gf,ga:ga===''?null:+ga,goals:txtObj(v('#f_goals')),assists:txtObj(v('#f_ast'))};if(EXTRA){o.cs=txtObj(v('#f_cs'));o.mom=txtObj(v('#f_mom'))}
+  const gf=v('#f_gf'),ga=v('#f_ga');const o={date,time:v('#f_time'),venue:v('#f_venue'),opp:v('#f_opp'),gf:gf===''?null:+gf,ga:ga===''?null:+ga,goals:txtObj(v('#f_goals')),assists:txtObj(v('#f_ast'))};
   const id=t.dataset.id;if(id)Object.assign(S.matches.find(m=>m.id===id),o);else S.matches.push({id:uid(),lineup:null,...o});
   if(o.opp&&!S.teams[o.opp])S.teams[o.opp]={age:'',kit:'',memo:''};closeSheet();toast('저장했어요');commit()},
  editT:t=>{const n=t.dataset.t,x=S.teams[n]||{};openSheet(`<h3>${esc(n)}</h3><div class="fields"><label>연령대<input id="t_age" value="${esc(x.age||'')}"></label><label>유니폼<input id="t_kit" value="${esc(x.kit||'')}"></label><label>연락처<input id="t_ph" value="${esc(x.phone||'')}" inputmode="tel"></label></div><label class="mute small" style="display:block;margin-top:10px">메모<textarea id="t_memo" rows="4">${esc(x.memo||'')}</textarea></label><div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveT" data-t="${esc(n)}">저장</button><button class="btn" data-a="close">취소</button></div>`)},
@@ -827,13 +822,13 @@ const A={
  sort:t=>{const k=t.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=['name','type','pos'].includes(k)?1:-1}render()},
  pf:t=>{pFilter=t.dataset.k;render()},
  viewP:t=>{const n=t.dataset.n,p=P(n);if(!p)return;const s=pstats()[n]||{};
-  const rows=sortedM().filter(played).reverse().map(m=>{const q=m.lineup?qOf(m.lineup)[n]:null,qt=q?sum(q):0,g=(m.goals||{})[n]||0,a=(m.assists||{})[n]||0,c=(m.cs||{})[n]||0,mo=(m.mom||{})[n]||0,at=(S.att[m.date]||{})[n]||'';
-   if(!qt&&!g&&!a&&!c&&!mo&&at!=='O')return'';
-   return `<tr><td style="white-space:nowrap">${esc(fds(m.date))}</td><td>${esc(m.opp)}</td><td style="white-space:nowrap">${chip(res(m))} <span class="mute small">${m.gf}:${m.ga}</span></td><td class="num">${qt?fq(qt):'-'}</td><td class="num">${g||'-'}</td><td class="num">${a||'-'}</td>${EXTRA?`<td class="num">${c||'-'}</td><td class="num">${mo?'★':'-'}</td>`:''}</tr>`}).join('');
-  const kp=[['경기',s.apps||0],['쿼터',fq(s.q||0)],['골',s.goals||0],['어시',s.ast||0]].concat(EXTRA?[['공격P',s.ap||0],['클린',s.cs||0],['MOM',s.mom||0]]:[]).concat(p.type==='member'?[['출석률',s.O+s.X?Math.round(s.O/(s.O+s.X)*100)+'%':'-']]:[]);
+  const rows=sortedM().filter(played).reverse().map(m=>{const q=m.lineup?qOf(m.lineup)[n]:null,qt=q?sum(q):0,g=(m.goals||{})[n]||0,a=(m.assists||{})[n]||0,at=(S.att[m.date]||{})[n]||'';
+   if(!qt&&!g&&!a&&at!=='O')return'';
+   return `<tr><td style="white-space:nowrap">${esc(fds(m.date))}</td><td>${esc(m.opp)}</td><td style="white-space:nowrap">${chip(res(m))} <span class="mute small">${m.gf}:${m.ga}</span></td><td class="num">${qt?fq(qt):'-'}</td><td class="num">${g||'-'}</td><td class="num">${a||'-'}</td>${EXTRA?`<td class="num">${g+a||'-'}</td>`:''}</tr>`}).join('');
+  const kp=[['경기',s.apps||0],['쿼터',fq(s.q||0)],['골',s.goals||0],['어시',s.ast||0]].concat(EXTRA?[['공격P',s.ap||0]]:[]).concat(p.type==='member'?[['출석률',s.O+s.X?Math.round(s.O/(s.O+s.X)*100)+'%':'-']]:[]);
   openSheet(`<h3>${p.num?`<span class="mute">${esc(p.num)}</span> `:''}${esc(n)} <span class="mute small">${p.type==='merc'?'용병':'회원'}${posTxt(p)?' · '+esc(posTxt(p)):''}</span></h3>
   <div class="pkp">${kp.map(([l,v])=>`<div><b>${esc(String(v))}</b><span>${l}</span></div>`).join('')}</div>
-  ${rows?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>일자</th><th>상대</th><th>결과</th><th class="num">쿼터</th><th class="num">골</th><th class="num">어시</th>${EXTRA?'<th class="num">클린</th><th class="num">MOM</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="mute">아직 경기 기록이 없어요.</p>'}
+  ${rows?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>일자</th><th>상대</th><th>결과</th><th class="num">쿼터</th><th class="num">골</th><th class="num">어시</th>${EXTRA?'<th class="num">공격P</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="mute">아직 경기 기록이 없어요.</p>'}
   ${p.memo?`<p class="small mute">메모: ${esc(p.memo)}</p>`:''}
   <div class="row" style="margin-top:12px"><button class="btn pri edit-only" data-a="editP" data-n="${esc(n)}">수정</button><button class="btn ghost" data-a="close">닫기</button></div>`,true,true)},
  editP:t=>{const p=P(t.dataset.n);if(!p)return;posSel=[p.pos,...(p.subs||[])].filter(Boolean);const h=topPos(pstats()[p.name]);const nx=plOrder[plOrder.indexOf(p.name)+1];
@@ -847,7 +842,7 @@ const A={
  patchY:()=>{if(!pendingPatch)return;S=pendingPatch;pendingPatch=null;undo=[];closeSheet();commit();toast('업데이트를 적용했어요')},
  expJ:()=>saveFile(`${ID}-${today()}.json`,JSON.stringify(S,null,1)),
  cpJ:()=>{try{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('복사했어요')).catch(()=>showText(JSON.stringify(S)))}catch(e){showText(JSON.stringify(S))}},
- expC:()=>{const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;const rows=[['일자','시간','구장','상대','득점','실점','결과','득점자','어시스트'].concat(EXTRA?['클린시트','MOM']:[])].concat(sortedM().map(m=>[m.date,m.time,m.venue,m.opp,m.gf??'',m.ga??'',res(m)?RK[res(m)]:'예정',objTxt(m.goals),objTxt(m.assists)].concat(EXTRA?[Object.keys(m.cs||{}).join(', '),Object.keys(m.mom||{}).join(', ')]:[])));saveFile(`경기기록 ${today()}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\n'))},
+ expC:()=>{const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;const rows=[['일자','시간','구장','상대','득점','실점','결과','득점자','어시스트']].concat(sortedM().map(m=>[m.date,m.time,m.venue,m.opp,m.gf??'',m.ga??'',res(m)?RK[res(m)]:'예정',objTxt(m.goals),objTxt(m.assists)]));saveFile(`경기기록 ${today()}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\n'))},
  imp:async()=>{let txt=$('#impT').value.trim();const f=$('#impF').files[0];if(!txt&&f)txt=await f.text();
   let o;try{o=JSON.parse(txt)}catch(e){return toast('JSON 형식이 아니에요')}
   if(o&&o.patch){const T=JSON.parse(JSON.stringify(S)),log=applyPatch(T,o);pendingPatch=norm(T);
