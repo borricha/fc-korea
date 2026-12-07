@@ -113,6 +113,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .cell.O{background:var(--w);border-color:var(--w);color:#fff}.cell.X{color:var(--mute)}
 .cell.S{background:var(--warnbg);color:var(--warn);border-color:transparent;font-weight:500;font-size:10px;letter-spacing:-.02em}
 .att tfoot td{font-weight:700;border-bottom:0}
+.xcol{display:block;margin:2px auto 0;border:0;background:none;color:var(--l);font-size:10px;cursor:pointer;padding:2px 4px;text-decoration:underline}
+.tagx{font-size:11px;font-weight:500;border-radius:5px;padding:1px 6px;background:var(--card);color:var(--mute);margin-left:6px;white-space:nowrap}
 .cm{position:absolute;z-index:40;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:8px}
 .cm b{display:block;font-size:12px;font-weight:500;color:var(--mute);margin:0 2px 6px}.cm div{display:flex;gap:4px}
 .cm .cell{width:auto;min-width:42px;height:38px;padding:0 9px;font-size:12px}.cell.cur{outline:2px solid var(--red);outline-offset:1px}
@@ -229,7 +231,7 @@ function norm(o){
  const fixL=lu=>Array.isArray(lu)&&lu.length===4?lu.map(Qr=>{const f=Qr&&FORM[Qr.f]?Qr.f:'4231';return{f,s:FORM[f].slots.map((_,i)=>Array.isArray(Qr&&Qr.s&&Qr.s[i])?Qr.s[i].map(String).slice(0,2):[])}}):null;
  const num=v=>v===''||v==null||isNaN(+v)?null:+v;
  st.matches=st.matches.filter(m=>m&&m.date).map((m,i)=>({id:String(m.id||('x'+i+'-'+m.date)),date:String(m.date),time:String(m.time||''),venue:m.venue||'',opp:m.opp||'',gf:num(m.gf),ga:num(m.ga),goals:obj(m.goals),assists:obj(m.assists),lineup:fixL(m.lineup)}));
- const d=st.draft;d.date=d.date||nextSat();d.mercs=Array.isArray(d.mercs)?d.mercs:[];d.lineup=fixL(d.lineup)||emptyLineup('4231');d.quota=obj(d.quota);d.seed=d.seed||11;d.recentForms=(Array.isArray(d.recentForms)?d.recentForms:[]).filter(k=>FORM[k]);['time','venue','opp','kit','gk'].forEach(k=>d[k]=String(d[k]||''));
+ const d=st.draft;d.date=d.date||nextSat();d.mercs=Array.isArray(d.mercs)?d.mercs:[];d.lineup=fixL(d.lineup)||emptyLineup('4231');d.quota=obj(d.quota);d.seed=d.seed||11;d.recentForms=(Array.isArray(d.recentForms)?d.recentForms:[]).filter(k=>FORM[k]);d.skip=(Array.isArray(d.skip)?d.skip:[]).map(String);['time','venue','opp','kit','gk'].forEach(k=>d[k]=String(d[k]||''));
  return st;
 }
 const CFG=window.FC_CONFIG||{},API=String(CFG.api||'').trim();
@@ -364,9 +366,11 @@ const objTxt=o=>Object.entries(o||{}).map(([n,k])=>`${n} ${k}`).join(', ');
 function txtObj(s){const o={};String(s||'').split(/[,\n·]/).forEach(x=>{const m=x.trim().match(/^(.+?)\s*(\d+)?$/);if(!m)return;const r=resolveName(m[1].trim());o[r.n]=(o[r.n]||0)+(m[2]?+m[2]:1)});return o}
 
 /* ---------- 데이터 점검 ---------- */
+const skipSet=()=>new Set(S.draft.skip||[]);
 function checks(){
  const out=[];const seenDate={};
- sortedM().filter(played).forEach(m=>{
+ const sk=skipSet();
+ sortedM().filter(played).filter(m=>!sk.has(m.id)).forEach(m=>{
   const it=[];const gs=sum(Object.values(m.goals||{}));
   if(!gs&&+m.gf>0)it.push(`득점자 기록 없음 (${m.gf}골)`);else if(gs!==+m.gf)it.push(`득점자 합계 ${gs}골 ≠ 스코어 ${m.gf}골`);
   if(!m.lineup)it.push('스쿼드 기록 없음');
@@ -472,13 +476,14 @@ function vMatches(){
  const opp={},ven={};sortedM().filter(played).forEach(m=>{for(const[o,k]of[[opp,m.opp],[ven,m.venue]]){const r=o[k]??={name:k,W:0,D:0,L:0,gf:0,ga:0,last:''};r[res(m)]++;r.gf+=+m.gf;r.ga+=+m.ga;r.last=m.date}});
  const wr=r=>Math.round(r.W/(r.W+r.D+r.L)*100)+'%';const gd=r=>{const d=r.gf-r.ga;return(d>0?'+':'')+d};
  const rows=ms.map(m=>{const isO=openMatch===m.id;const q=m.lineup?qOf(m.lineup):null;
-  return `<tr class="click mrow" data-a="tog" data-id="${esc(m.id)}"><td>${esc(fd(m.date))}</td><td>${esc(m.time)}</td><td>${esc(m.venue)}</td><td><b>${esc(m.opp)}</b></td><td class="num">${played(m)?`${m.gf} : ${m.ga}`:'-'}</td><td>${chip(res(m))}</td></tr>
+  const skp=skipSet().has(m.id);
+  return `<tr class="click mrow" data-a="tog" data-id="${esc(m.id)}"><td>${esc(fd(m.date))}</td><td>${esc(m.time)}</td><td>${esc(m.venue)}</td><td><b>${esc(m.opp)}</b>${skp?'<span class="tagx">출석·점검 제외</span>':''}</td><td class="num">${played(m)?`${m.gf} : ${m.ga}`:'-'}</td><td>${chip(res(m))}</td></tr>
   ${isO?`<tr class="detail"><td colspan="6"><div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div><b>득점</b><br>${esc(objTxt(m.goals))||'<span class="mute">기록 없음</span>'}</div>
    <div><b>어시스트</b><br>${esc(objTxt(m.assists))||'<span class="mute">기록 없음</span>'}</div>
    <div><b>출전 쿼터</b><br>${q?esc(Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', ')):'<span class="mute">스쿼드 기록 없음</span>'}</div></div>
    ${m.lineup?`<div class="minis">${m.lineup.map(miniBoard).join('')}</div>`:''}
-   <div class="row edit-only" style="margin-top:10px"><button class="btn" data-a="editM" data-id="${esc(m.id)}">수정</button>${m.lineup?`<button class="btn" data-a="loadL" data-id="${esc(m.id)}">스쿼드 불러오기</button>`:''}<button class="btn ghost" data-a="delM" data-id="${esc(m.id)}">삭제</button></div></td></tr>`:''}`}).join('');
+   <div class="row edit-only" style="margin-top:10px"><button class="btn" data-a="editM" data-id="${esc(m.id)}">수정</button>${m.lineup?`<button class="btn" data-a="loadL" data-id="${esc(m.id)}">스쿼드 불러오기</button>`:''}<button class="btn" data-a="skipM" data-id="${esc(m.id)}">${skp?'출석·점검에 다시 넣기':'출석·점검에서 빼기'}</button><button class="btn ghost" data-a="delM" data-id="${esc(m.id)}">삭제</button></div></td></tr>`:''}`}).join('');
  return `<section class="band">
   <div class="row sp"><h2>경기 기록</h2><button class="btn pri edit-only" data-a="editM">+ 경기 추가</button></div>
   <p class="mute small">스코어는 한 번만 입력하면 승·무·패, 득실, 상대팀·구장 기록이 자동으로 계산돼요. 행을 누르면 득점자와 출전 기록이 보여요.</p>
@@ -528,7 +533,7 @@ function syncAtt(d){const inL=lineupNames(d);if(!inL.size)return 0;const a=ensur
  S.players.filter(p=>p.type==='member').forEach(p=>{const n=p.name,cur=a[n]||'';let v;
   if(inL.has(n))v='O';else if(KEEP.includes(cur))v=cur;else if(!cur){const l=lastStatus(n,d);v=KEEP.includes(l)?l:'X'}else v='X';
   if(cur!==v){a[n]=v;c++}});return c}
-const attMismatch=()=>[...new Set(S.matches.filter(m=>m.lineup&&played(m)).map(m=>m.date))].filter(d=>{const a=S.att[d]||{},inL=lineupNames(d);return S.players.some(p=>p.type==='member'&&(inL.has(p.name)?a[p.name]!=='O':a[p.name]==='O'))}).sort();
+const attMismatch=()=>[...new Set(S.matches.filter(m=>m.lineup&&played(m)&&!skipSet().has(m.id)).map(m=>m.date))].filter(d=>{const a=S.att[d]||{},inL=lineupNames(d);return S.players.some(p=>p.type==='member'&&(inL.has(p.name)?a[p.name]!=='O':a[p.name]==='O'))}).sort();
 function cellMenu(t){closeMenu();const r=t.getBoundingClientRect(),d=t.dataset.d,n=t.dataset.n,cur=(S.att[d]||{})[n]||'';
  const m=document.createElement('div');m.id='cm';m.className='cm';m.setAttribute('role','menu');
  m.innerHTML=`<b>${esc(n)} · ${esc(fd(d))}</b><div>${['O','X','부상','휴면','군대',''].map(v=>`<button class="cell ${v==='O'?'O':v==='X'?'X':v?'S':''} ${v===cur?'cur':''}" role="menuitem" data-a="setAtt" data-d="${esc(d)}" data-n="${esc(n)}" data-v="${esc(v)}">${v||'지우기'}</button>`).join('')}</div>`;
@@ -537,7 +542,9 @@ function cellMenu(t){closeMenu();const r=t.getBoundingClientRect(),d=t.dataset.d
 function closeMenu(){const m=$('#cm');if(m)m.remove()}
 let hideInactive=false;const CYC=['','O','X','부상','휴면','군대'];
 function vAtt(){
- const dates=[...new Set([...Object.keys(S.att),...S.matches.map(m=>m.date),S.draft.date])].sort();
+ const sk=skipSet(),hasA=d=>S.att[d]&&Object.keys(S.att[d]).length>0;
+ const dates=[...new Set([...Object.keys(S.att),...S.matches.map(m=>m.date),S.draft.date])].filter(d=>{const ms=S.matches.filter(m=>m.date===d);return hasA(d)||d===S.draft.date||!ms.length||ms.some(m=>!sk.has(m.id))}).sort();
+ const emptyCol=d=>!hasA(d)&&d!==S.draft.date&&!S.matches.some(m=>m.date===d);
  const st=pstats(),td=today();
  const lastD=[...dates].reverse().find(d=>d<=td&&S.att[d]&&Object.keys(S.att[d]).length);
  let mem=S.players.filter(p=>p.type==='member');
@@ -548,7 +555,7 @@ function vAtt(){
   <div class="row sp"><h2>출석</h2><label class="row small" style="cursor:pointer"><input type="checkbox" data-a="hideIn" ${hideInactive?'checked':''} style="width:20px;min-height:20px"> 휴면·부상·군대 숨기기</label></div>
   <p class="mute small">출석은 스쿼드 기준이에요. 스쿼드 메이커에서 "경기 기록에 저장"을 누르면 그 날짜가 자동으로 채워져요 (뛴 사람 O, 나머지 X). 지난번에 휴면·부상·군대였던 사람은 X 대신 그 상태가 이어져요. 운영진은 칸을 눌러 언제든 직접 바꿀 수 있어요. 출석률은 O ÷ (O+X)라서 휴면·부상·군대는 빠져요. ${esc(fd(S.draft.date))} 열은 스쿼드 메이커의 참석자 명단과 같은 데이터예요.</p>
   ${(()=>{const mm=attMismatch();return mm.length?`<div class="warn edit-only row sp"><span>스쿼드와 출석이 다른 날짜: ${mm.map(d=>esc(fds(d))).join(', ')}</span><button class="btn" data-a="syncAll">스쿼드에 맞추기</button></div>`:''})()}
-  <div class="scroll"><table class="att"><thead><tr><th>이름</th>${dates.map(d=>`<th>${esc(fds(d))}<small>${esc(oppOf(d))}</small></th>`).join('')}<th class="num">O</th><th class="num">출석률</th></tr></thead><tbody>
+  <div class="scroll"><table class="att"><thead><tr><th>이름</th>${dates.map(d=>`<th>${esc(fds(d))}<small>${esc(oppOf(d))}</small>${emptyCol(d)?`<button class="xcol edit-only" data-a="rmDate" data-d="${esc(d)}" aria-label="${esc(fds(d))} 빈 열 지우기">지우기</button>`:''}</th>`).join('')}<th class="num">O</th><th class="num">출석률</th></tr></thead><tbody>
   ${mem.map(p=>{const s=st[p.name];const r=s.O+s.X?Math.round(s.O/(s.O+s.X)*100)+'%':'-';return `<tr><td>${esc(p.name)}</td>${dates.map(d=>{const v=(S.att[d]||{})[p.name]||'';return `<td><button class="cell ${cls(v)}" data-a="cyc" data-d="${d}" data-n="${esc(p.name)}" aria-label="${esc(p.name)} ${esc(fds(d))} ${esc(v||'미기록')}">${esc(v)}</button></td>`}).join('')}<td class="num">${s.O}</td><td class="num">${r}</td></tr>`}).join('')}
   </tbody><tfoot><tr><td>참석 인원</td>${dates.map(d=>`<td>${Object.values(S.att[d]||{}).filter(v=>v==='O').length}</td>`).join('')}<td></td><td></td></tr></tfoot></table></div>
   <div class="fields edit-only" style="margin-top:18px;max-width:640px">
@@ -763,6 +770,8 @@ const A={
  saveT:t=>{S.teams[t.dataset.t]={age:$('#t_age').value.trim(),kit:$('#t_kit').value.trim(),phone:$('#t_ph').value.trim(),memo:$('#t_memo').value.trim()};closeSheet();commit()},
  cyc:t=>cellMenu(t),
  setAtt:t=>{const d=t.dataset.d,n=t.dataset.n,v=t.dataset.v,a=ensureDate(d);if(v)a[n]=v;else delete a[n];if(d===S.draft.date)S.draft.sample=false;closeMenu();commit()},
+ skipM:t=>{const id=t.dataset.id,D=S.draft,sk=new Set(D.skip||[]);sk.has(id)?sk.delete(id):sk.add(id);D.skip=[...sk];commit();toast(sk.has(id)?'출석표와 기록 점검에서 뺐어요 (기록은 그대로)':'출석표와 기록 점검에 다시 넣었어요')},
+ rmDate:t=>{const d=t.dataset.d;if(S.att[d]&&Object.keys(S.att[d]).length)return toast('기록이 있는 날짜는 지울 수 없어요');delete S.att[d];commit();toast(`${fds(d)} 빈 열을 지웠어요`)},
  syncAll:()=>{const mm=attMismatch();let c=0;mm.forEach(d=>c+=syncAtt(d));commit();toast(`${mm.map(fds).join(', ')} 출석을 스쿼드에 맞췄어요 (${c}칸)`)},
  hideIn:t=>{hideInactive=t.checked;render()},
  addDate:()=>{const d=$('#a_date').value;if(!d){toast('날짜를 골라 주세요');return}ensureDate(d);commit()},
@@ -803,7 +812,7 @@ const A={
    return openSheet(`<h3>업데이트 적용</h3>${o.note?`<p class="mute small">${esc(o.note)}</p>`:''}<ul class="small">${log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mute small">지금 데이터는 그대로 두고 위 항목만 바꿔요. 적용하면 시트에 바로 저장돼요.</p><div class="row"><button class="btn pri" data-a="patchY">적용</button><button class="btn" data-a="close">취소</button></div>`)}
   try{if(o.v!==1||!Array.isArray(o.players)||!Array.isArray(o.matches))throw 0;S=norm(o);undo=[];commit();toast('가져왔어요')}catch(e){toast('형식이 맞지 않는 JSON이에요')}}
 };
-const EDIT_ACTS=new Set('editM delM delY saveM editT saveT cyc setAtt syncAll addDate addMem rmAtt newMerc auto shuffle undo clearL pick choose clearSlot addHalf toMatch editP saveP posTog imp patchY loadL'.split(' '));
+const EDIT_ACTS=new Set('editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate addDate addMem rmAtt newMerc auto shuffle undo clearL pick choose clearSlot addHalf toMatch editP saveP posTog imp patchY loadL'.split(' '));
 const roMsg=()=>toast(API&&REV==null?'시트에서 불러온 뒤에 고칠 수 있어요':'보기 전용이에요 — 운영진 코드를 넣으면 고칠 수 있어요');
 document.addEventListener('click',e=>{if(!e.target.closest('#cm,[data-a=cyc]'))closeMenu();const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(!canEdit&&EDIT_ACTS.has(t.dataset.a)){e.preventDefault();return roMsg()}const f=A[t.dataset.a];if(f){e.preventDefault();f(t,e)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}const D=S.draft;
