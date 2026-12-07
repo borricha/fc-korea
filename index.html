@@ -339,15 +339,20 @@ function parseKakao(txt){
  String(txt).split(/\n/).forEach(line=>{
   const l=line.trim();if(!l)return;
   const sm=l.match(/(\d+)\s*[:：]\s*(\d+)/);if(sm&&!score)score=[+sm[1],+sm[2]];
-  if(/vs|VS|\d+\s*[:：]\s*\d+|\d{1,2}\s*\/\s*\d{1,2}|\d+\s*[-~]\s*\d+/.test(l))return;
-  const re=/([가-힣]+)\s*(\d+)?\s*(골|어시스트|어시|도움)?\s*(?:\(([^)]*)\))?/g;let m;
+  if(/vs|VS|\d+\s*[:：]\s*\d+|\d{1,2}\s*\/\s*\d{1,2}|\d+\s*[-~]\s*\d+|\d+\s*월\s*\d+\s*일|[<>]/.test(l))return;
+  const re=/([가-힣]+)\s*(\d+)?\s*(골|어시스트|어시|도움)?\s*(?:\(([^)]*)\))?/g;let m,seen=false;
   while((m=re.exec(l))){
    let name=m[1],num=m[2]!=null?+m[2]:null,kind=m[3]||'';const par=m[4];
    const suf=name.match(/(어시스트|어시|도움|골)$/);if(suf&&name.length>suf[1].length){kind=kind||suf[1];name=name.slice(0,-suf[1].length)}
-   if(num==null&&!kind&&par==null)continue;
-   const r=resolveName(name);if(r.unk)notes.push(`'${name}'은(는) 명단에 없어요`);if(r.amb)notes.push(`'${name}' 후보가 여러 명: ${r.amb.join(', ')}`);
-   const tg=/어시|도움/.test(kind)?ast:goals;tg[r.n]=(tg[r.n]||0)+(num??1);
-   if(par!=null)par.split(/[,，、\s]+/).filter(Boolean).forEach(a=>{const ra=resolveName(a);if(ra.unk)notes.push(`'${a}'은(는) 명단에 없어요`);ast[ra.n]=(ast[ra.n]||0)+1});
+   const r=resolveName(name);let isA;
+   if(/어시|도움/.test(kind))isA=true;
+   else if(kind==='골'||par!=null)isA=false;
+   else if(seen){if(r.unk)continue;isA=true}   // 득점자 뒤에 붙은 이름 = 어시
+   else if(num!=null)isA=false;
+   else continue;                                // 득점자 앞의 숫자 없는 글자(쿼터, 경기 등)는 무시
+   if(r.unk)notes.push(`'${name}'은(는) 명단에 없어요`);if(r.amb)notes.push(`'${name}' 후보가 여러 명: ${r.amb.join(', ')}`);
+   const tg=isA?ast:goals;tg[r.n]=(tg[r.n]||0)+(num??1);if(!isA)seen=true;
+   if(par!=null)par.split(/[,，、\s]+/).filter(Boolean).forEach(x=>{const ra=resolveName(x);if(ra.unk)notes.push(`'${x}'은(는) 명단에 없어요`);ast[ra.n]=(ast[ra.n]||0)+1});
   }
  });
  return{goals,ast,score,notes};
@@ -497,7 +502,7 @@ function matchForm(id){
  <datalist id="dl_v">${venues().map(v=>`<option value="${esc(v)}">`).join('')}</datalist><datalist id="dl_o">${opps().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
  <p class="mute small" id="f_oppnote"></p>
  <details class="box" ${id?'':'open'}><summary>카톡 기록 붙여넣기</summary>
-  <p class="mute small">단톡방에 올린 경기 결과를 그대로 붙여넣으면 스코어·득점·어시를 찾아 채워요. 예: <code>태민 2 (호림, 원준)</code>, <code>종우 3골 재민2어시 건우어시</code></p>
+  <p class="mute small">단톡방에 올린 경기 결과를 그대로 붙여넣으면 스코어·득점·어시를 찾아 채워요. 예: <code>태민 2 (호림, 원준)</code>, <code>종우 3골 재민2어시 건우어시</code>, <code>호림2 경렬2</code>(호림 2골, 경렬 2어시), <code>이주형(석준서)</code></p>
   <textarea id="f_kakao" rows="6" placeholder="10/24 성내유수지 vs 티거FC&#10;6:6 무&#10;태민 2 (호림, 원준)&#10;재민 1 (종환)"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn" data-a="parseK">분석해서 채우기</button></div><div id="f_parse"></div></details>
  <div class="fields" style="margin-top:12px;grid-template-columns:minmax(0,1fr)">
@@ -575,11 +580,11 @@ function vSquad(){
    </div></div>
   <div class="tools"><button class="btn pri edit-only" data-a="auto">자동 배치</button><button class="btn edit-only" data-a="shuffle">다시 섞기</button><button class="btn edit-only" data-a="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn edit-only" data-a="clearL">비우기</button><button class="btn" data-a="img">이미지 만들기</button><button class="btn" data-a="kakao">카톡 텍스트 복사</button><button class="btn edit-only" data-a="toMatch">경기 기록에 저장</button></div>
   ${w.length?`<div class="warn"><b>확인할 것 ${w.length}개</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="ok">규칙 위반 없음 — 모든 쿼터가 채워졌어요.</p>'}
+  <div class="sqgrid">${D.lineup.map(board).join('')}</div>
   ${(()=>{const lm=sortedM().filter(m=>m.lineup&&m.date<=D.date).reverse();if(!lm.length)return'';const pm=lm.find(m=>m.id===prevPick)||lm.find(m=>m.date<D.date)||lm[0];
    return `<details class="box prevbox" id="prevbox" ${prevOpen?'open':''}><summary>지난 스쿼드 보기 · ${esc(fd(pm.date))} vs ${esc(pm.opp||'')}</summary>
    ${lm.length>1?`<select data-v="prevSel" aria-label="볼 경기 고르기">${lm.map(m=>`<option value="${esc(m.id)}" ${m===pm?'selected':''}>${esc(fd(m.date))} vs ${esc(m.opp||'')}</option>`).join('')}</select>`:''}
    <div class="minis">${pm.lineup.map(miniBoard).join('')}</div><p class="mute small" style="margin:8px 0 0">출전 쿼터: ${esc(qTotals(pm.lineup))}</p></details>`})()}
-  <div class="sqgrid">${D.lineup.map(board).join('')}</div>
   <div class="sec"><h3>쿼터별 출전</h3><div class="scroll"><table class="qt"><thead><tr><th>이름</th><th class="num">지난 경기</th><th class="num">목표</th><th class="q">1Q</th><th class="q">2Q</th><th class="q">3Q</th><th class="q">4Q</th><th class="num">합계</th></tr></thead><tbody>
   ${sortN.map(n=>{const a=q[n]||[0,0,0,0],t=sum(a),tg=n===D.gk?4:D.quota?.[n];const pv=prev.q[n];const pri=pv!=null&&pv<3;const bad=n!==D.gk&&((isMerc(n)&&t<2.5)||(pri&&t<3)||t===0);
    return `<tr><td>${esc(n)}${n===D.gk?'<span class="tag">GK</span>':''}${isMerc(n)?'<span class="tag m">용병</span>':''}${pri?'<span class="tag">우선</span>':''}</td><td class="num">${pv!=null?fq(pv):'-'}</td><td class="num">${tg!=null?fq(tg):'-'}</td>${a.map(v=>`<td class="q">${v?fq(v):'<span class="mute">·</span>'}</td>`).join('')}<td class="num ${bad?'bad':''}"><b>${fq(t)}</b></td></tr>`}).join('')}
@@ -684,9 +689,24 @@ function vData(){
    ${ch.length?`<table class="stack"><thead><tr><th>경기</th><th>항목</th></tr></thead><tbody>${ch.map(c=>`<tr><td><b>${esc(fd(c.m.date))}</b> ${esc(c.m.opp)}</td><td>${c.it.map(esc).join('<br>')}</td></tr>`).join('')}</tbody></table>`:'<p class="ok">문제 없음</p>'}</div>
   <div class="sec"><h3>백업 · 내보내기</h3><p class="mute small">데이터는 구글 시트에 저장돼요. 아래는 따로 보관해 둘 백업용 파일이에요.</p>
    <div class="row"><button class="btn pri" data-a="expJ">JSON 저장</button><button class="btn" data-a="cpJ">JSON 복사</button><button class="btn" data-a="expC">경기 기록 CSV</button><button class="btn ghost" data-a="reload">시트에서 다시 불러오기</button></div>
-   <details class="box edit-only"><summary>JSON 가져오기</summary><p class="mute small">내보낸 JSON을 붙여넣거나 파일을 고르세요. 지금 데이터를 덮어써요.</p><textarea id="impT" rows="6"></textarea><div class="row" style="margin-top:8px"><input type="file" id="impF" accept=".json,application/json" style="width:auto"><button class="btn" data-a="imp">가져오기</button></div></details></div>
+   <details class="box edit-only"><summary>JSON 가져오기 (백업 복원 · 업데이트 파일)</summary><p class="mute small">내보낸 백업 JSON은 지금 데이터를 통째로 덮어써요. 업데이트 파일은 들어 있는 항목만 바꾸고, 적용하기 전에 무엇이 바뀌는지 먼저 보여 줘요.</p><textarea id="impT" rows="6"></textarea><div class="row" style="margin-top:8px"><input type="file" id="impF" accept=".json,application/json" style="width:auto"><button class="btn" data-a="imp">가져오기</button></div></details></div>
  </section>`;
 }
+
+/* ---------- 업데이트 파일 병합 ---------- */
+// {patch:1, players:[{name,type,pos}], matches:[{match:{id,date,opp}, set:{date,time,goals,assists,lineup,...}}], att:{날짜:{이름:값}}}
+const SETL={date:'날짜',time:'시간',venue:'구장',opp:'상대',gf:'득점',ga:'실점',goals:'득점자',assists:'어시스트',lineup:'스쿼드'};
+function applyPatch(T,o){
+ const log=[],has=n=>T.players.some(p=>p.name===n);
+ (o.players||[]).forEach(p=>{if(p&&p.name&&!has(p.name)){T.players.push({name:String(p.name),type:p.type==='merc'?'merc':'member',pos:PN[p.pos]?p.pos:'',subs:[],memo:p.memo||''});log.push(`선수 추가: ${p.name}${p.type==='merc'?' (용병)':''}`)}});
+ (o.matches||[]).forEach(x=>{const k=x.match||{};const m=T.matches.find(m=>k.id&&m.id===k.id&&(!k.opp||m.opp===k.opp))||T.matches.find(m=>m.date===k.date&&(!k.opp||m.opp===k.opp));
+  if(!m)return log.push(`못 찾은 경기: ${fds(k.date)} ${k.opp||''} (건너뜀)`);
+  const set=x.set||{},before=fd(m.date);Object.keys(SETL).forEach(f=>{if(f in set)m[f]=set[f]});
+  log.push(`${before} ${m.opp}: ${Object.keys(set).filter(f=>SETL[f]).map(f=>f==='date'?`날짜 → ${fd(m.date)}`:SETL[f]).join(', ')}`)});
+ Object.entries(o.att||{}).forEach(([d,a])=>{const t=T.att[d]??={};let c=0;Object.entries(a||{}).forEach(([n,v])=>{if(v){if(t[n]!==v){t[n]=v;c++}}else if(n in t){delete t[n];c++}});log.push(`출석 ${fd(d)}: ${c}칸 바뀜`)});
+ return log;
+}
+let pendingPatch=null;
 
 /* ---------- 라우팅 · 이벤트 ---------- */
 const VIEWS={home:vHome,matches:vMatches,attendance:vAtt,squad:vSquad,players:vPlayers,data:vData};
@@ -748,12 +768,17 @@ const A={
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveP" data-n="${esc(p.name)}">저장</button>${nx?`<button class="btn" data-a="saveP" data-n="${esc(p.name)}" data-next="${esc(nx)}">저장하고 다음: ${esc(nx)}</button>`:''}<button class="btn ghost" data-a="close">취소</button></div>`)},
  posTog:t=>{const k=t.dataset.k,i=posSel.indexOf(k);if(i>=0)posSel.splice(i,1);else if(posSel.length<3)posSel.push(k);else return toast('주포지션 1개, 부포지션 2개까지예요');$('#p_poss').innerHTML=posChips()},
  saveP:t=>{const p=P(t.dataset.n);Object.assign(p,{type:$('#p_type').value,pos:posSel[0]||'',subs:posSel.slice(1,3),memo:$('#p_memo').value.trim()});closeSheet();commit();if(t.dataset.next)A.editP({dataset:{n:t.dataset.next}})},
+ patchY:()=>{if(!pendingPatch)return;S=pendingPatch;pendingPatch=null;undo=[];closeSheet();commit();toast('업데이트를 적용했어요')},
  expJ:()=>saveFile(`fc-korea-${today()}.json`,JSON.stringify(S,null,1)),
  cpJ:()=>{try{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('복사했어요')).catch(()=>showText(JSON.stringify(S)))}catch(e){showText(JSON.stringify(S))}},
  expC:()=>{const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;const rows=[['일자','시간','구장','상대','득점','실점','결과','득점자','어시스트']].concat(sortedM().map(m=>[m.date,m.time,m.venue,m.opp,m.gf??'',m.ga??'',res(m)?RK[res(m)]:'예정',objTxt(m.goals),objTxt(m.assists)]));saveFile(`경기기록 ${today()}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\n'))},
- imp:async()=>{let txt=$('#impT').value.trim();const f=$('#impF').files[0];if(!txt&&f)txt=await f.text();try{const o=JSON.parse(txt);if(o.v!==1||!Array.isArray(o.players)||!Array.isArray(o.matches))throw 0;S=norm(o);undo=[];commit();toast('가져왔어요')}catch(e){toast('형식이 맞지 않는 JSON이에요')}}
+ imp:async()=>{let txt=$('#impT').value.trim();const f=$('#impF').files[0];if(!txt&&f)txt=await f.text();
+  let o;try{o=JSON.parse(txt)}catch(e){return toast('JSON 형식이 아니에요')}
+  if(o&&o.patch){const T=JSON.parse(JSON.stringify(S)),log=applyPatch(T,o);pendingPatch=norm(T);
+   return openSheet(`<h3>업데이트 적용</h3>${o.note?`<p class="mute small">${esc(o.note)}</p>`:''}<ul class="small">${log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mute small">지금 데이터는 그대로 두고 위 항목만 바꿔요. 적용하면 시트에 바로 저장돼요.</p><div class="row"><button class="btn pri" data-a="patchY">적용</button><button class="btn" data-a="close">취소</button></div>`)}
+  try{if(o.v!==1||!Array.isArray(o.players)||!Array.isArray(o.matches))throw 0;S=norm(o);undo=[];commit();toast('가져왔어요')}catch(e){toast('형식이 맞지 않는 JSON이에요')}}
 };
-const EDIT_ACTS=new Set('editM delM delY saveM editT saveT cyc addDate addMem rmAtt newMerc auto shuffle undo clearL pick choose clearSlot addHalf toMatch editP saveP posTog imp loadL'.split(' '));
+const EDIT_ACTS=new Set('editM delM delY saveM editT saveT cyc addDate addMem rmAtt newMerc auto shuffle undo clearL pick choose clearSlot addHalf toMatch editP saveP posTog imp patchY loadL'.split(' '));
 const roMsg=()=>toast(API&&REV==null?'시트에서 불러온 뒤에 고칠 수 있어요':'보기 전용이에요 — 운영진 코드를 넣으면 고칠 수 있어요');
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(!canEdit&&EDIT_ACTS.has(t.dataset.a)){e.preventDefault();return roMsg()}const f=A[t.dataset.a];if(f){e.preventDefault();f(t,e)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}const D=S.draft;
