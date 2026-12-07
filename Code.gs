@@ -245,14 +245,14 @@ function posKey_(v) {
   return OLD_POS[x] || OLD_POS[x.toUpperCase()] || '';
 }
 
-/** 'LB, CDM' → ['LB', 'CDM'] (최대 2개) */
+/** 'LB, CDM' → ['LB', 'CDM'] (개수 제한은 사이트에서 정함) */
 function subsKey_(v, main) {
   const out = [];
   str_(v).split(/[,\s\/·]+/).forEach(function (x) {
     const k = posKey_(x);
     if (k && k !== main && out.indexOf(k) < 0) out.push(k);
   });
-  return out.slice(0, 2);
+  return out;
 }
 
 /** 포메이션 칸 → 키. '4-3-3'이 날짜(예: 2003. 4. 3)로 바뀌어 있어도 그 쿼터의 자리 이름으로 되살림 */

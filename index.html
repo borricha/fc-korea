@@ -225,7 +225,7 @@ function newDraft(){return{date:nextSat(),time:'',venue:'',opp:'',kit:'빨간색
 function blank(){return{v:1,players:[],att:{},matches:[],teams:{},draft:newDraft()}}
 function norm(o){
  const x=o&&typeof o==='object'?o:{},obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
- const st={v:1,players:(Array.isArray(x.players)?x.players:[]).filter(p=>p&&p.name).map(p=>{let pos=PN[p.pos]?p.pos:(OLDPOS[p.pos]||'');const subs=(Array.isArray(p.subs)?p.subs:[]).filter(x=>PN[x]&&x!==pos).filter((x,i,a)=>a.indexOf(x)===i);if(!pos&&subs.length)pos=subs.shift();return{name:String(p.name),type:p.type==='merc'?'merc':'member',pos,subs:subs.slice(0,2),memo:p.memo||''}}),att:obj(x.att),matches:Array.isArray(x.matches)?x.matches:[],teams:obj(x.teams),draft:x.draft&&typeof x.draft==='object'?x.draft:newDraft()};
+ const st={v:1,players:(Array.isArray(x.players)?x.players:[]).filter(p=>p&&p.name).map(p=>{let pos=PN[p.pos]?p.pos:(OLDPOS[p.pos]||'');const subs=(Array.isArray(p.subs)?p.subs:[]).filter(x=>PN[x]&&x!==pos).filter((x,i,a)=>a.indexOf(x)===i);if(!pos&&subs.length)pos=subs.shift();return{name:String(p.name),type:p.type==='merc'?'merc':'member',pos,subs:subs.slice(0,4),memo:p.memo||''}}),att:obj(x.att),matches:Array.isArray(x.matches)?x.matches:[],teams:obj(x.teams),draft:x.draft&&typeof x.draft==='object'?x.draft:newDraft()};
  const fixL=lu=>Array.isArray(lu)&&lu.length===4?lu.map(Qr=>{const f=Qr&&FORM[Qr.f]?Qr.f:'4231';return{f,s:FORM[f].slots.map((_,i)=>Array.isArray(Qr&&Qr.s&&Qr.s[i])?Qr.s[i].map(String).slice(0,2):[])}}):null;
  const num=v=>v===''||v==null||isNaN(+v)?null:+v;
  st.matches=st.matches.filter(m=>m&&m.date).map((m,i)=>({id:String(m.id||('x'+i+'-'+m.date)),date:String(m.date),time:String(m.time||''),venue:m.venue||'',opp:m.opp||'',gf:num(m.gf),ga:num(m.ga),goals:obj(m.goals),assists:obj(m.assists),lineup:fixL(m.lineup)}));
@@ -695,7 +695,7 @@ function vPlayers(){
  const H=(k,l,n)=>`<th class="${n?'num':''}" data-a="sort" data-k="${k}">${l}${sortK===k?(sortDir<0?' ↓':' ↑'):''}</th>`;
  return `<section class="band">
   <div class="row sp"><h2>선수 기록</h2><div class="row">${[['all','전체'],['member','회원'],['merc','용병']].map(([k,l])=>`<button class="btn ${pFilter===k?'pri':''}" data-a="pf" data-k="${k}">${l}</button>`).join('')}</div></div>
-  <p class="mute small">출석은 출석표, 쿼터·포지션은 스쿼드 기록, 골·어시는 득점 기록에서 자동으로 모아요. 이름을 누르면 구분, 포지션(주 1개와 부 2개까지), 메모를 고칠 수 있어요. 포지션을 등록하지 않은 선수는 지난 스쿼드 기록으로 추정해서 자동 배치에 써요.</p>
+  <p class="mute small">출석은 출석표, 쿼터·포지션은 스쿼드 기록, 골·어시는 득점 기록에서 자동으로 모아요. 이름을 누르면 구분, 포지션(주 1개와 부 4개까지), 메모를 고칠 수 있어요. 포지션을 등록하지 않은 선수는 지난 스쿼드 기록으로 추정해서 자동 배치에 써요.</p>
   <div class="scroll"><table><thead><tr>${H('name','이름')}${H('type','구분')}${H('pos','포지션')}${H('O','출석',1)}${H('rate','출석률',1)}${H('apps','경기',1)}${H('q','쿼터',1)}${H('per','경기당',1)}${H('goals','골',1)}${H('ast','어시',1)}</tr></thead><tbody>
   ${rows.map(r=>`<tr class="click" data-a="editP" data-n="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td>${r.type==='merc'?'용병':'회원'}</td><td style="white-space:nowrap">${r.pt?esc(r.pt):r.hist?`<span class="mute">${esc(r.hist)} (기록)</span>`:'<span class="mute">-</span>'}</td><td class="num">${r.type==='merc'?'-':`${r.O}/${r.O+r.X}`}</td><td class="num">${r.rate<0||r.type==='merc'?'-':Math.round(r.rate*100)+'%'}</td><td class="num">${r.apps||'-'}</td><td class="num">${r.q?fq(r.q):'-'}</td><td class="num">${r.apps?r.per.toFixed(1):'-'}</td><td class="num">${r.goals||'-'}</td><td class="num">${r.ast||'-'}</td></tr>`).join('')}
   </tbody></table></div>
@@ -787,12 +787,12 @@ const A={
  pf:t=>{pFilter=t.dataset.k;render()},
  editP:t=>{const p=P(t.dataset.n);if(!p)return;posSel=[p.pos,...(p.subs||[])].filter(Boolean);const h=topPos(pstats()[p.name]);const nx=plOrder[plOrder.indexOf(p.name)+1];
   openSheet(`<h3>${esc(p.name)}</h3><div class="fields"><label>구분<select id="p_type"><option value="member" ${p.type==='member'?'selected':''}>회원</option><option value="merc" ${p.type==='merc'?'selected':''}>용병</option></select></label></div>
-  <p class="small mute" style="margin:14px 0 6px">포지션: 처음 누른 게 주포지션, 다음 두 개가 부포지션이에요. 다시 누르면 빠져요.${h?` 지난 스쿼드에서는 주로 ${esc(h)}에서 뛰었어요.`:''}</p>
+  <p class="small mute" style="margin:14px 0 6px">포지션: 처음 누른 게 주포지션, 그다음 4개까지가 부포지션이에요. 다시 누르면 빠져요.${h?` 지난 스쿼드에서는 주로 ${esc(h)}에서 뛰었어요.`:''}</p>
   <div class="poss" id="p_poss">${posChips()}</div>
   <label class="mute small" style="display:block;margin-top:12px">메모<textarea id="p_memo" rows="2" style="min-height:64px">${esc(p.memo||'')}</textarea></label>
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveP" data-n="${esc(p.name)}">저장</button>${nx?`<button class="btn" data-a="saveP" data-n="${esc(p.name)}" data-next="${esc(nx)}">저장하고 다음: ${esc(nx)}</button>`:''}<button class="btn ghost" data-a="close">취소</button></div>`)},
- posTog:t=>{const k=t.dataset.k,i=posSel.indexOf(k);if(i>=0)posSel.splice(i,1);else if(posSel.length<3)posSel.push(k);else return toast('주포지션 1개, 부포지션 2개까지예요');$('#p_poss').innerHTML=posChips()},
- saveP:t=>{const p=P(t.dataset.n);Object.assign(p,{type:$('#p_type').value,pos:posSel[0]||'',subs:posSel.slice(1,3),memo:$('#p_memo').value.trim()});closeSheet();commit();if(t.dataset.next)A.editP({dataset:{n:t.dataset.next}})},
+ posTog:t=>{const k=t.dataset.k,i=posSel.indexOf(k);if(i>=0)posSel.splice(i,1);else if(posSel.length<5)posSel.push(k);else return toast('주포지션 1개, 부포지션 4개까지예요');$('#p_poss').innerHTML=posChips()},
+ saveP:t=>{const p=P(t.dataset.n);Object.assign(p,{type:$('#p_type').value,pos:posSel[0]||'',subs:posSel.slice(1,5),memo:$('#p_memo').value.trim()});closeSheet();commit();if(t.dataset.next)A.editP({dataset:{n:t.dataset.next}})},
  patchY:()=>{if(!pendingPatch)return;S=pendingPatch;pendingPatch=null;undo=[];closeSheet();commit();toast('업데이트를 적용했어요')},
  expJ:()=>saveFile(`fc-korea-${today()}.json`,JSON.stringify(S,null,1)),
  cpJ:()=>{try{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('복사했어요')).catch(()=>showText(JSON.stringify(S)))}catch(e){showText(JSON.stringify(S))}},
