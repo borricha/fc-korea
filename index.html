@@ -152,7 +152,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .bench{font-size:12px;color:var(--mute);margin:8px 2px 0}
 .atl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pp{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;background:var(--bg)}
-.pp.m{border-color:var(--red)}.pp button{border:0;background:transparent;cursor:pointer;width:30px;height:30px;border-radius:50%;color:var(--mute);font-size:16px}
+.pp.m{border-color:var(--red)}.pp .rsel{width:auto;min-height:28px;padding:0 4px;font-size:12px;border-radius:8px;margin-left:2px}.pp button{border:0;background:transparent;cursor:pointer;width:30px;height:30px;border-radius:50%;color:var(--mute);font-size:16px}
 .pp button:hover{background:var(--card);color:var(--ink)}
 .warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:13px}
 .warn ul{margin:4px 0 0;padding-left:18px}.ckit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0}.ckit .btn{min-height:32px;padding:0 10px;font-size:12px}.ckit.acked span{color:var(--mute);text-decoration:line-through}
@@ -223,6 +223,10 @@ const FORM={
 };
 const FORMORD=['4231','433','442','4411','4141','4312','343','352','3412','532'];
 const PN={ST:'스트라이커',LW:'왼쪽 윙',RW:'오른쪽 윙',CAM:'공격형 미드',LM:'왼쪽 미드',RM:'오른쪽 미드',CM:'중앙 미드',CDM:'수비형 미드',LB:'레프트백',CB:'센터백',RB:'라이트백',GK:'골키퍼'};
+const ROUGH=[['FW','공격',['ST',['LW','RW']]],['WG','윙',['LW',['RW','LM','RM']]],['MF','미드',['CM',['CAM','CDM']]],['FB','풀백',['LB',['RB']]],['CB','센터백',['CB',['CDM']]],['GK','키퍼',['GK',[]]]];
+const roughOf=p=>{const x=p&&p.pos;return !x?'':x==='ST'?'FW':['LW','RW','LM','RM'].includes(x)?'WG':['CAM','CM','CDM'].includes(x)?'MF':['LB','RB'].includes(x)?'FB':x==='CB'?'CB':x==='GK'?'GK':''};
+const setRough=(p,k)=>{const r=ROUGH.find(x=>x[0]===k);if(!p)return;if(!r){p.pos='';p.subs=[];return}p.pos=r[2][0];p.subs=r[2][1].slice()};
+const roughSel=(attrs,cur)=>`<select ${attrs}><option value="">포지션?</option>${ROUGH.map(([k,l])=>`<option value="${k}" ${k===cur?'selected':''}>${l}</option>`).join('')}</select>`;
 const POS=Object.keys(PN),POSORD=['GK','CB','LB','RB','CDM','CM','CAM','LM','RM','LW','RW','ST'];
 const PGRP={GK:'GK',CB:'DF',LB:'DF',RB:'DF',CDM:'MF',CM:'MF',CAM:'MF',LM:'MF',RM:'MF',LW:'FW',RW:'FW',ST:'FW'};
 // 자리 → [가장 맞는 포지션, 비슷한 포지션들]
@@ -626,11 +630,11 @@ function vSquad(){
   </div>
   <datalist id="sq_v">${venues().map(v=>`<option value="${esc(v)}">`).join('')}</datalist><datalist id="sq_o">${opps().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
   <div style="margin-top:14px"><b>참석 ${att.length}명</b> <span class="mute small">(회원 ${att.length-D.mercs.length} · 용병 ${D.mercs.length})${D.sample?' · 예시로 11/7 참석자를 넣어 뒀어요':''}</span>
-   <div class="atl">${att.map(n=>`<span class="pp ${isMerc(n)?'m':''}">${esc(n)}${isMerc(n)?' <small class="mute">용병</small>':''}<button class="edit-only" data-a="rmAtt" data-n="${esc(n)}" aria-label="${esc(n)} 빼기">×</button></span>`).join('')}</div>
+   <div class="atl">${att.map(n=>`<span class="pp ${isMerc(n)?'m':''}">${esc(n)}${isMerc(n)?` <small class="mute">용병</small>${canEdit?roughSel(`class="rsel" data-f="mercPos" data-n="${esc(n)}" aria-label="${esc(n)} 포지션"`,roughOf(P(n))):(P(n)&&P(n).pos?` <small class="mute">${esc(PN[P(n).pos]||P(n).pos)}</small>`:'')}`:''}<button class="edit-only" data-a="rmAtt" data-n="${esc(n)}" aria-label="${esc(n)} 빼기">×</button></span>`).join('')}</div>
    <div class="row edit-only" style="margin-top:8px">
     <select data-f="addAtt" style="width:auto;max-width:200px"><option value="">+ 회원 추가</option>${memNot.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select>
     <select data-f="addMerc" style="width:auto;max-width:200px"><option value="">+ 용병 (기존)</option>${mercAll.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select>
-    <span class="row" style="flex-wrap:nowrap"><input id="newMerc" placeholder="새 용병 이름" style="width:150px"><button class="btn" data-a="newMerc">추가</button></span>
+    <span class="row" style="flex-wrap:nowrap"><input id="newMerc" placeholder="새 용병 이름" style="width:130px">${roughSel('id="newMercPos" aria-label="새 용병 포지션" style="width:auto"','')}<button class="btn" data-a="newMerc">추가</button></span>
    </div></div>
   <div class="tools"><button class="btn pri edit-only" data-a="auto">자동 배치</button><button class="btn edit-only" data-a="shuffle">다시 섞기</button><button class="btn edit-only" data-a="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn edit-only" data-a="clearL">비우기</button><button class="btn" data-a="img">이미지 만들기</button><button class="btn" data-a="kakao">카톡 텍스트 복사</button><button class="btn edit-only" data-a="toMatch">경기 기록에 저장</button></div>
   ${w.length?`<div class="warn"><b>확인할 것 ${w.length}개</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="ok">규칙 위반 없음 — 모든 쿼터가 채워졌어요.</p>'}
@@ -807,7 +811,7 @@ const A={
  addDate:()=>{const d=$('#a_date').value;if(!d){toast('날짜를 골라 주세요');return}ensureDate(d);commit()},
  addMem:()=>{const n=$('#a_name').value.trim();if(!n)return;if(P(n)){toast('이미 있는 이름이에요');return}S.players.push({name:n,type:'member',pos:'',memo:''});commit()},
  rmAtt:t=>{const n=t.dataset.n,D=S.draft;if(D.mercs.includes(n))D.mercs=D.mercs.filter(x=>x!==n);else{ensureDate(D.date)[n]='X'}D.sample=false;commit()},
- newMerc:()=>{const n=$('#newMerc').value.trim();if(!n)return;if(!P(n))S.players.push({name:n,type:'merc',pos:'',memo:''});else if(!isMerc(n)){ensureDate(S.draft.date)[n]='O';commit();return}if(!S.draft.mercs.includes(n))S.draft.mercs.push(n);S.draft.sample=false;commit()},
+ newMerc:()=>{const n=$('#newMerc').value.trim(),rk=$('#newMercPos').value;if(!n)return;if(!P(n)){const p={name:n,type:'merc',pos:'',subs:[],memo:''};setRough(p,rk);S.players.push(p)}else if(rk&&isMerc(n))setRough(P(n),rk);else if(!isMerc(n)){ensureDate(S.draft.date)[n]='O';commit();return}if(!S.draft.mercs.includes(n))S.draft.mercs.push(n);S.draft.sample=false;commit()},
  auto:()=>{snap();const ok=autoAssign();S.draft.sample=false;commit();toast(ok?'자동 배치했어요':'배치가 안 맞아요 — 참석자를 확인해 주세요')},
  shuffle:()=>{snap();S.draft.seed=(S.draft.seed||1)+1;autoAssign();S.draft.sample=false;commit();toast('다른 조합으로 다시 짰어요')},
  undo:()=>{const u=undo.pop();if(u){S.draft.lineup=JSON.parse(u);commit()}},
@@ -862,6 +866,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn
   left.forEach(([k,x])=>{let bj=-1,bs=-1;keys.forEach((kk,j)=>{if(ns[j].length||(kk==='GK')!==(k==='GK'))return;const v=sc(k,kk);if(v>bs){bs=v;bj=j}});if(bj>=0)ns[bj]=x});
   D.recentForms=[nf,...recentForms().filter(x=>x!==nf)].slice(0,8);D.lineup[qi]={f:nf,s:ns};commit();return}
  if(f==='addAtt'&&t.value){ensureDate(D.date)[t.value]='O';D.sample=false;commit();return}
+ if(f==='mercPos'){const p=P(t.dataset.n);if(p){setRough(p,t.value);commit()}return}
  if(f==='addMerc'&&t.value){if(!D.mercs.includes(t.value))D.mercs.push(t.value);D.sample=false;commit();return}
  const map={d_date:'date',d_time:'time',d_venue:'venue',d_opp:'opp',d_kit:'kit',d_gk:'gk'};
  if(map[f]){D[map[f]]=t.value.trim();if(f==='d_date'){D.sample=false}if(f==='d_gk'){snap();autoAssign()}commit()}});
