@@ -144,7 +144,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .pp.m{border-color:var(--red)}.pp button{border:0;background:transparent;cursor:pointer;width:30px;height:30px;border-radius:50%;color:var(--mute);font-size:16px}
 .pp button:hover{background:var(--card);color:var(--ink)}
 .warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:13px}
-.warn ul{margin:4px 0 0;padding-left:18px}.ok{color:var(--w);font-size:13px;margin-top:14px}
+.warn ul{margin:4px 0 0;padding-left:18px}.ckit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0}.ckit .btn{min-height:32px;padding:0 10px;font-size:12px}.ckit.acked span{color:var(--mute);text-decoration:line-through}
+.ok{color:var(--w);font-size:13px;margin-top:14px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .qt td.q{width:44px;text-align:center}.qt .tag{font-size:11px;border-radius:5px;padding:1px 5px;background:var(--card);color:var(--mute);margin-left:4px;white-space:nowrap}
 .qt .tag.m{background:var(--red);color:#fff}.qt .bad{color:var(--l);font-weight:700}.qt .good{color:var(--w)}
@@ -231,7 +232,7 @@ function norm(o){
  const fixL=lu=>Array.isArray(lu)&&lu.length===4?lu.map(Qr=>{const f=Qr&&FORM[Qr.f]?Qr.f:'4231';return{f,s:FORM[f].slots.map((_,i)=>Array.isArray(Qr&&Qr.s&&Qr.s[i])?Qr.s[i].map(String).slice(0,2):[])}}):null;
  const num=v=>v===''||v==null||isNaN(+v)?null:+v;
  st.matches=st.matches.filter(m=>m&&m.date).map((m,i)=>({id:String(m.id||('x'+i+'-'+m.date)),date:String(m.date),time:String(m.time||''),venue:m.venue||'',opp:m.opp||'',gf:num(m.gf),ga:num(m.ga),goals:obj(m.goals),assists:obj(m.assists),lineup:fixL(m.lineup)}));
- const d=st.draft;d.date=d.date||nextSat();d.mercs=Array.isArray(d.mercs)?d.mercs:[];d.lineup=fixL(d.lineup)||emptyLineup('4231');d.quota=obj(d.quota);d.seed=d.seed||11;d.recentForms=(Array.isArray(d.recentForms)?d.recentForms:[]).filter(k=>FORM[k]);d.skip=(Array.isArray(d.skip)?d.skip:[]).map(String);['time','venue','opp','kit','gk'].forEach(k=>d[k]=String(d[k]||''));
+ const d=st.draft;d.date=d.date||nextSat();d.mercs=Array.isArray(d.mercs)?d.mercs:[];d.lineup=fixL(d.lineup)||emptyLineup('4231');d.quota=obj(d.quota);d.seed=d.seed||11;d.recentForms=(Array.isArray(d.recentForms)?d.recentForms:[]).filter(k=>FORM[k]);d.skip=(Array.isArray(d.skip)?d.skip:[]).map(String);d.ack=(Array.isArray(d.ack)?d.ack:[]).map(String);['time','venue','opp','kit','gk'].forEach(k=>d[k]=String(d[k]||''));
  return st;
 }
 const CFG=window.FC_CONFIG||{},API=String(CFG.api||'').trim();
@@ -367,22 +368,26 @@ function txtObj(s){const o={};String(s||'').split(/[,\n·]/).forEach(x=>{const m
 
 /* ---------- 데이터 점검 ---------- */
 const skipSet=()=>new Set(S.draft.skip||[]);
-function checks(){
- const out=[];const seenDate={};
- const sk=skipSet();
+const ackSet=()=>new Set(S.draft.ack||[]);
+// all이 true면 확인(숨김)한 항목도 포함. 항목: {k: 고유 키, t: 내용, ack}
+function checks(all){
+ const out=[],seenDate={},sk=skipSet(),ak=ackSet();
  sortedM().filter(played).filter(m=>!sk.has(m.id)).forEach(m=>{
-  const it=[];const gs=sum(Object.values(m.goals||{}));
-  if(!gs&&+m.gf>0)it.push(`득점자 기록 없음 (${m.gf}골)`);else if(gs!==+m.gf)it.push(`득점자 합계 ${gs}골 ≠ 스코어 ${m.gf}골`);
-  if(!m.lineup)it.push('스쿼드 기록 없음');
+  const it=[],add=(k,t)=>{k=m.id+'|'+k;if(all||!ak.has(k))it.push({k,t,ack:ak.has(k)})};
+  const gs=sum(Object.values(m.goals||{}));
+  if(!gs&&+m.gf>0)add(`goals|${gs}/${m.gf}`,`득점자 기록 없음 (${m.gf}골)`);else if(gs!==+m.gf)add(`goals|${gs}/${m.gf}`,`득점자 합계 ${gs}골 ≠ 스코어 ${m.gf}골`);
+  if(!m.lineup)add('lineup','스쿼드 기록 없음');
   const a=S.att[m.date];const hasA=a&&Object.keys(a).length;
-  if(!hasA&&!seenDate[m.date])it.push('출석 기록 없음');
+  if(!hasA&&!seenDate[m.date])add('noatt','출석 기록 없음');
   if(m.lineup&&hasA){const inL=new Set(Object.keys(qOf(m.lineup)));
-   [...inL].filter(n=>!isMerc(n)&&P(n)&&a[n]!=='O').forEach(n=>it.push(`${n}: 스쿼드엔 있는데 출석 ${a[n]||'미기록'}`));
-   Object.entries(a).filter(([n,v])=>v==='O'&&!inL.has(n)).forEach(([n])=>it.push(`${n}: 출석 O인데 스쿼드에 없음`))}
+   [...inL].filter(n=>!isMerc(n)&&P(n)&&a[n]!=='O').forEach(n=>add('att|'+n+'|in',`${n}: 스쿼드엔 있는데 출석 ${a[n]||'미기록'}`));
+   Object.entries(a).filter(([n,v])=>v==='O'&&!inL.has(n)).forEach(([n])=>add('att|'+n+'|out',`${n}: 출석 O인데 스쿼드에 없음`))}
   seenDate[m.date]=1;if(it.length)out.push({m,it});
  });
  return out;
 }
+// 그 날짜에서 출석 불일치를 '확인함'으로 둔 이름들
+const ackedNames=d=>{const ak=ackSet(),s=new Set();S.matches.filter(m=>m.date===d).forEach(m=>S.players.forEach(p=>{if(ak.has(m.id+'|att|'+p.name+'|in')||ak.has(m.id+'|att|'+p.name+'|out'))s.add(p.name)}));return s};
 
 /* ---------- 공통 UI ---------- */
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
@@ -529,11 +534,11 @@ function lastStatus(n,d){const ds=Object.keys(S.att).filter(x=>x<d).sort().rever
 function ensureDate(d){if(S.att[d])return S.att[d];const a=S.att[d]={};S.players.filter(p=>p.type==='member').forEach(p=>{const v=lastStatus(p.name,d);if(KEEP.includes(v))a[p.name]=v});return a}
 const lineupNames=d=>{const s=new Set();S.matches.filter(m=>m.date===d&&m.lineup).forEach(m=>Object.keys(qOf(m.lineup)).forEach(n=>s.add(n)));return s};
 // 스쿼드에 맞추기: 뛴 회원 O, 나머지는 휴면·부상·군대 유지(빈칸이면 지난 상태 이어 감), 그 외 X
-function syncAtt(d){const inL=lineupNames(d);if(!inL.size)return 0;const a=ensureDate(d);let c=0;
- S.players.filter(p=>p.type==='member').forEach(p=>{const n=p.name,cur=a[n]||'';let v;
+function syncAtt(d,keepAck){const inL=lineupNames(d);if(!inL.size)return 0;const a=ensureDate(d),kp=keepAck?ackedNames(d):new Set();let c=0;
+ S.players.filter(p=>p.type==='member'&&!kp.has(p.name)).forEach(p=>{const n=p.name,cur=a[n]||'';let v;
   if(inL.has(n))v='O';else if(KEEP.includes(cur))v=cur;else if(!cur){const l=lastStatus(n,d);v=KEEP.includes(l)?l:'X'}else v='X';
   if(cur!==v){a[n]=v;c++}});return c}
-const attMismatch=()=>[...new Set(S.matches.filter(m=>m.lineup&&played(m)&&!skipSet().has(m.id)).map(m=>m.date))].filter(d=>{const a=S.att[d]||{},inL=lineupNames(d);return S.players.some(p=>p.type==='member'&&(inL.has(p.name)?a[p.name]!=='O':a[p.name]==='O'))}).sort();
+const attMismatch=()=>[...new Set(S.matches.filter(m=>m.lineup&&played(m)&&!skipSet().has(m.id)).map(m=>m.date))].filter(d=>{const a=S.att[d]||{},inL=lineupNames(d),kp=ackedNames(d);return S.players.some(p=>p.type==='member'&&!kp.has(p.name)&&(inL.has(p.name)?a[p.name]!=='O':a[p.name]==='O'))}).sort();
 function cellMenu(t){closeMenu();const r=t.getBoundingClientRect(),d=t.dataset.d,n=t.dataset.n,cur=(S.att[d]||{})[n]||'';
  const m=document.createElement('div');m.id='cm';m.className='cm';m.setAttribute('role','menu');
  m.innerHTML=`<b>${esc(n)} · ${esc(fd(d))}</b><div>${['O','X','부상','휴면','군대',''].map(v=>`<button class="cell ${v==='O'?'O':v==='X'?'X':v?'S':''} ${v===cur?'cur':''}" role="menuitem" data-a="setAtt" data-d="${esc(d)}" data-n="${esc(n)}" data-v="${esc(v)}">${v||'지우기'}</button>`).join('')}</div>`;
@@ -711,11 +716,12 @@ function vPlayers(){
 
 /* ---------- 데이터 ---------- */
 function vData(){
- const ch=checks();
+ const ch=checks(showAck),nAck=(S.draft.ack||[]).length;
  return `<section class="band">
   <h2>데이터</h2>
-  <div class="sec" style="margin-top:20px"><h3>기록 점검</h3><p class="mute small">경기·출석·스쿼드·득점 기록을 서로 대조해서 빠지거나 안 맞는 곳을 찾아요.</p>
-   ${ch.length?`<table class="stack"><thead><tr><th>경기</th><th>항목</th></tr></thead><tbody>${ch.map(c=>`<tr><td><b>${esc(fd(c.m.date))}</b> ${esc(c.m.opp)}</td><td>${c.it.map(esc).join('<br>')}</td></tr>`).join('')}</tbody></table>`:'<p class="ok">문제 없음</p>'}</div>
+  <div class="sec" style="margin-top:20px"><h3>기록 점검</h3><p class="mute small">경기·출석·스쿼드·득점 기록을 서로 대조해서 빠지거나 안 맞는 곳을 찾아요. 일부러 그렇게 둔 항목은 <b>확인함</b>을 누르면 목록과 대시보드 알림에서 빠져요. 내용이 달라지면(예: 득점 수가 바뀜) 다시 떠요.</p>
+   ${ch.length?`<table class="stack"><thead><tr><th>경기</th><th>항목</th></tr></thead><tbody>${ch.map(c=>`<tr><td><b>${esc(fd(c.m.date))}</b> ${esc(c.m.opp)}</td><td>${c.it.map(i=>`<div class="ckit ${i.ack?'acked':''}"><span>${esc(i.t)}</span><button class="btn edit-only" data-a="ackI" data-k="${esc(i.k)}">${i.ack?'다시 보이기':'확인함'}</button></div>`).join('')}</td></tr>`).join('')}</tbody></table>`:'<p class="ok">문제 없음</p>'}
+   ${nAck?`<label class="row small mute" style="margin-top:10px;cursor:pointer"><input type="checkbox" data-a="showAck" ${showAck?'checked':''} style="width:18px;min-height:18px"> 확인해서 숨긴 항목도 보기 (${nAck}개)</label>`:''}</div>
   <div class="sec"><h3>백업 · 내보내기</h3><p class="mute small">데이터는 구글 시트에 저장돼요. 아래는 따로 보관해 둘 백업용 파일이에요.</p>
    <div class="row"><button class="btn pri" data-a="expJ">JSON 저장</button><button class="btn" data-a="cpJ">JSON 복사</button><button class="btn" data-a="expC">경기 기록 CSV</button><button class="btn ghost" data-a="reload">시트에서 다시 불러오기</button></div>
    <details class="box edit-only"><summary>JSON 가져오기 (백업 복원 · 업데이트 파일)</summary><p class="mute small">내보낸 백업 JSON은 지금 데이터를 통째로 덮어써요. 업데이트 파일은 들어 있는 항목만 바꾸고, 적용하기 전에 무엇이 바뀌는지 먼저 보여 줘요.</p><textarea id="impT" rows="6"></textarea><div class="row" style="margin-top:8px"><input type="file" id="impF" accept=".json,application/json" style="width:auto"><button class="btn" data-a="imp">가져오기</button></div></details></div>
@@ -735,7 +741,7 @@ function applyPatch(T,o){
  Object.entries(o.att||{}).forEach(([d,a])=>{const t=T.att[d]??={};let c=0;Object.entries(a||{}).forEach(([n,v])=>{if(v){if(t[n]!==v){t[n]=v;c++}}else if(n in t){delete t[n];c++}});log.push(`출석 ${fd(d)}: ${c}칸 바뀜`)});
  return log;
 }
-let pendingPatch=null;
+let pendingPatch=null,showAck=false;
 
 /* ---------- 라우팅 · 이벤트 ---------- */
 const VIEWS={home:vHome,matches:vMatches,attendance:vAtt,squad:vSquad,players:vPlayers,data:vData};
@@ -770,9 +776,10 @@ const A={
  saveT:t=>{S.teams[t.dataset.t]={age:$('#t_age').value.trim(),kit:$('#t_kit').value.trim(),phone:$('#t_ph').value.trim(),memo:$('#t_memo').value.trim()};closeSheet();commit()},
  cyc:t=>cellMenu(t),
  setAtt:t=>{const d=t.dataset.d,n=t.dataset.n,v=t.dataset.v,a=ensureDate(d);if(v)a[n]=v;else delete a[n];if(d===S.draft.date)S.draft.sample=false;closeMenu();commit()},
+ ackI:t=>{const k=t.dataset.k,D=S.draft,s=new Set(D.ack||[]);s.has(k)?s.delete(k):s.add(k);D.ack=[...s];commit()},
  skipM:t=>{const id=t.dataset.id,D=S.draft,sk=new Set(D.skip||[]);sk.has(id)?sk.delete(id):sk.add(id);D.skip=[...sk];commit();toast(sk.has(id)?'출석표와 기록 점검에서 뺐어요 (기록은 그대로)':'출석표와 기록 점검에 다시 넣었어요')},
  rmDate:t=>{const d=t.dataset.d;if(S.att[d]&&Object.keys(S.att[d]).length)return toast('기록이 있는 날짜는 지울 수 없어요');delete S.att[d];commit();toast(`${fds(d)} 빈 열을 지웠어요`)},
- syncAll:()=>{const mm=attMismatch();let c=0;mm.forEach(d=>c+=syncAtt(d));commit();toast(`${mm.map(fds).join(', ')} 출석을 스쿼드에 맞췄어요 (${c}칸)`)},
+ syncAll:()=>{const mm=attMismatch();let c=0;mm.forEach(d=>c+=syncAtt(d,true));commit();toast(`${mm.map(fds).join(', ')} 출석을 스쿼드에 맞췄어요 (${c}칸)`)},
  hideIn:t=>{hideInactive=t.checked;render()},
  addDate:()=>{const d=$('#a_date').value;if(!d){toast('날짜를 골라 주세요');return}ensureDate(d);commit()},
  addMem:()=>{const n=$('#a_name').value.trim();if(!n)return;if(P(n)){toast('이미 있는 이름이에요');return}S.players.push({name:n,type:'member',pos:'',memo:''});commit()},
@@ -812,10 +819,10 @@ const A={
    return openSheet(`<h3>업데이트 적용</h3>${o.note?`<p class="mute small">${esc(o.note)}</p>`:''}<ul class="small">${log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mute small">지금 데이터는 그대로 두고 위 항목만 바꿔요. 적용하면 시트에 바로 저장돼요.</p><div class="row"><button class="btn pri" data-a="patchY">적용</button><button class="btn" data-a="close">취소</button></div>`)}
   try{if(o.v!==1||!Array.isArray(o.players)||!Array.isArray(o.matches))throw 0;S=norm(o);undo=[];commit();toast('가져왔어요')}catch(e){toast('형식이 맞지 않는 JSON이에요')}}
 };
-const EDIT_ACTS=new Set('editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate addDate addMem rmAtt newMerc auto shuffle undo clearL pick choose clearSlot addHalf toMatch editP saveP posTog imp patchY loadL'.split(' '));
+const EDIT_ACTS=new Set('editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate ackI addDate addMem rmAtt newMerc auto shuffle undo clearL pick choose clearSlot addHalf toMatch editP saveP posTog imp patchY loadL'.split(' '));
 const roMsg=()=>toast(API&&REV==null?'시트에서 불러온 뒤에 고칠 수 있어요':'보기 전용이에요 — 운영진 코드를 넣으면 고칠 수 있어요');
 document.addEventListener('click',e=>{if(!e.target.closest('#cm,[data-a=cyc]'))closeMenu();const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(!canEdit&&EDIT_ACTS.has(t.dataset.a)){e.preventDefault();return roMsg()}const f=A[t.dataset.a];if(f){e.preventDefault();f(t,e)}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}const D=S.draft;
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.a==='showAck'){showAck=t.checked;render();return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}const D=S.draft;
  if(f==='form'){snap();const qi=+t.dataset.q,old=D.lineup[qi],nf=t.value,keys=FORM[nf].slots.map(x=>x[0]),ns=keys.map(()=>[]),left=[];
   old.s.forEach((x,i)=>{if(!x.length)return;const k=FORM[old.f].slots[i][0],j=keys.indexOf(k);if(j>=0&&!ns[j].length)ns[j]=x;else left.push([k,x])});
   const sc=(a,b)=>{const A=SLOTPOS[a],B=SLOTPOS[b];return A[0]===B[0]?3:A[1].includes(B[0])||B[1].includes(A[0])?2:GROUP[a]===GROUP[b]?1:0};
