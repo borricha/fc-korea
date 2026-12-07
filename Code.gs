@@ -181,8 +181,9 @@ function writeState_(st) {
     SpreadsheetApp.newDataValidation().requireValueInList(POS_CODES, true).setAllowInvalid(true).build());
   writeTable_(TAB.matches, t.matches, [2, 3]);
   writeTable_(TAB.att, t.att, 'header');
-  writeTable_(TAB.lineups, t.lineups, [2]);
-  writeTable_(TAB.teams, t.teams, []);
+  // 포메이션 칸(5열)은 '4-3-3'이 날짜로 바뀌지 않게 텍스트로
+  writeTable_(TAB.lineups, t.lineups, [2, 5]);
+  writeTable_(TAB.teams, t.teams, [4]);
   setMeta_('draft', t.draft);
 }
 
@@ -252,6 +253,20 @@ function subsKey_(v, main) {
     if (k && k !== main && out.indexOf(k) < 0) out.push(k);
   });
   return out.slice(0, 2);
+}
+
+/** 포메이션 칸 → 키. '4-3-3'이 날짜(예: 2003. 4. 3)로 바뀌어 있어도 그 쿼터의 자리 이름으로 되살림 */
+function pickForm_(raw, keys) {
+  const fits = function (f) { return !!FORMS[f] && keys.every(function (k) { return FORMS[f].keys.indexOf(k) >= 0; }); };
+  const direct = formKey_(raw);
+  if (direct && fits(direct)) return direct;
+  const x = str_(raw), cands = [];
+  let m = x.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  if (m) { const y = Number(m[1]) % 100, a = Number(m[2]), b = Number(m[3]); cands.push('' + a + b + y, '' + y + a + b, '' + b + a + y); }
+  m = x.match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})$/);
+  if (m) { const a = Number(m[1]), b = Number(m[2]), y = Number(m[3]) % 100; cands.push('' + a + b + y, '' + b + a + y, '' + y + a + b); }
+  for (let i = 0; i < cands.length; i++) if (fits(cands[i])) return cands[i];
+  return direct;
 }
 
 function formKey_(v) {
@@ -324,21 +339,27 @@ function tablesToState(t) {
 
   const byId = {};
   matches.forEach(function (m) { byId[m.id] = m; });
-  const seen = {};
+  // 경기·쿼터별로 줄을 모은 뒤 포메이션을 정함
+  const groups = {}, order = [];
   body(t.lineups).forEach(function (r) {
     const m = byId[str_(r[0])];
     const q = parseInt(str_(r[3]), 10) - 1;
-    const f = formKey_(r[4]);
-    const k = str_(r[5]).toUpperCase();
-    const who = str_(r[6]);
-    if (!m || !(q >= 0 && q < 4) || !f) return;
-    if (!m.lineup) m.lineup = [0, 1, 2, 3].map(function () { return { f: '4231', s: FORMS['4231'].keys.map(function () { return []; }) }; });
-    const Q = m.lineup[q];
+    if (!m || !(q >= 0 && q < 4)) return;
     const tag = m.id + '#' + q;
-    if (!seen[tag]) { seen[tag] = 1; Q.f = f; Q.s = FORMS[f].keys.map(function () { return []; }); }
-    const i = FORMS[Q.f].keys.indexOf(k);
-    if (i < 0) return;
-    Q.s[i] = who ? who.split('/').map(function (x) { return x.trim(); }).filter(String).slice(0, 2) : [];
+    if (!groups[tag]) { groups[tag] = { m: m, q: q, raw: str_(r[4]), rows: [] }; order.push(tag); }
+    groups[tag].rows.push([str_(r[5]).toUpperCase(), str_(r[6])]);
+  });
+  order.forEach(function (tag) {
+    const g = groups[tag];
+    const f = pickForm_(g.raw, g.rows.map(function (x) { return x[0]; }));
+    if (!f) return;
+    if (!g.m.lineup) g.m.lineup = [0, 1, 2, 3].map(function () { return { f: '4231', s: FORMS['4231'].keys.map(function () { return []; }) }; });
+    const Q = { f: f, s: FORMS[f].keys.map(function () { return []; }) };
+    g.rows.forEach(function (x) {
+      const i = FORMS[f].keys.indexOf(x[0]);
+      if (i >= 0) Q.s[i] = x[1] ? x[1].split('/').map(function (y) { return y.trim(); }).filter(String).slice(0, 2) : [];
+    });
+    g.m.lineup[g.q] = Q;
   });
 
   const teams = {};
