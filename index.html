@@ -106,16 +106,23 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 </style>
 
 <style>
-.att td,.att th{padding:6px 5px;text-align:center}
+.att td,.att th{padding:3px 2px;text-align:center}
 .att th:first-child,.att td:first-child{position:sticky;left:0;background:var(--bg);text-align:left;z-index:1;white-space:nowrap;padding-right:10px}
-.att th small{display:block;font-weight:400;font-size:11px;max-width:6.5em;overflow:hidden;text-overflow:ellipsis;margin:0 auto}
-.cell{width:46px;height:36px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:12px;font-weight:700;padding:0}
+.att th small{display:block;font-weight:400;font-size:10px;max-width:4.6em;overflow:hidden;text-overflow:ellipsis;margin:0 auto}
+.cell{width:34px;height:28px;border-radius:6px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:11px;font-weight:700;padding:0}
 .cell.O{background:var(--w);border-color:var(--w);color:#fff}.cell.X{color:var(--mute)}
-.cell.S{background:var(--warnbg);color:var(--warn);border-color:transparent;font-weight:500;font-size:12px}
+.cell.S{background:var(--warnbg);color:var(--warn);border-color:transparent;font-weight:500;font-size:10px;letter-spacing:-.02em}
 .att tfoot td{font-weight:700;border-bottom:0}
 </style>
 
 <style>
+.minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.mini{position:relative;aspect-ratio:1/.9;background:var(--pitch);border-radius:8px;overflow:hidden}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.mini .ql{position:absolute;left:7px;top:5px;color:#fff;font-size:12px;z-index:1}.mini .qf{position:absolute;right:7px;top:6px;color:rgba(255,255,255,.85);font-size:10px;font-style:normal;z-index:1}
+.mini span{position:absolute;transform:translate(-50%,-50%);background:var(--chip);color:#15171a;border-radius:4px;font-size:10.5px;font-weight:700;padding:1px 3px;line-height:1.2;text-align:center;white-space:nowrap;max-width:26%;overflow:hidden;text-overflow:ellipsis}
+.prevbox .minis{margin-top:8px}.prevbox select{width:auto;max-width:100%;min-height:36px;padding:4px 8px;font-size:13px;margin-top:8px}
+@media(max-width:760px){.minis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sqgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
 .board{background:var(--card);border-radius:14px;padding:12px}
 .bh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.bh b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px}
@@ -462,6 +469,7 @@ function vMatches(){
    <div><b>득점</b><br>${esc(objTxt(m.goals))||'<span class="mute">기록 없음</span>'}</div>
    <div><b>어시스트</b><br>${esc(objTxt(m.assists))||'<span class="mute">기록 없음</span>'}</div>
    <div><b>출전 쿼터</b><br>${q?esc(Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', ')):'<span class="mute">스쿼드 기록 없음</span>'}</div></div>
+   ${m.lineup?`<div class="minis">${m.lineup.map(miniBoard).join('')}</div>`:''}
    <div class="row edit-only" style="margin-top:10px"><button class="btn" data-a="editM" data-id="${esc(m.id)}">수정</button>${m.lineup?`<button class="btn" data-a="loadL" data-id="${esc(m.id)}">스쿼드 불러오기</button>`:''}<button class="btn ghost" data-a="delM" data-id="${esc(m.id)}">삭제</button></div></td></tr>`:''}`}).join('');
  return `<section class="band">
   <div class="row sp"><h2>경기 기록</h2><button class="btn pri edit-only" data-a="editM">+ 경기 추가</button></div>
@@ -523,6 +531,14 @@ function vAtt(){
  </section>`;
 }
 
+/* ---------- 미니 스쿼드 ---------- */
+const PITCH_SVG='<svg viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".5"><rect x="2" y="2" width="96" height="86" rx="1"/><path d="M36 2a14 12 0 0 0 28 0"/><rect x="24" y="70" width="52" height="18"/><rect x="38" y="81" width="24" height="7"/></g></svg>';
+function miniBoard(Qr,qi){const F=FORM[Qr.f]||FORM['4231'];const txt=Qr.s.map((x,i)=>x.length?F.slots[i][0]+' '+x.join('/'):'').filter(Boolean).join(', ');
+ return `<div class="mini" role="img" aria-label="${qi+1}쿼터 ${F.name}: ${esc(txt)}">${PITCH_SVG}<b class="ql">${qi+1}Q</b><i class="qf">${F.name}</i>${F.slots.map(([k,x,y],i)=>{const nm=Qr.s[i]||[];return nm.length?`<span style="left:${x}%;top:${y}%">${nm.map(esc).join('<br>')}</span>`:''}).join('')}</div>`}
+const qTotals=lu=>Object.entries(qOf(lu)).sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', ');
+let prevOpen=lsGet('fc-korea-prevopen')!=='0',prevPick='';
+document.addEventListener('toggle',e=>{if(e.target.id==='prevbox'){prevOpen=e.target.open;lsSet('fc-korea-prevopen',prevOpen?'1':'0')}},true);
+
 /* ---------- 스쿼드 ---------- */
 function recentForms(){let r=(S.draft.recentForms||[]).filter(k=>FORM[k]);if(!r.length)sortedM().reverse().forEach(m=>(m.lineup||[]).forEach(Qr=>{if(!r.includes(Qr.f))r.push(Qr.f)}));return r.slice(0,5)}
 function formOpts(cur){const r=recentForms(),rest=FORMORD.filter(k=>!r.includes(k)),o=k=>`<option value="${k}" ${k===cur?'selected':''}>${FORM[k].name}</option>`;return r.length?`<optgroup label="최근 사용">${r.map(o).join('')}</optgroup><optgroup label="그 외">${rest.map(o).join('')}</optgroup>`:FORMORD.map(o).join('')}
@@ -559,6 +575,10 @@ function vSquad(){
    </div></div>
   <div class="tools"><button class="btn pri edit-only" data-a="auto">자동 배치</button><button class="btn edit-only" data-a="shuffle">다시 섞기</button><button class="btn edit-only" data-a="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn edit-only" data-a="clearL">비우기</button><button class="btn" data-a="img">이미지 만들기</button><button class="btn" data-a="kakao">카톡 텍스트 복사</button><button class="btn edit-only" data-a="toMatch">경기 기록에 저장</button></div>
   ${w.length?`<div class="warn"><b>확인할 것 ${w.length}개</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="ok">규칙 위반 없음 — 모든 쿼터가 채워졌어요.</p>'}
+  ${(()=>{const lm=sortedM().filter(m=>m.lineup&&m.date<=D.date).reverse();if(!lm.length)return'';const pm=lm.find(m=>m.id===prevPick)||lm.find(m=>m.date<D.date)||lm[0];
+   return `<details class="box prevbox" id="prevbox" ${prevOpen?'open':''}><summary>지난 스쿼드 보기 · ${esc(fd(pm.date))} vs ${esc(pm.opp||'')}</summary>
+   ${lm.length>1?`<select data-v="prevSel" aria-label="볼 경기 고르기">${lm.map(m=>`<option value="${esc(m.id)}" ${m===pm?'selected':''}>${esc(fd(m.date))} vs ${esc(m.opp||'')}</option>`).join('')}</select>`:''}
+   <div class="minis">${pm.lineup.map(miniBoard).join('')}</div><p class="mute small" style="margin:8px 0 0">출전 쿼터: ${esc(qTotals(pm.lineup))}</p></details>`})()}
   <div class="sqgrid">${D.lineup.map(board).join('')}</div>
   <div class="sec"><h3>쿼터별 출전</h3><div class="scroll"><table class="qt"><thead><tr><th>이름</th><th class="num">지난 경기</th><th class="num">목표</th><th class="q">1Q</th><th class="q">2Q</th><th class="q">3Q</th><th class="q">4Q</th><th class="num">합계</th></tr></thead><tbody>
   ${sortN.map(n=>{const a=q[n]||[0,0,0,0],t=sum(a),tg=n===D.gk?4:D.quota?.[n];const pv=prev.q[n];const pri=pv!=null&&pv<3;const bad=n!==D.gk&&((isMerc(n)&&t<2.5)||(pri&&t<3)||t===0);
@@ -736,7 +756,7 @@ const A={
 const EDIT_ACTS=new Set('editM delM delY saveM editT saveT cyc addDate addMem rmAtt newMerc auto shuffle undo clearL pick choose clearSlot addHalf toMatch editP saveP posTog imp loadL'.split(' '));
 const roMsg=()=>toast(API&&REV==null?'시트에서 불러온 뒤에 고칠 수 있어요':'보기 전용이에요 — 운영진 코드를 넣으면 고칠 수 있어요');
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(!canEdit&&EDIT_ACTS.has(t.dataset.a)){e.preventDefault();return roMsg()}const f=A[t.dataset.a];if(f){e.preventDefault();f(t,e)}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}const D=S.draft;
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}const D=S.draft;
  if(f==='form'){snap();const qi=+t.dataset.q,old=D.lineup[qi],nf=t.value,keys=FORM[nf].slots.map(x=>x[0]),ns=keys.map(()=>[]),left=[];
   old.s.forEach((x,i)=>{if(!x.length)return;const k=FORM[old.f].slots[i][0],j=keys.indexOf(k);if(j>=0&&!ns[j].length)ns[j]=x;else left.push([k,x])});
   const sc=(a,b)=>{const A=SLOTPOS[a],B=SLOTPOS[b];return A[0]===B[0]?3:A[1].includes(B[0])||B[1].includes(A[0])?2:GROUP[a]===GROUP[b]?1:0};
