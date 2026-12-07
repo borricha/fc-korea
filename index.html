@@ -30,6 +30,10 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:15px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
 textarea{min-height:120px;resize:vertical}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}
+input::-webkit-date-and-time-value{text-align:left;min-width:0}
+.fields label{min-width:0}
+@media(max-width:600px){.fields .wide{grid-column:1/-1}}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--red) 55%,transparent);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500;white-space:nowrap}
 a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn.pri,a.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn.pri:hover{filter:brightness(1.07)}.btn.ghost{border-color:transparent;background:transparent}
@@ -508,7 +512,7 @@ function matchForm(id){
  const m=id?S.matches.find(x=>x.id===id):{date:today(),time:'',venue:'',opp:'',gf:'',ga:'',goals:{},assists:{}};
  openSheet(`<h3>${id?'경기 수정':'경기 추가'}</h3>
  <div class="fields">
-  <label>일자<input type="date" id="f_date" value="${esc(m.date)}"></label>
+  <label class="wide">일자<input type="date" id="f_date" value="${esc(m.date)}"></label>
   <label>시간<input id="f_time" value="${esc(m.time)}" placeholder="18-20"></label>
   <label>구장<input id="f_venue" list="dl_v" value="${esc(m.venue)}"></label>
   <label>상대<input id="f_opp" list="dl_o" value="${esc(m.opp)}"></label>
@@ -602,7 +606,7 @@ function vSquad(){
  return `<section class="band">
   <div class="row sp"><h2>스쿼드 메이커</h2><span class="mute small">${prev.m?`지난 경기 기준: ${esc(fd(prev.m.date))} vs ${esc(prev.m.opp)}`:''}</span></div>
   <div class="fields" style="margin-top:12px">
-   <label>날짜<input type="date" data-f="d_date" ${dis} value="${esc(D.date)}"></label>
+   <label class="wide">날짜<input type="date" data-f="d_date" ${dis} value="${esc(D.date)}"></label>
    <label>시간<input data-f="d_time" ${dis} value="${esc(D.time)}" placeholder="18-20"></label>
    <label>구장<input data-f="d_venue" ${dis} list="sq_v" value="${esc(D.venue)}" placeholder="구장"></label>
    <label>상대<input data-f="d_opp" ${dis} list="sq_o" value="${esc(D.opp)}" placeholder="상대팀"></label>
