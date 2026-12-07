@@ -122,12 +122,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 
 <style>
 .minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
-.mini{position:relative;aspect-ratio:1/.9;background:var(--pitch);border-radius:8px;overflow:hidden}
+.minif{margin:0}.minif figcaption{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 4px}.minif figcaption b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:14px}.minif figcaption span{color:var(--mute);font-size:11px}
+.mini{position:relative;aspect-ratio:1/1.02;background:var(--pitch);border-radius:8px;overflow:hidden}
 .mini svg{position:absolute;inset:0;width:100%;height:100%}
-.mini .ql{position:absolute;left:7px;top:5px;color:#fff;font-size:12px;z-index:1}.mini .qf{position:absolute;right:7px;top:6px;color:rgba(255,255,255,.85);font-size:10px;font-style:normal;z-index:1}
 .mini span{position:absolute;transform:translate(-50%,-50%);background:var(--chip);color:#15171a;border-radius:4px;font-size:10.5px;font-weight:700;padding:1px 3px;line-height:1.2;text-align:center;white-space:nowrap;max-width:26%;overflow:hidden;text-overflow:ellipsis}
 .prevbox .minis{margin-top:8px}.prevbox select{width:auto;max-width:100%;min-height:36px;padding:4px 8px;font-size:13px;margin-top:8px}
 @media(max-width:760px){.minis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini span i{font-style:normal}.mini span .sn{display:none}
+@media(max-width:600px){.mini span .fn{display:none}.mini span .sn{display:inline}.mini span{font-size:10px;line-height:1.1;padding:1px 2px}}
 .sqgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
 .board{background:var(--card);border-radius:14px;padding:12px}
 .bh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.bh b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px}
@@ -151,7 +153,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .qt .tag.m{background:var(--red);color:#fff}.qt .bad{color:var(--l);font-weight:700}.qt .good{color:var(--w)}
 details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-top:14px}details.box summary{cursor:pointer;font-weight:500;min-height:28px}
 @media(max-width:760px){.sqgrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:420px){.slot span{font-size:12px}.slot.split span{font-size:10.5px}.slot{width:22%}}
+@media(max-width:600px){.pitch{aspect-ratio:1/1.08}.slot{min-height:30px;padding:2px 1px}.slot small{font-size:9px;line-height:1.05}.slot span{line-height:1.1}}
+@media(max-width:420px){.slot span{font-size:12px}.slot.split span{font-size:10.5px}.slot{width:21%}}
 </style>
 
 <style>
@@ -206,7 +209,7 @@ const FORM={
  '343':{name:'3-4-3',slots:[['ST',50,10],['LW',16,15],['RW',84,15],['LWB',12,45],['LCM',38,47],['RCM',62,47],['RWB',88,45],...BACK3]},
  '352':{name:'3-5-2',slots:[['LS',36,10],['RS',64,10],['LWB',11,46],['LCM',33,36],['RCM',67,36],['RWB',89,46],['CDM',50,54],...BACK3]},
  '3412':{name:'3-4-1-2',slots:[['LS',36,10],['RS',64,10],['CAM',50,26],['LWB',12,46],['LCM',37,48],['RCM',63,48],['RWB',88,46],...BACK3]},
- '532':{name:'5-3-2',slots:[['LS',36,10],['RS',64,10],['LCM',27,38],['CM',50,44],['RCM',73,38],['LWB',10,60],['LCB',28,76],['CB',50,79],['RCB',72,76],['RWB',90,60],['GK',50,93]]}
+ '532':{name:'5-3-2',slots:[['LS',36,10],['RS',64,10],['LCM',27,38],['CM',50,44],['RCM',73,38],['LWB',11,60],['LCB',28,76],['CB',50,79],['RCB',72,76],['RWB',89,60],['GK',50,93]]}
 };
 const FORMORD=['4231','433','442','4411','4141','4312','343','352','3412','532'];
 const PN={ST:'스트라이커',LW:'왼쪽 윙',RW:'오른쪽 윙',CAM:'공격형 미드',LM:'왼쪽 미드',RM:'오른쪽 미드',CM:'중앙 미드',CDM:'수비형 미드',LB:'레프트백',CB:'센터백',RB:'라이트백',GK:'골키퍼'};
@@ -572,8 +575,10 @@ function vAtt(){
 
 /* ---------- 미니 스쿼드 ---------- */
 const PITCH_SVG='<svg viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".5"><rect x="2" y="2" width="96" height="86" rx="1"/><path d="M36 2a14 12 0 0 0 28 0"/><rect x="24" y="70" width="52" height="18"/><rect x="38" y="81" width="24" height="7"/></g></svg>';
-function miniBoard(Qr,qi){const F=FORM[Qr.f]||FORM['4231'];const txt=Qr.s.map((x,i)=>x.length?F.slots[i][0]+' '+x.join('/'):'').filter(Boolean).join(', ');
- return `<div class="mini" role="img" aria-label="${qi+1}쿼터 ${F.name}: ${esc(txt)}">${PITCH_SVG}<b class="ql">${qi+1}Q</b><i class="qf">${F.name}</i>${F.slots.map(([k,x,y],i)=>{const nm=Qr.s[i]||[];return nm.length?`<span style="left:${x}%;top:${y}%">${nm.map(esc).join('<br>')}</span>`:''}).join('')}</div>`}
+// 폰 미니 보드용: 성 뺀 이름 (같은 이름이 둘 이상이면 성 포함)
+function shortName(){const c={},g=n=>n.length>=3?n.slice(1):n;S.players.forEach(p=>{const k=g(p.name);c[k]=(c[k]||0)+1});return n=>c[g(n)]>1?n:g(n)}
+function miniBoard(Qr,qi){const F=FORM[Qr.f]||FORM['4231'],sn=shortName();const txt=Qr.s.map((x,i)=>x.length?F.slots[i][0]+' '+x.join('/'):'').filter(Boolean).join(', ');
+ return `<figure class="minif"><figcaption><b>${qi+1}Q</b><span>${F.name}</span></figcaption><div class="mini" role="img" aria-label="${qi+1}쿼터 ${F.name}: ${esc(txt)}">${PITCH_SVG}${F.slots.map(([k,x,y],i)=>{const nm=Qr.s[i]||[];return nm.length?`<span style="left:${x}%;top:${y}%">${nm.map(n=>`<i class="fn">${esc(n)}</i><i class="sn">${esc(sn(n))}</i>`).join('<br>')}</span>`:''}).join('')}</div></figure>`}
 const qTotals=lu=>Object.entries(qOf(lu)).sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', ');
 let prevOpen=lsGet('fc-korea-prevopen')!=='0',prevPick='';
 document.addEventListener('toggle',e=>{if(e.target.id==='prevbox'){prevOpen=e.target.open;lsSet('fc-korea-prevopen',prevOpen?'1':'0')}},true);
