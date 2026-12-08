@@ -155,7 +155,13 @@ function getRev_() {
 
 function setRev_(n) {
   setMeta_('rev', String(n));
-  setMeta_('마지막 저장', Utilities.formatDate(new Date(), SpreadsheetApp.getActive().getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm:ss'));
+  // 저장 시각 기록은 실패해도 저장 자체는 성공으로 처리 (시트 시간대가 비어 있으면 서울 시간으로)
+  try {
+    let tz = '';
+    try { tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone(); } catch (e) {}
+    if (!tz) tz = Session.getScriptTimeZone() || 'Asia/Seoul';
+    setMeta_('마지막 저장', Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm:ss'));
+  } catch (e) {}
   return n;
 }
 
