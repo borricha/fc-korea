@@ -258,6 +258,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const ID=String(CFG.id||'fc-korea'),TEAM=Object.assign({name:'FC 꼬레아'},CFG.team||{}),EXTRA=!!CFG.extra,ACC=(CFG.theme&&CFG.theme.light&&CFG.theme.light.accent)||'#d4182c',HEADC=(CFG.theme&&CFG.theme.light&&CFG.theme.light.head)||'#d4182c';
 const CACHE=ID+'-cache-v1',KEYK=ID+'-key',THK=ID+'-theme';
+let BASE=null,mergeTry=0;
 let KEY=lsGet(KEYK)||'',REV=null,canEdit=!API,dirty=0,saved=0,saving=false,timer=null,lastAt=null;
 let S=blank();try{const c=JSON.parse(lsGet(CACHE)||'null');if(c&&c.state)S=norm(c.state);else if(!API&&CFG.seed)S=norm(CFG.seed)}catch(e){}
 function save(){lsSet(CACHE,JSON.stringify({state:S}))}
@@ -273,11 +274,11 @@ function season(){const ms=sortedM().filter(played);const t={W:0,D:0,L:0,gf:0,ga
 function pstats(){
  const st={};const g=n=>st[n]??={name:n,O:0,X:0,oth:0,apps:0,q:0,goals:0,ast:0,slots:{},grp:{}};
  S.players.forEach(p=>g(p.name));const td=today();
- Object.entries(S.att).forEach(([d,a])=>{if(d>td)return;Object.entries(a).forEach(([n,v])=>{const s=g(n);if(v==='O')s.O++;else if(v==='X')s.X++;else s.oth++})});
+ Object.entries(S.att).forEach(([d,a])=>{if(d>td||preSince(d))return;Object.entries(a).forEach(([n,v])=>{const s=g(n);if(v==='O')s.O++;else if(v==='X')s.X++;else s.oth++})});
  sortedM().filter(played).forEach(m=>{
   Object.entries(m.goals||{}).forEach(([n,k])=>g(n).goals+=k);
   Object.entries(m.assists||{}).forEach(([n,k])=>g(n).ast+=k);
-  if(!m.lineup){const ns=new Set(Object.entries(S.att[m.date]||{}).filter(([n,v])=>v==='O').map(([n])=>n));[m.goals,m.assists].forEach(o=>Object.keys(o||{}).forEach(n=>ns.add(n)));ns.forEach(n=>g(n).apps++)}
+  if(!m.lineup){const ns=new Set(Object.entries(preSince(m.date)?{}:S.att[m.date]||{}).filter(([n,v])=>v==='O').map(([n])=>n));[m.goals,m.assists].forEach(o=>Object.keys(o||{}).forEach(n=>ns.add(n)));ns.forEach(n=>g(n).apps++)}
   if(m.lineup){Object.entries(qOf(m.lineup)).forEach(([n,a])=>{const s=g(n);s.apps++;s.lapps=(s.lapps||0)+1;s.q+=sum(a)});
    m.lineup.forEach(Qr=>Qr.s.forEach((sl,i)=>{const k=FORM[Qr.f].slots[i][0],c=SLOTPOS[k][0];sl.forEach(n=>{const s=g(n);s.slots[c]=(s.slots[c]||0)+1;s.grp[GROUP[k]]=(s.grp[GROUP[k]]||0)+1})}))}
  });
@@ -388,11 +389,12 @@ const objTxt=o=>Object.entries(o||{}).map(([n,k])=>`${n} ${k}`).join(', ');
 function txtObj(s){const o={};String(s||'').split(/[,\n·]/).forEach(x=>{const m=x.trim().match(/^(.+?)\s*(\d+)?$/);if(!m)return;const r=resolveName(m[1].trim());o[r.n]=(o[r.n]||0)+(m[2]?+m[2]:1)});return o}
 
 /* ---------- 데이터 점검 ---------- */
-const skipSet=()=>new Set(S.draft.skip||[]);
+const SINCE=()=>{const v=S.draft.since;return v==null?String(CFG.since||''):String(v)},preSince=d=>{const x=SINCE();return !!x&&d<x};
+const skipSet=()=>new Set([...(S.draft.skip||[]),...S.matches.filter(m=>preSince(m.date)).map(m=>m.id)]);
 const ackSet=()=>new Set(S.draft.ack||[]);
 // all이 true면 확인(숨김)한 항목도 포함. 항목: {k: 고유 키, t: 내용, ack}
 function checks(all){
- const out=[],seenDate={},sk=skipSet(),ak=ackSet(),fl=(sortedM().find(m=>m.lineup)||{}).date||'9999',fa=Object.keys(S.att).filter(d=>Object.keys(S.att[d]).length).sort()[0]||'9999';
+ const out=[],seenDate={},sk=skipSet(),ak=ackSet(),fl=(sortedM().find(m=>m.lineup)||{}).date||'9999',fa=Object.keys(S.att).filter(d=>!preSince(d)&&Object.keys(S.att[d]).length).sort()[0]||'9999';
  sortedM().filter(played).filter(m=>!sk.has(m.id)).forEach(m=>{
   const it=[],add=(k,t)=>{k=m.id+'|'+k;if(all||!ak.has(k))it.push({k,t,ack:ak.has(k)})};
   const gs=sum(Object.values(m.goals||{}));
@@ -434,6 +436,25 @@ function showSt(){
  if(dirty>saved)return setSt('busy','저장 대기 중…');
  setSt('on',(canEdit?'운영진 · ':'보기 전용 · ')+(lastAt?`${hm(lastAt)}에 시트와 맞춤`:'연결됨'));
 }
+/* 저장 충돌 시 3-way 병합: 마지막으로 시트와 맞춘 상태(b) 대비 내가 바꾼 것(m)만 최신 시트 상태(t) 위에 다시 얹음 */
+function merge3(b,m,t){
+ const J=JSON.stringify,out=JSON.parse(J(t));
+ const list=(name,k)=>{const mp=a=>{const o=new Map();(a||[]).forEach(x=>o.set(String(x[k]),x));return o},B=mp(b[name]),M=mp(m[name]),T=mp(t[name]);
+  out[name]=[...T.keys(),...[...M.keys()].filter(x=>!T.has(x))].map(key=>J(B.get(key))!==J(M.get(key))?M.get(key):T.get(key)).filter(Boolean)};
+ list('players','name');list('matches','id');
+ {const B=b.teams||{},M=m.teams||{},T=t.teams||{},r={};new Set([...Object.keys(T),...Object.keys(M),...Object.keys(B)]).forEach(k=>{const v=J(B[k])!==J(M[k])?M[k]:T[k];if(v!==undefined)r[k]=v});out.teams=r}
+ {const Bt=b.att||{},Mt=m.att||{},Tt=t.att||{},A={};
+  new Set([...Object.keys(Bt),...Object.keys(Mt),...Object.keys(Tt)]).forEach(d=>{
+   const inB=d in Bt,inM=d in Mt,inT=d in Tt,mine=inM&&(!inB||J(Bt[d])!==J(Mt[d]));
+   if(inB&&!inM)return;if(!inT&&!mine)return;
+   const bb=Bt[d]||{},mm=Mt[d]||{},tt=Tt[d]||{},r={};
+   new Set([...Object.keys(bb),...Object.keys(mm),...Object.keys(tt)]).forEach(n=>{const v=(bb[n]||'')!==(mm[n]||'')?mm[n]:tt[n];if(v)r[n]=v});A[d]=r});
+  out.att=A}
+ {const bd=b.draft||{},md=m.draft||{},D=out.draft||(out.draft={});
+  new Set([...Object.keys(bd),...Object.keys(md)]).forEach(k=>{
+   if(['skip','ack','mercs'].includes(k)){const bs=new Set(bd[k]||[]),ms=new Set(md[k]||[]),r=new Set(D[k]||[]);ms.forEach(x=>{if(!bs.has(x))r.add(x)});bs.forEach(x=>{if(!ms.has(x))r.delete(x)});D[k]=[...r];return}
+   if(J(bd[k])!==J(md[k]))D[k]=md[k]})}
+ return out}
 async function api(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 async function load(quiet){
  if(!API)return showSt();
@@ -442,7 +463,7 @@ async function load(quiet){
   const r=await api({action:'load',key:KEY});
   if(!r.ok){if(r.error==='auth'){const had=!!KEY;KEY='';lsSet(KEYK,null);canEdit=false;render();setSt('err','이 사이트는 코드가 있어야 볼 수 있어요');return codeSheet(had?'코드가 맞지 않아요':'')}throw new Error(r.error)}
   if(dirty>saved||saving)return;
-  S=norm(r.state);REV=r.rev;canEdit=!!r.canEdit;lastAt=new Date();save();render();showSt();
+  S=norm(r.state);BASE=JSON.parse(JSON.stringify(S));REV=r.rev;canEdit=!!r.canEdit;lastAt=new Date();save();render();showSt();
  }catch(e){setSt('err','불러오기 실패 — 인터넷 연결이나 config.js 주소를 확인하고 새로고침을 눌러 주세요')}
 }
 function queueSave(){save();if(!API)return;dirty++;showSt();clearTimeout(timer);timer=setTimeout(push,1200)}
@@ -450,9 +471,11 @@ async function push(){
  if(saving||dirty<=saved)return;
  saving=true;const seq=dirty;showSt();
  try{
-  const r=await api({action:'save',key:KEY,rev:REV,state:S});
-  if(r.ok){REV=r.rev;saved=seq;lastAt=new Date()}
-  else if(r.error==='conflict'){S=norm(r.state);REV=r.rev;saved=dirty;lastAt=new Date();save();render();openSheet('<h3>다른 곳에서 먼저 고쳤어요</h3><p>다른 운영진이 사이트나 시트에서 먼저 수정해서 최신 데이터로 다시 불러왔어요. 방금 바꾼 내용은 한 번 더 해 주세요.</p><div class="row"><button class="btn pri" data-a="close">확인</button></div>')}
+  const sent=JSON.stringify(S);
+  const r=await api({action:'save',key:KEY,rev:REV,state:JSON.parse(sent)});
+  if(r.ok){REV=r.rev;saved=seq;lastAt=new Date();BASE=JSON.parse(sent);if(mergeTry){mergeTry=0;toast('다른 곳에서 고친 내용과 합쳐서 저장했어요')}}
+  else if(r.error==='conflict'&&BASE&&mergeTry<3){const th=norm(r.state);mergeTry++;S=norm(merge3(BASE,S,th));BASE=JSON.parse(JSON.stringify(th));REV=r.rev;save();render()}
+  else if(r.error==='conflict'){mergeTry=0;S=norm(r.state);BASE=JSON.parse(JSON.stringify(S));REV=r.rev;saved=dirty;lastAt=new Date();save();render();openSheet('<h3>다른 곳에서 먼저 고쳤어요</h3><p>다른 운영진이 사이트나 시트에서 먼저 수정해서 최신 데이터로 다시 불러왔어요. 방금 바꾼 내용은 한 번 더 해 주세요.</p><div class="row"><button class="btn pri" data-a="close">확인</button></div>')}
   else if(r.error==='auth'){canEdit=false;saved=dirty;render();toast('수정 권한이 없는 코드예요')}
   else throw new Error(r.error);
  }catch(e){saving=false;return setSt('err','저장 실패 — 새로고침을 누르면 다시 저장해요')}
@@ -503,7 +526,7 @@ function vMatches(){
  const opp={},ven={};sortedM().filter(played).forEach(m=>{for(const[o,k]of[[opp,m.opp],[ven,m.venue]]){const r=o[k]??={name:k,W:0,D:0,L:0,gf:0,ga:0,last:''};r[res(m)]++;r.gf+=+m.gf;r.ga+=+m.ga;r.last=m.date}});
  const wr=r=>Math.round(r.W/(r.W+r.D+r.L)*100)+'%';const gd=r=>{const d=r.gf-r.ga;return(d>0?'+':'')+d};
  const rows=ms.map(m=>{const isO=openMatch===m.id;const q=m.lineup?qOf(m.lineup):null;
-  const skp=skipSet().has(m.id);
+  const skp=(S.draft.skip||[]).includes(m.id);
   return `<tr class="click mrow" data-a="tog" data-id="${esc(m.id)}"><td>${esc(fd(m.date))}</td><td>${esc(m.time)}</td><td>${esc(m.venue)}</td><td><b>${esc(m.opp)}</b>${skp?'<span class="tagx">출석·점검 제외</span>':''}</td><td class="num">${played(m)?`${m.gf} : ${m.ga}`:'-'}</td><td>${chip(res(m))}</td></tr>
   ${isO?`<tr class="detail"><td colspan="6"><div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div><b>득점</b><br>${esc(objTxt(m.goals))||'<span class="mute">기록 없음</span>'}</div>
@@ -552,7 +575,7 @@ function matchForm(id){
 /* ---------- 출석 ---------- */
 const KEEP=['휴면','부상','군대'];
 // 그 날짜 전에 마지막으로 기록된 상태
-function lastStatus(n,d){const ds=Object.keys(S.att).filter(x=>x<d).sort().reverse();for(const x of ds){const v=(S.att[x]||{})[n];if(v)return v}return''}
+function lastStatus(n,d){const ds=Object.keys(S.att).filter(x=>x<d&&!preSince(x)).sort().reverse();for(const x of ds){const v=(S.att[x]||{})[n];if(v)return v}return''}
 // 날짜 열을 처음 만들 때, 지난번 휴면·부상·군대였던 회원은 그 상태로 채움
 function ensureDate(d){if(S.att[d])return S.att[d];const a=S.att[d]={};S.players.filter(p=>p.type==='member').forEach(p=>{const v=lastStatus(p.name,d);if(KEEP.includes(v))a[p.name]=v});return a}
 const lineupNames=d=>{const s=new Set();S.matches.filter(m=>m.date===d&&m.lineup).forEach(m=>Object.keys(qOf(m.lineup)).forEach(n=>s.add(n)));return s};
@@ -571,7 +594,7 @@ function closeMenu(){const m=$('#cm');if(m)m.remove()}
 let hideInactive=false;const CYC=['','O','X','부상','휴면','군대'];
 function vAtt(){
  const sk=skipSet(),hasA=d=>S.att[d]&&Object.keys(S.att[d]).length>0;
- const dates=[...new Set([...Object.keys(S.att),...S.matches.map(m=>m.date),S.draft.date])].filter(d=>{const ms=S.matches.filter(m=>m.date===d);return hasA(d)||d===S.draft.date||!ms.length||ms.some(m=>!sk.has(m.id))}).sort();
+ const dates=[...new Set([...Object.keys(S.att),...S.matches.map(m=>m.date),S.draft.date])].filter(d=>{const ms=S.matches.filter(m=>m.date===d);return d===S.draft.date||!preSince(d)&&(hasA(d)||!ms.length||ms.some(m=>!sk.has(m.id)))}).sort();
  const emptyCol=d=>!hasA(d)&&d!==S.draft.date&&!S.matches.some(m=>m.date===d);
  const st=pstats(),td=today();
  const lastD=[...dates].reverse().find(d=>d<=td&&S.att[d]&&Object.keys(S.att[d]).length);
@@ -747,7 +770,8 @@ function vData(){
   <div class="sec" style="margin-top:20px"><h3>기록 점검</h3>
    ${ch.length?`<table class="stack"><thead><tr><th>경기</th><th>항목</th></tr></thead><tbody>${ch.map(c=>`<tr><td><b>${esc(fd(c.m.date))}</b> ${esc(c.m.opp)}</td><td>${c.it.map(i=>`<div class="ckit ${i.ack?'acked':''}"><span>${esc(i.t)}</span><button class="btn edit-only" data-a="ackI" data-k="${esc(i.k)}">${i.ack?'다시 보이기':'확인함'}</button></div>`).join('')}</td></tr>`).join('')}</tbody></table>`:'<p class="ok">문제 없음</p>'}
    <div class="row edit-only" style="margin-top:10px">${ch.filter(c=>c.it.some(i=>!i.ack)).length>1?'<button class="btn" data-a="ackAll">지금 목록 전부 확인함</button>':''}${showAck&&nAck?'<button class="btn ghost" data-a="unackAll">숨긴 항목 모두 다시 보이기</button>':''}</div>
-   ${nAck?`<label class="row small mute" style="margin-top:10px;cursor:pointer"><input type="checkbox" data-a="showAck" ${showAck?'checked':''} style="width:18px;min-height:18px"> 확인해서 숨긴 항목도 보기 (${nAck}개)</label>`:''}<p class="mute small foot">경기·출석·스쿼드·득점 기록을 서로 대조해서 빠지거나 안 맞는 곳을 찾아요. 스쿼드·출석은 그 기록을 처음 남긴 경기부터 점검해요. 일부러 그렇게 둔 항목은 <b>확인함</b>을 누르면 목록과 대시보드 알림에서 빠져요. 내용이 달라지면(예: 득점 수가 바뀜) 다시 떠요.</p></div>
+   <div class="row small" style="margin-top:12px">출석·점검 시작일 ${canEdit?`<input type="date" data-f="since" value="${esc(SINCE())}" aria-label="출석·점검 시작일" style="width:auto">`:`<b>${SINCE()?esc(fd(SINCE()))+'부터':'처음부터'}</b>`}</div>
+   ${nAck?`<label class="row small mute" style="margin-top:10px;cursor:pointer"><input type="checkbox" data-a="showAck" ${showAck?'checked':''} style="width:18px;min-height:18px"> 확인해서 숨긴 항목도 보기 (${nAck}개)</label>`:''}<p class="mute small foot">경기·출석·스쿼드·득점 기록을 서로 대조해서 빠지거나 안 맞는 곳을 찾아요. 출석·점검 시작일 전 경기는 출석표·출석률·기록 점검에서 빠지고, 경기 결과·골·어시 기록은 그대로 남아요. 스쿼드·출석은 그 기록을 처음 남긴 경기부터 점검해요. 일부러 그렇게 둔 항목은 <b>확인함</b>을 누르면 목록과 대시보드 알림에서 빠져요. 내용이 달라지면(예: 득점 수가 바뀜) 다시 떠요.</p></div>
   <div class="sec"><h3>백업 · 내보내기</h3>
    <div class="row"><button class="btn pri" data-a="expJ">JSON 저장</button><button class="btn" data-a="cpJ">JSON 복사</button><button class="btn" data-a="expC">경기 기록 CSV</button><button class="btn ghost" data-a="reload">시트에서 다시 불러오기</button></div><p class="mute small foot">데이터는 구글 시트에 저장돼요. 아래는 따로 보관해 둘 백업용 파일이에요.</p>
    <details class="box edit-only"><summary>JSON 가져오기 (백업 복원 · 업데이트 파일)</summary><textarea id="impT" rows="6"></textarea><div class="row" style="margin-top:8px"><input type="file" id="impF" accept=".json,application/json" style="width:auto"><button class="btn" data-a="imp">가져오기</button></div><p class="mute small foot">내보낸 백업 JSON은 지금 데이터를 통째로 덮어써요. 업데이트 파일은 들어 있는 항목만 바꾸고, 적용하기 전에 무엇이 바뀌는지 먼저 보여 줘요.</p></details></div>
@@ -866,7 +890,7 @@ const A={
 const EDIT_ACTS=new Set('editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate ackI ackAll unackAll addDate addMem rmAtt newMerc auto shuffle undo clearL pick choose clearSlot addHalf toMatch editP saveP delP delPY posTog imp patchY loadL'.split(' '));
 const roMsg=()=>toast(API&&REV==null?'시트에서 불러온 뒤에 고칠 수 있어요':'보기 전용이에요 — 운영진 코드를 넣으면 고칠 수 있어요');
 document.addEventListener('click',e=>{if(!e.target.closest('#cm,[data-a=cyc]'))closeMenu();const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(!canEdit&&EDIT_ACTS.has(t.dataset.a)){e.preventDefault();return roMsg()}const f=A[t.dataset.a];if(f){e.preventDefault();f(t,e)}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.a==='showAck'){showAck=t.checked;render();return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}const D=S.draft;
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.a==='showAck'){showAck=t.checked;render();return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}if(f==='since'){S.draft.since=t.value||'';commit();return}const D=S.draft;
  if(f==='form'){snap();const qi=+t.dataset.q,old=D.lineup[qi],nf=t.value,keys=FORM[nf].slots.map(x=>x[0]),ns=keys.map(()=>[]),left=[];
   old.s.forEach((x,i)=>{if(!x.length)return;const k=FORM[old.f].slots[i][0],j=keys.indexOf(k);if(j>=0&&!ns[j].length)ns[j]=x;else left.push([k,x])});
   const sc=(a,b)=>{const A=SLOTPOS[a],B=SLOTPOS[b];return A[0]===B[0]?3:A[1].includes(B[0])||B[1].includes(A[0])?2:GROUP[a]===GROUP[b]?1:0};
