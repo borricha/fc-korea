@@ -215,7 +215,7 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 
 const BACK4=[['LB',13,68],['LCB',37,79],['RCB',63,79],['RB',87,68],['GK',50,92]],BACK3=[['LCB',27,75],['CB',50,78],['RCB',73,75],['GK',50,93]];
 const FORM={
- '4231':{name:'4-2-3-1',slots:[['ST',50,10],['LW',14,23],['RW',86,23],['CAM',50,36],['LCM',32,52],['RCM',68,52],...BACK4]},
+ '4231':{name:'4-2-3-1',slots:[['ST',50,10],['LW',14,23],['RW',86,23],['CAM',50,36],['LDM',35,55],['RDM',65,55],...BACK4]},
  '433':{name:'4-3-3',slots:[['ST',50,10],['LW',14,21],['RW',86,21],['LCM',31,38],['RCM',69,38],['CDM',50,54],...BACK4]},
  '442':{name:'4-4-2',slots:[['LS',36,12],['RS',64,12],['LM',13,35],['LCM',38,45],['RCM',62,45],['RM',87,35],...BACK4]},
  '4411':{name:'4-4-1-1',slots:[['ST',50,10],['SS',50,25],['LM',13,41],['LCM',38,48],['RCM',62,48],['RM',87,41],...BACK4]},
@@ -232,7 +232,7 @@ const posShort=p=>{const a=p&&p.pos?[p.pos,...(p.subs||[])]:[];return a.length?a
 const POS=Object.keys(PN),POSORD=['GK','CB','LB','RB','CDM','CM','CAM','LM','RM','LW','RW','ST'];
 const PGRP={GK:'GK',CB:'DF',LB:'DF',RB:'DF',CDM:'MF',CM:'MF',CAM:'MF',LM:'MF',RM:'MF',LW:'FW',RW:'FW',ST:'FW'};
 // 자리 → [가장 맞는 포지션, 비슷한 포지션들]
-const SLOTPOS={ST:['ST',['CAM','LW','RW']],LS:['ST',['CAM','LW','RW']],RS:['ST',['CAM','RW','LW']],SS:['ST',['CAM']],LW:['LW',['LM','RW','ST']],RW:['RW',['RM','LW','ST']],CAM:['CAM',['CM','ST']],LCM:['CM',['CDM','CAM']],RCM:['CM',['CDM','CAM']],CM:['CM',['CDM','CAM']],CDM:['CDM',['CM','CB']],LM:['LM',['LW','LB','CM']],RM:['RM',['RW','RB','CM']],LWB:['LB',['LM','LW']],RWB:['RB',['RM','RW']],LB:['LB',['CB','LM']],RB:['RB',['CB','RM']],LCB:['CB',['CDM','LB']],RCB:['CB',['CDM','RB']],CB:['CB',['CDM','LB','RB']],GK:['GK',[]]};
+const SLOTPOS={ST:['ST',['CAM','LW','RW']],LS:['ST',['CAM','LW','RW']],RS:['ST',['CAM','RW','LW']],SS:['ST',['CAM']],LW:['LW',['LM','RW','ST']],RW:['RW',['RM','LW','ST']],CAM:['CAM',['CM','ST']],LCM:['CM',['CDM','CAM']],RCM:['CM',['CDM','CAM']],CM:['CM',['CDM','CAM']],CDM:['CDM',['CM','CB']],LDM:['CDM',['CM','CB']],RDM:['CDM',['CM','CB']],LM:['LM',['LW','LB','CM']],RM:['RM',['RW','RB','CM']],LWB:['LB',['LM','LW']],RWB:['RB',['RM','RW']],LB:['LB',['CB','LM']],RB:['RB',['CB','RM']],LCB:['CB',['CDM','LB']],RCB:['CB',['CDM','RB']],CB:['CB',['CDM','LB','RB']],GK:['GK',[]]};
 const GROUP={};Object.entries(SLOTPOS).forEach(([k,v])=>GROUP[k]=PGRP[v[0]]);
 const GKO={FW:'공격',MF:'미드',DF:'수비',GK:'키퍼'};
 const OLDPOS={FW:'ST',MF:'CM',DF:'CB'};
@@ -259,7 +259,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const ID=String(CFG.id||'fc-korea'),TEAM=Object.assign({name:'FC 꼬레아'},CFG.team||{}),EXTRA=!!CFG.extra,ACC=(CFG.theme&&CFG.theme.light&&CFG.theme.light.accent)||'#d4182c',HEADC=(CFG.theme&&CFG.theme.light&&CFG.theme.light.head)||'#d4182c';
 const CACHE=ID+'-cache-v1',KEYK=ID+'-key',THK=ID+'-theme';
-let BASE=null,mergeTry=0,failTry=0,lastErr='';
+let BASE=null,mergeTry=0,failTry=0,lastErr='',PATCH_OK=true;
 let KEY=lsGet(KEYK)||'',REV=null,canEdit=!API,dirty=0,saved=0,saving=false,timer=null,lastAt=null;
 let S=blank();try{const c=JSON.parse(lsGet(CACHE)||'null');if(c&&c.state)S=norm(c.state);else if(!API&&CFG.seed)S=norm(CFG.seed)}catch(e){}
 function save(){lsSet(CACHE,JSON.stringify({state:S}))}
@@ -279,8 +279,10 @@ function pstats(){
  sortedM().filter(played).forEach(m=>{
   Object.entries(m.goals||{}).forEach(([n,k])=>g(n).goals+=k);
   Object.entries(m.assists||{}).forEach(([n,k])=>g(n).ast+=k);
-  if(!m.lineup){const ns=new Set(Object.entries(preSince(m.date)?{}:S.att[m.date]||{}).filter(([n,v])=>v==='O').map(([n])=>n));[m.goals,m.assists].forEach(o=>Object.keys(o||{}).forEach(n=>ns.add(n)));ns.forEach(n=>g(n).apps++)}
-  if(m.lineup){Object.entries(qOf(m.lineup)).forEach(([n,a])=>{const s=g(n);s.apps++;s.lapps=(s.lapps||0)+1;s.q+=sum(a)});
+  // 경기·쿼터는 출석·점검 시작일부터 셈 (골·어시는 전체 기록)
+  const pre=preSince(m.date);
+  if(!m.lineup&&!pre){const ns=new Set(Object.entries(S.att[m.date]||{}).filter(([n,v])=>v==='O').map(([n])=>n));[m.goals,m.assists].forEach(o=>Object.keys(o||{}).forEach(n=>ns.add(n)));ns.forEach(n=>g(n).apps++)}
+  if(m.lineup){if(!pre)Object.entries(qOf(m.lineup)).forEach(([n,a])=>{const s=g(n);s.apps++;s.lapps=(s.lapps||0)+1;s.q+=sum(a)});
    m.lineup.forEach(Qr=>Qr.s.forEach((sl,i)=>{const k=FORM[Qr.f].slots[i][0],c=SLOTPOS[k][0];sl.forEach(n=>{const s=g(n);s.slots[c]=(s.slots[c]||0)+1;s.grp[GROUP[k]]=(s.grp[GROUP[k]]||0)+1})}))}
  });
  Object.values(st).forEach(s=>s.ap=s.goals+s.ast);
@@ -448,6 +450,16 @@ function showSt(){
  if(dirty>saved)return setSt('busy','저장 대기 중…');
  setSt('on',(canEdit?'운영진 · ':'보기 전용 · ')+(lastAt?`${hm(lastAt)}에 시트와 맞춤`:'연결됨'));
 }
+/* 부분 저장: 마지막으로 시트와 맞춘 상태(b)와 지금(s)의 차이를 줄·칸 단위 작업으로 바꿈 */
+function diffOps(b,s){
+ const J=JSON.stringify,ops=[],byK=(a,k)=>{const m=new Map();(a||[]).forEach(x=>m.set(String(x[k]),x));return m};
+ {const B=byK(b.players,'name'),N=byK(s.players,'name');N.forEach((p,k)=>{if(J(B.get(k))!==J(p))ops.push({t:'player',name:k,p})});B.forEach((p,k)=>{if(!N.has(k))ops.push({t:'player',name:k,del:1})})}
+ {const B=byK(b.matches,'id'),N=byK(s.matches,'id');N.forEach((m,k)=>{if(J(B.get(k))!==J(m))ops.push({t:'match',id:k,m})});B.forEach((m,k)=>{if(!N.has(k))ops.push({t:'match',id:k,del:1})})}
+ {const B=b.teams||{},N=s.teams||{};Object.keys(N).forEach(k=>{if(J(B[k])!==J(N[k]))ops.push({t:'team',name:k,x:N[k]})});Object.keys(B).forEach(k=>{if(!(k in N))ops.push({t:'team',name:k,del:1})})}
+ {const B=b.att||{},N=s.att||{};Object.keys(B).forEach(d=>{if(!(d in N))ops.push({t:'attDate',d,del:1})});
+  Object.keys(N).forEach(d=>{const o=B[d],nn=N[d]||{};if(!o)ops.push({t:'attDate',d});const bb=o||{};new Set([...Object.keys(bb),...Object.keys(nn)]).forEach(n=>{if((bb[n]||'')!==(nn[n]||''))ops.push({t:'att',d,n,v:nn[n]||''})})})}
+ if(J(b.draft)!==J(s.draft))ops.push({t:'draft',v:s.draft});
+ return ops}
 /* 저장 충돌 시 3-way 병합: 마지막으로 시트와 맞춘 상태(b) 대비 내가 바꾼 것(m)만 최신 시트 상태(t) 위에 다시 얹음 */
 function merge3(b,m,t){
  const J=JSON.stringify,out=JSON.parse(J(t));
@@ -483,9 +495,15 @@ async function push(){
  if(saving||dirty<=saved)return;
  saving=true;const seq=dirty;showSt();
  try{
-  const sent=JSON.stringify(S);
-  const r=await api({action:'save',key:KEY,rev:REV,state:JSON.parse(sent)});
-  if(r.ok){REV=r.rev;saved=seq;lastAt=new Date();BASE=JSON.parse(sent);failTry=0;if(mergeTry){mergeTry=0;toast('다른 곳에서 고친 내용과 합쳐서 저장했어요')}}
+  const sent=JSON.stringify(S),snap=JSON.parse(sent);
+  // 보통은 바뀐 줄·칸만 보냄(부분 저장). 가져오기처럼 바뀐 게 아주 많거나 Apps Script가 예전 버전이면 전체 저장
+  const ops=PATCH_OK&&BASE?diffOps(BASE,snap):null;
+  let r;
+  if(ops&&!ops.length)r={ok:true,rev:REV};
+  else if(ops&&ops.length<=300){r=await api({action:'patch',key:KEY,rev:REV,ops});if(!r.ok&&r.error==='unknown_action'){PATCH_OK=false;r=await api({action:'save',key:KEY,rev:REV,state:snap})}}
+  else r=await api({action:'save',key:KEY,rev:REV,state:snap});
+  if(r.ok&&r.state){const th=norm(r.state);REV=r.rev;saved=seq;lastAt=new Date();failTry=0;S=norm(merge3(snap,S,th));BASE=JSON.parse(JSON.stringify(th));save();render()}
+  else if(r.ok){REV=r.rev;saved=seq;lastAt=new Date();BASE=snap;failTry=0;if(mergeTry){mergeTry=0;toast('다른 곳에서 고친 내용과 합쳐서 저장했어요')}}
   else if(r.error==='conflict'&&BASE&&mergeTry<3){const th=norm(r.state);mergeTry++;S=norm(merge3(BASE,S,th));BASE=JSON.parse(JSON.stringify(th));REV=r.rev;save();render()}
   else if(r.error==='conflict'){mergeTry=0;S=norm(r.state);BASE=JSON.parse(JSON.stringify(S));REV=r.rev;saved=dirty;lastAt=new Date();save();render();openSheet('<h3>다른 곳에서 먼저 고쳤어요</h3><p>다른 운영진이 사이트나 시트에서 먼저 수정해서 최신 데이터로 다시 불러왔어요. 방금 바꾼 내용은 한 번 더 해 주세요.</p><div class="row"><button class="btn pri" data-a="close">확인</button></div>')}
   else if(r.error==='auth'){canEdit=false;saved=dirty;render();toast('수정 권한이 없는 코드예요')}
@@ -776,7 +794,7 @@ function vPlayers(){
   <div class="scroll"><table><thead><tr>${hasNum?H('numS','#',1):''}${H('name','이름')}${H('type','구분')}${H('pos','포지션')}${H('O','출석',1)}${H('rate','출석률',1)}${H('apps','경기',1)}${H('q','쿼터',1)}${H('per','경기당',1)}${H('goals','골',1)}${H('ast','어시',1)}${EXTRA?H('ap','공격P',1):''}</tr></thead><tbody>
   ${rows.map(r=>`<tr class="click" data-a="viewP" data-n="${esc(r.name)}">${hasNum?`<td class="num">${esc(r.num)}</td>`:''}<td style="white-space:nowrap"><b>${esc(r.name)}</b></td><td>${typeKo(r)}</td><td style="white-space:nowrap">${r.pt?esc(r.pt):r.hist?`<span class="mute">${esc(r.hist)} (기록)</span>`:'<span class="mute">-</span>'}</td><td class="num">${r.type==='merc'?'-':`${r.O}/${r.O+r.X}`}</td><td class="num">${r.rate<0||r.type==='merc'?'-':Math.round(r.rate*100)+'%'}</td><td class="num">${r.apps||'-'}</td><td class="num">${r.q?fq(r.q):'-'}</td><td class="num">${r.lapps?r.per.toFixed(1):'-'}</td><td class="num">${r.goals||'-'}</td><td class="num">${r.ast||'-'}</td>${EXTRA?`<td class="num">${r.ap||'-'}</td>`:''}</tr>`).join('')}
   </tbody></table></div>
-  <p class="mute small foot">출석은 출석표, 쿼터·포지션은 스쿼드 기록, 골·어시는 경기 기록에서 자동으로 모아요. 이름을 누르면 경기별 기록이 나오고, 운영진은 거기서 등번호·포지션(주 1개와 부 4개까지)·메모를 고칠 수 있어요. 포지션을 등록하지 않은 선수는 지난 스쿼드 기록으로 추정해서 자동 배치에 써요.</p>
+  <p class="mute small foot">출석은 출석표, 쿼터·포지션은 스쿼드 기록, 골·어시는 경기 기록에서 자동으로 모아요. 이름을 누르면 경기별 기록이 나오고, 운영진은 거기서 등번호·포지션(1~5순위)·메모를 고칠 수 있어요. 포지션을 등록하지 않은 선수는 지난 스쿼드 기록으로 추정해서 자동 배치에 써요.${SINCE()?` 경기·쿼터·출석은 ${esc(fd(SINCE()))}부터 세고, 골·어시는 전체 기록이에요.`:''}</p>
  </section>`;
 }
 
@@ -912,7 +930,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#cm,[data-a=cyc]'))c
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.a==='showAck'){showAck=t.checked;render();return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}if(f==='since'){S.draft.since=t.value||'';commit();return}const D=S.draft;
  if(f==='form'){snap();const qi=+t.dataset.q,old=D.lineup[qi],nf=t.value,keys=FORM[nf].slots.map(x=>x[0]),ns=keys.map(()=>[]),left=[];
   old.s.forEach((x,i)=>{if(!x.length)return;const k=FORM[old.f].slots[i][0],j=keys.indexOf(k);if(j>=0&&!ns[j].length)ns[j]=x;else left.push([k,x])});
-  const sc=(a,b)=>{const A=SLOTPOS[a],B=SLOTPOS[b];return A[0]===B[0]?3:A[1].includes(B[0])||B[1].includes(A[0])?2:GROUP[a]===GROUP[b]?1:0};
+  const sc=(a,b)=>{const A=SLOTPOS[a],B=SLOTPOS[b];return (A[0]===B[0]?3:A[1].includes(B[0])||B[1].includes(A[0])?2:GROUP[a]===GROUP[b]?1:0)+(/^[LR]/.test(a)&&a[0]===b[0]?.5:0)};
   left.forEach(([k,x])=>{let bj=-1,bs=-1;keys.forEach((kk,j)=>{if(ns[j].length||(kk==='GK')!==(k==='GK'))return;const v=sc(k,kk);if(v>bs){bs=v;bj=j}});if(bj>=0)ns[bj]=x});
   D.recentForms=[nf,...recentForms().filter(x=>x!==nf)].slice(0,8);D.lineup[qi]={f:nf,s:ns};commit();return}
  if(f==='addAtt'&&t.value){ensureDate(D.date)[t.value]='O';D.sample=false;commit();return}

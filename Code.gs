@@ -1,8 +1,9 @@
 /**
- * FC 꼬레아 매니저 — 구글 시트 연결용 Apps Script
+ * 팀 매니저 사이트 — 구글 시트 연결용 Apps Script (FC 꼬레아 · ARVO FC 공용)
  *
  * 하는 일
- *  - 사이트가 시트 데이터를 읽고(load) 저장(save)할 수 있게 웹 앱 주소를 열어 줌
+ *  - 사이트가 시트 데이터를 읽고(load) 저장할 수 있게 웹 앱 주소를 열어 줌
+ *    (보통은 바뀐 줄·칸만 고치는 부분 저장(patch), 가져오기처럼 큰 변경은 전체 저장(save))
  *  - 보기는 링크만 있으면 누구나, 수정은 운영진 코드(EDIT_KEY)가 있어야 함
  *    (보기에도 코드를 걸고 싶으면 스크립트 속성에 VIEW_KEY를 추가)
  *  - 시트를 직접 고치면 버전(rev)이 올라가서, 사이트가 오래된 데이터로 덮어쓰지 못하게 막음
@@ -18,7 +19,7 @@ const TAB = { players: '선수', matches: '경기', att: '출석', lineups: '스
 
 const B4 = ['LB', 'LCB', 'RCB', 'RB', 'GK'], B3 = ['LCB', 'CB', 'RCB', 'GK'];
 const FORMS = {
-  '4231': { name: '4-2-3-1', keys: ['ST', 'LW', 'RW', 'CAM', 'LCM', 'RCM'].concat(B4) },
+  '4231': { name: '4-2-3-1', keys: ['ST', 'LW', 'RW', 'CAM', 'LDM', 'RDM'].concat(B4) },
   '433': { name: '4-3-3', keys: ['ST', 'LW', 'RW', 'LCM', 'RCM', 'CDM'].concat(B4) },
   '442': { name: '4-4-2', keys: ['LS', 'RS', 'LM', 'LCM', 'RCM', 'RM'].concat(B4) },
   '4411': { name: '4-4-1-1', keys: ['ST', 'SS', 'LM', 'LCM', 'RCM', 'RM'].concat(B4) },
@@ -29,6 +30,9 @@ const FORMS = {
   '3412': { name: '3-4-1-2', keys: ['LS', 'RS', 'CAM', 'LWB', 'LCM', 'RCM', 'RWB'].concat(B3) },
   '532': { name: '5-3-2', keys: ['LS', 'RS', 'LCM', 'CM', 'RCM', 'LWB', 'LCB', 'CB', 'RCB', 'RWB', 'GK'] }
 };
+// 예전에 다른 이름으로 저장한 자리 (4-2-3-1의 두 명은 예전엔 LCM·RCM이었음)
+const SLOT_ALIAS = { '4231': { LCM: 'LDM', RCM: 'RDM' } };
+function slotKey_(f, k) { return (SLOT_ALIAS[f] && SLOT_ALIAS[f][k]) || k; }
 // 선수 포지션 코드. 예전 시트의 '공격/미드/수비/키퍼'도 읽을 수 있게 맞춰 둠
 const POS_CODES = ['ST', 'LW', 'RW', 'CAM', 'LM', 'RM', 'CM', 'CDM', 'LB', 'CB', 'RB', 'GK'];
 const OLD_POS = { '공격': 'ST', '미드': 'CM', '수비': 'CB', '키퍼': 'GK', '골키퍼': 'GK', FW: 'ST', MF: 'CM', DF: 'CB' };
@@ -37,7 +41,7 @@ const TYPE_KO = { member: '회원', merc: '용병' };
 /* ------------------------------------------------------------------ 웹 앱 */
 
 function doGet() {
-  return json_({ ok: true, msg: 'FC 꼬레아 매니저 API가 동작 중이에요.' });
+  return json_({ ok: true, msg: '팀 매니저 API가 동작 중이에요.' });
 }
 
 function doPost(e) {
@@ -62,7 +66,7 @@ function doPost(e) {
     if (p.action === 'save') {
       if (!canEdit) return json_({ ok: false, error: 'auth' });
       const lock = LockService.getScriptLock();
-      lock.waitLock(20000);
+      lock.waitLock(30000);
       try {
         const rev = getRev_();
         if (String(p.rev) !== String(rev)) {
@@ -70,6 +74,22 @@ function doPost(e) {
         }
         writeState_(p.state);
         return json_({ ok: true, rev: setRev_(rev + 1) });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+    if (p.action === 'patch') {
+      if (!canEdit) return json_({ ok: false, error: 'auth' });
+      if (!Array.isArray(p.ops)) return json_({ ok: false, error: 'bad_ops' });
+      const lock = LockService.getScriptLock();
+      lock.waitLock(30000);
+      try {
+        const rev = getRev_();
+        applyOps_(p.ops);
+        const nrev = setRev_(rev + 1);
+        // 그사이 다른 곳(다른 운영진·시트 직접 수정)에서 바뀐 게 있으면 최신 전체 데이터를 같이 보냄
+        if (String(p.rev) !== String(rev)) return json_({ ok: true, rev: nrev, state: readState_() });
+        return json_({ ok: true, rev: nrev });
       } finally {
         lock.releaseLock();
       }
@@ -182,14 +202,14 @@ function writeState_(st) {
   // 포지션 칸: 예전 드롭다운(공격/미드/수비/키퍼)을 지우고 포지션 코드 목록으로 바꿈
   const ps = sheet_(TAB.players);
   ps.getRange(1, 3, ps.getMaxRows(), 1).clearDataValidations();
-  writeTable_(TAB.players, t.players, []);
+  writeTable_(TAB.players, t.players, TEXT_COLS.players);
   ps.getRange(2, 3, Math.max(ps.getMaxRows() - 1, 1), 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(POS_CODES, true).setAllowInvalid(true).build());
-  writeTable_(TAB.matches, t.matches, [2, 3]);
+  writeTable_(TAB.matches, t.matches, TEXT_COLS.matches);
   writeTable_(TAB.att, t.att, 'header');
   // 포메이션 칸(5열)은 '4-3-3'이 날짜로 바뀌지 않게 텍스트로
-  writeTable_(TAB.lineups, t.lineups, [2, 5]);
-  writeTable_(TAB.teams, t.teams, [4]);
+  writeTable_(TAB.lineups, t.lineups, TEXT_COLS.lineups);
+  writeTable_(TAB.teams, t.teams, TEXT_COLS.teams);
   setMeta_('draft', t.draft);
 }
 
@@ -211,6 +231,134 @@ function writeTable_(name, values, textCols) {
   sh.getRange(1, 1, rows.length, w).setValues(rows);
   sh.setFrozenRows(1);
   sh.getRange(1, 1, 1, w).setFontWeight('bold');
+}
+
+/* ------------------------------------------------------------------ 부분 저장 (바뀐 줄·칸만 고침)
+ * ops: [{t:'player', name, p|del}, {t:'match', id, m|del}, {t:'team', name, x|del},
+ *       {t:'att', d, n, v}, {t:'attDate', d, del?}, {t:'draft', v}]
+ * 같은 줄을 여러 사람이 동시에 고치면 나중에 저장한 쪽이 남음 */
+function applyOps_(ops) {
+  const by = function (t) { return ops.filter(function (o) { return o && o.t === t; }); };
+  const pl = by('player'), ma = by('match'), te = by('team');
+  if (pl.length) patchRows_(TAB.players, 'players', pl.map(function (o) { return { key: o.name, del: !!o.del, row: o.del ? null : playerRow_(o.p) }; }));
+  if (ma.length) {
+    patchRows_(TAB.matches, 'matches', ma.map(function (o) { return { key: o.id, del: !!o.del, row: o.del ? null : matchRow_(o.m) }; }));
+    // 스쿼드는 그 경기 줄을 지우고 새로 씀
+    replaceLineups_(ma.map(function (o) { return o.id; }), ma.filter(function (o) { return !o.del; }).map(function (o) { return lineupRows_(o.m); }));
+  }
+  if (te.length) patchRows_(TAB.teams, 'teams', te.map(function (o) { return { key: o.name, del: !!o.del, row: o.del ? null : teamRow_(o.name, o.x) }; }));
+  const at = by('att'), ad = by('attDate');
+  if (at.length || ad.length) patchAtt_(at, ad);
+  by('draft').forEach(function (o) { setMeta_('draft', JSON.stringify(o.v == null ? null : o.v)); });
+}
+
+function ensureHead_(sh, head) {
+  // 빈 탭이거나 머리글이 모자라면(예: 예전 시트에 '등번호' 열이 없음) 머리글을 채움
+  if (sh.getLastRow() === 0 || sh.getLastColumn() < head.length) {
+    sh.getRange(1, 1, 1, head.length).setValues([head]);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
+  }
+}
+
+function keyRows_(sh) {
+  const map = {}, lr = sh.getLastRow();
+  if (lr < 2) return map;
+  sh.getRange(2, 1, lr - 1, 1).getDisplayValues().forEach(function (r, i) {
+    const k = str_(r[0]);
+    if (k && !(k in map)) map[k] = i + 2;
+  });
+  return map;
+}
+
+/** 시트는 '고정되지 않은 줄을 전부 지우기'를 막아서, 지우기 전에 빈 줄을 넉넉히 둠 */
+function spareRows_(sh) {
+  if (sh.getMaxRows() < sh.getLastRow() + 20) sh.insertRowsAfter(sh.getMaxRows(), sh.getLastRow() + 20 - sh.getMaxRows());
+}
+
+function writeRow_(sh, r, row, textCols) {
+  textCols.forEach(function (c) { if (c <= row.length) sh.getRange(r, c).setNumberFormat('@'); });
+  sh.getRange(r, 1, 1, row.length).setValues([row]);
+}
+
+function patchRows_(name, kind, items) {
+  const sh = sheet_(name);
+  ensureHead_(sh, HEAD[kind]);
+  const at = keyRows_(sh), dels = [];
+  let next = sh.getLastRow() + 1;
+  items.forEach(function (it) {
+    const r = at[it.key];
+    if (it.del) { if (r) dels.push(r); return; }
+    if (r) writeRow_(sh, r, it.row, TEXT_COLS[kind]);
+    else { writeRow_(sh, next, it.row, TEXT_COLS[kind]); at[it.key] = next; next++; }
+  });
+  if (dels.length) spareRows_(sh);
+  dels.sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); });
+}
+
+function replaceLineups_(ids, rowsList) {
+  const sh = sheet_(TAB.lineups);
+  ensureHead_(sh, HEAD.lineups);
+  const want = {}, lr = sh.getLastRow();
+  ids.forEach(function (id) { want[id] = 1; });
+  if (lr >= 2) {
+    spareRows_(sh);
+    const col = sh.getRange(2, 1, lr - 1, 1).getDisplayValues();
+    // 연속된 줄은 한 번에 지움 (아래쪽부터)
+    let i = col.length - 1;
+    while (i >= 0) {
+      if (want[str_(col[i][0])]) {
+        let j = i;
+        while (j - 1 >= 0 && want[str_(col[j - 1][0])]) j--;
+        sh.deleteRows(j + 2, i - j + 1);
+        i = j - 1;
+      } else i--;
+    }
+  }
+  const rows = [].concat.apply([], rowsList);
+  if (!rows.length) return;
+  const start = sh.getLastRow() + 1;
+  TEXT_COLS.lineups.forEach(function (c) { sh.getRange(start, c, rows.length, 1).setNumberFormat('@'); });
+  sh.getRange(start, 1, rows.length, HEAD.lineups.length).setValues(rows);
+}
+
+function patchAtt_(cells, dateOps) {
+  const sh = sheet_(TAB.att);
+  if (sh.getLastRow() === 0) { sh.getRange(1, 1).setValue('이름'); sh.setFrozenRows(1); sh.getRange(1, 1).setFontWeight('bold'); }
+  const readHead = function () {
+    const lc = Math.max(sh.getLastColumn(), 1);
+    return sh.getRange(1, 1, 1, lc).getDisplayValues()[0].map(function (h, j) { return j === 0 ? '' : normDate_(h); });
+  };
+  let head = readHead();
+  // 새 날짜 열: 날짜 순서에 맞는 자리에 끼워 넣음
+  const need = {};
+  dateOps.forEach(function (o) { if (!o.del) need[o.d] = 1; });
+  cells.forEach(function (o) { if (o.v) need[o.d] = 1; });
+  Object.keys(need).sort().forEach(function (d) {
+    if (head.indexOf(d) >= 0) return;
+    let pos = head.length + 1;
+    for (let j = 1; j < head.length; j++) if (head[j] && head[j] > d) { pos = j + 1; break; }
+    if (pos <= head.length) sh.insertColumnBefore(pos);
+    sh.getRange(1, pos).setNumberFormat('@').setValue(d);
+    head = readHead();
+  });
+  // 칸 값
+  if (cells.length) {
+    const lr = sh.getLastRow(), rowOf = {};
+    if (lr >= 2) sh.getRange(2, 1, lr - 1, 1).getDisplayValues().forEach(function (r, i) { const n = str_(r[0]); if (n && !(n in rowOf)) rowOf[n] = i + 2; });
+    let next = Math.max(lr, 1) + 1;
+    cells.forEach(function (o) {
+      const c = head.indexOf(o.d) + 1;
+      if (c < 2) return;
+      let r = rowOf[o.n];
+      if (!r) { if (!o.v) return; r = next++; rowOf[o.n] = r; sh.getRange(r, 1).setValue(o.n); }
+      sh.getRange(r, c).setValue(o.v || '');
+    });
+  }
+  // 지운 날짜 열 (오른쪽부터)
+  dateOps.filter(function (o) { return o.del; }).map(function (o) { return head.indexOf(o.d) + 1; })
+    .filter(function (c) { return c >= 2; }).sort(function (a, b) { return b - a; })
+    .forEach(function (c) { sh.deleteColumn(c); });
 }
 
 /* ------------------------------------------------------------------ 변환 (시트 표 ↔ 사이트 데이터)
@@ -263,7 +411,7 @@ function subsKey_(v, main) {
 
 /** 포메이션 칸 → 키. '4-3-3'이 날짜(예: 2003. 4. 3)로 바뀌어 있어도 그 쿼터의 자리 이름으로 되살림 */
 function pickForm_(raw, keys) {
-  const fits = function (f) { return !!FORMS[f] && keys.every(function (k) { return FORMS[f].keys.indexOf(k) >= 0; }); };
+  const fits = function (f) { return !!FORMS[f] && keys.every(function (k) { return FORMS[f].keys.indexOf(slotKey_(f, k)) >= 0; }); };
   const direct = formKey_(raw);
   if (direct && fits(direct)) return direct;
   const x = str_(raw), cands = [];
@@ -309,7 +457,7 @@ function tablesToState(t) {
 
   const players = body(t.players).map(function (r) {
     const pos = posKey_(r[2]);
-    return { name: str_(r[0]), type: str_(r[1]) === '용병' ? 'merc' : 'member', pos: pos, subs: subsKey_(r[4], pos), memo: str_(r[3]) };
+    return { name: str_(r[0]), type: str_(r[1]) === '용병' ? 'merc' : 'member', pos: pos, subs: subsKey_(r[4], pos), memo: str_(r[3]), num: str_(r[5]) };
   }).filter(function (p) { return p.name; });
 
   const matches = [];
@@ -362,7 +510,7 @@ function tablesToState(t) {
     if (!g.m.lineup) g.m.lineup = [0, 1, 2, 3].map(function () { return { f: '4231', s: FORMS['4231'].keys.map(function () { return []; }) }; });
     const Q = { f: f, s: FORMS[f].keys.map(function () { return []; }) };
     g.rows.forEach(function (x) {
-      const i = FORMS[f].keys.indexOf(x[0]);
+      const i = FORMS[f].keys.indexOf(slotKey_(f, x[0]));
       if (i >= 0) Q.s[i] = x[1] ? x[1].split('/').map(function (y) { return y.trim(); }).filter(String).slice(0, 2) : [];
     });
     g.m.lineup[g.q] = Q;
@@ -384,25 +532,52 @@ function tablesToState(t) {
   players.forEach(function (p) { known[p.name] = 1; });
   Object.keys(att).sort().forEach(function (d) {
     Object.keys(att[d]).forEach(function (n) {
-      if (!known[n]) { known[n] = 1; players.push({ name: n, type: 'member', pos: '', subs: [], memo: '' }); }
+      if (!known[n]) { known[n] = 1; players.push({ name: n, type: 'member', pos: '', subs: [], memo: '', num: '' }); }
     });
   });
 
   return { v: 1, players: players, att: att, matches: matches, teams: teams, draft: draft };
 }
 
+const HEAD = {
+  players: ['이름', '구분', '주포지션', '메모', '부포지션', '등번호'],
+  matches: ['ID', '일자', '시간', '구장', '상대', '득점', '실점', '결과', '득점자', '어시스트'],
+  lineups: ['경기ID', '일자', '상대', '쿼터', '포메이션', '자리', '선수'],
+  teams: ['팀', '연령대', '유니폼', '연락처', '메모']
+};
+// 날짜·시간·포메이션처럼 구글 시트가 날짜로 바꿔 버릴 수 있는 열 (1부터)
+const TEXT_COLS = { players: [6], matches: [2, 3], lineups: [2, 5], teams: [4] };
+
+function playerRow_(p) {
+  return [p.name, TYPE_KO[p.type] || '회원', p.pos || '', p.memo || '', (p.subs || []).join(', '), p.num == null ? '' : String(p.num)];
+}
+function matchRow_(m) {
+  return [m.id, m.date, String(m.time || ''), m.venue || '', m.opp || '',
+    m.gf == null ? '' : m.gf, m.ga == null ? '' : m.ga, result_(m), countsText_(m.goals), countsText_(m.assists)];
+}
+function lineupRows_(m) {
+  const out = [];
+  if (!m.lineup) return out;
+  m.lineup.forEach(function (Q, qi) {
+    const F = FORMS[Q.f] || FORMS['4231'];
+    F.keys.forEach(function (k, i) {
+      out.push([m.id, m.date, m.opp || '', (qi + 1) + 'Q', F.name, k, ((Q.s && Q.s[i]) || []).join('/')]);
+    });
+  });
+  return out;
+}
+function teamRow_(n, x) {
+  x = x || {};
+  return [n, x.age || '', x.kit || '', x.phone || '', x.memo || ''];
+}
+
 function stateToTables(st) {
-  const players = [['이름', '구분', '주포지션', '메모', '부포지션']].concat(st.players.map(function (p) {
-    return [p.name, TYPE_KO[p.type] || '회원', p.pos || '', p.memo || '', (p.subs || []).join(', ')];
-  }));
+  const players = [HEAD.players].concat(st.players.map(playerRow_));
 
   const ms = st.matches.slice().sort(function (a, b) {
     return (String(a.date) + ' ' + String(a.time || '')).localeCompare(String(b.date) + ' ' + String(b.time || ''));
   });
-  const matches = [['ID', '일자', '시간', '구장', '상대', '득점', '실점', '결과', '득점자', '어시스트']].concat(ms.map(function (m) {
-    return [m.id, m.date, String(m.time || ''), m.venue || '', m.opp || '',
-      m.gf == null ? '' : m.gf, m.ga == null ? '' : m.ga, result_(m), countsText_(m.goals), countsText_(m.assists)];
-  }));
+  const matches = [HEAD.matches].concat(ms.map(matchRow_));
 
   const dates = Object.keys(st.att || {}).sort();
   const names = st.players.filter(function (p) { return p.type !== 'merc'; }).map(function (p) { return p.name; });
@@ -413,21 +588,10 @@ function stateToTables(st) {
     return [n].concat(dates.map(function (d) { return st.att[d][n] || ''; }));
   }));
 
-  const lineups = [['경기ID', '일자', '상대', '쿼터', '포메이션', '자리', '선수']];
-  ms.forEach(function (m) {
-    if (!m.lineup) return;
-    m.lineup.forEach(function (Q, qi) {
-      const F = FORMS[Q.f] || FORMS['4231'];
-      F.keys.forEach(function (k, i) {
-        lineups.push([m.id, m.date, m.opp || '', (qi + 1) + 'Q', F.name, k, ((Q.s && Q.s[i]) || []).join('/')]);
-      });
-    });
-  });
+  let lineups = [HEAD.lineups];
+  ms.forEach(function (m) { lineups = lineups.concat(lineupRows_(m)); });
 
-  const teams = [['팀', '연령대', '유니폼', '연락처', '메모']].concat(Object.keys(st.teams || {}).sort().map(function (n) {
-    const x = st.teams[n] || {};
-    return [n, x.age || '', x.kit || '', x.phone || '', x.memo || ''];
-  }));
+  const teams = [HEAD.teams].concat(Object.keys(st.teams || {}).sort().map(function (n) { return teamRow_(n, st.teams[n]); }));
 
   return { players: players, matches: matches, att: att, lineups: lineups, teams: teams, draft: JSON.stringify(st.draft || null) };
 }
