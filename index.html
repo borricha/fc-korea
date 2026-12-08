@@ -244,7 +244,7 @@ const emptyLineup=f=>[0,1,2,3].map(()=>({f,s:FORM[f].slots.map(()=>[])}));
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function nextSat(){const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));return ymd(d)}
 function newDraft(){return{date:nextSat(),time:'',venue:'',opp:'',kit:CFG.team&&CFG.team.kit!=null?String(CFG.team.kit):'빨간색 유니폼 (조끼 有)',gk:'',mercs:[],lineup:emptyLineup('4231'),quota:{},seed:11}}
-function blank(){return{v:1,players:[],att:{},matches:[],teams:{},draft:newDraft()}}
+function blank(){return norm({v:1,players:[],att:{},matches:[],teams:{},draft:newDraft()})}
 function norm(o){
  const x=o&&typeof o==='object'?o:{},obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
  const st={v:1,players:(Array.isArray(x.players)?x.players:[]).filter(p=>p&&p.name).map(p=>{let pos=PN[p.pos]?p.pos:(OLDPOS[p.pos]||'');const subs=(Array.isArray(p.subs)?p.subs:[]).filter(x=>PN[x]&&x!==pos).filter((x,i,a)=>a.indexOf(x)===i);if(!pos&&subs.length)pos=subs.shift();return{name:String(p.name),type:p.type==='merc'?'merc':'member',pos,subs:subs.slice(0,4),memo:p.memo||'',num:String(p.num??'').trim()}}),att:obj(x.att),matches:Array.isArray(x.matches)?x.matches:[],teams:obj(x.teams),draft:x.draft&&typeof x.draft==='object'?x.draft:newDraft()};
@@ -259,7 +259,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const ID=String(CFG.id||'fc-korea'),TEAM=Object.assign({name:'FC 꼬레아'},CFG.team||{}),EXTRA=!!CFG.extra,ACC=(CFG.theme&&CFG.theme.light&&CFG.theme.light.accent)||'#d4182c',HEADC=(CFG.theme&&CFG.theme.light&&CFG.theme.light.head)||'#d4182c';
 const CACHE=ID+'-cache-v1',KEYK=ID+'-key',THK=ID+'-theme';
-let BASE=null,mergeTry=0;
+let BASE=null,mergeTry=0,failTry=0,lastErr='';
 let KEY=lsGet(KEYK)||'',REV=null,canEdit=!API,dirty=0,saved=0,saving=false,timer=null,lastAt=null;
 let S=blank();try{const c=JSON.parse(lsGet(CACHE)||'null');if(c&&c.state)S=norm(c.state);else if(!API&&CFG.seed)S=norm(CFG.seed)}catch(e){}
 function save(){lsSet(CACHE,JSON.stringify({state:S}))}
@@ -356,8 +356,16 @@ function tryAssign(field,gk,st,prev,sd,forms){
 function autoAssign(){
  const D=S.draft,gk=D.gk,field=attendees().filter(n=>n!==gk),st=pstats(),prev=prevInfo(D.date),forms=D.lineup.map(x=>x.f);
  let best=null;for(let t=0;t<120&&!(best&&t>=60);t++){const r=tryAssign(field,gk,st,prev,D.seed*7919+t*104729,forms);if(r&&(!best||r.cost<best.cost))best=r}
- if(!best)return false;D.lineup=best.lineup;D.quota=best.quota;return true;
+ if(!best)return false;D.lineup=best.lineup;D.quota=best.quota;if(DUTY)fillDuties(['cam']);return true;
 }
+/* 쿼터별 촬영·레프리: 벤치(쉬는 사람)에서 고르게. 촬영은 운영진 먼저. 이미 정한 사람이 벤치에 있으면 그대로 둠 */
+function fillDuties(keys){
+ const D=S.draft,att=attendees(),cnt={},bump=(n,d=1)=>{if(n)cnt[n]=(cnt[n]||0)+d};D.duties.forEach(x=>{bump(x.cam);bump(x.ref)});bump(D.water);let c=0;
+ D.lineup.forEach((Qr,qi)=>{const on=new Set(Qr.s.flat()),du=D.duties[qi],b=att.filter(n=>n!==D.gk&&!on.has(n));
+  keys.forEach(k=>{if(du[k]&&b.includes(du[k]))return;if(du[k]){bump(du[k],-1);du[k]=''}
+   const cand=b.filter(n=>n!==du.cam&&n!==du.ref).sort((x,y)=>(k==='cam'?isStaff(y)-isStaff(x):0)||(cnt[x]||0)-(cnt[y]||0)||(isMerc(x)-isMerc(y))||x.localeCompare(y));
+   if(cand.length){du[k]=cand[0];bump(cand[0]);c++}})});
+ return c}
 
 /* ---------- 카톡 기록 파서 ---------- */
 function resolveName(t){t=String(t).trim();const ps=S.players.map(p=>p.name);if(ps.includes(t))return{n:t};
@@ -459,7 +467,7 @@ function merge3(b,m,t){
    if(['skip','ack','mercs','staff'].includes(k)){const bs=new Set(bd[k]||[]),ms=new Set(md[k]||[]),r=new Set(D[k]||[]);ms.forEach(x=>{if(!bs.has(x))r.add(x)});bs.forEach(x=>{if(!ms.has(x))r.delete(x)});D[k]=[...r];return}
    if(J(bd[k])!==J(md[k]))D[k]=md[k]})}
  return out}
-async function api(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function api(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error('응답이 JSON이 아님: '+t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,120))}}
 async function load(quiet){
  if(!API)return showSt();
  if(!quiet)setSt('busy','시트에서 불러오는 중…');
@@ -477,12 +485,14 @@ async function push(){
  try{
   const sent=JSON.stringify(S);
   const r=await api({action:'save',key:KEY,rev:REV,state:JSON.parse(sent)});
-  if(r.ok){REV=r.rev;saved=seq;lastAt=new Date();BASE=JSON.parse(sent);if(mergeTry){mergeTry=0;toast('다른 곳에서 고친 내용과 합쳐서 저장했어요')}}
+  if(r.ok){REV=r.rev;saved=seq;lastAt=new Date();BASE=JSON.parse(sent);failTry=0;if(mergeTry){mergeTry=0;toast('다른 곳에서 고친 내용과 합쳐서 저장했어요')}}
   else if(r.error==='conflict'&&BASE&&mergeTry<3){const th=norm(r.state);mergeTry++;S=norm(merge3(BASE,S,th));BASE=JSON.parse(JSON.stringify(th));REV=r.rev;save();render()}
   else if(r.error==='conflict'){mergeTry=0;S=norm(r.state);BASE=JSON.parse(JSON.stringify(S));REV=r.rev;saved=dirty;lastAt=new Date();save();render();openSheet('<h3>다른 곳에서 먼저 고쳤어요</h3><p>다른 운영진이 사이트나 시트에서 먼저 수정해서 최신 데이터로 다시 불러왔어요. 방금 바꾼 내용은 한 번 더 해 주세요.</p><div class="row"><button class="btn pri" data-a="close">확인</button></div>')}
   else if(r.error==='auth'){canEdit=false;saved=dirty;render();toast('수정 권한이 없는 코드예요')}
   else throw new Error(r.error);
- }catch(e){saving=false;return setSt('err','저장 실패 — 새로고침을 누르면 다시 저장해요')}
+ }catch(e){saving=false;lastErr=String(e&&e.message||e);try{console.error('save failed',e)}catch(_){}
+  if(failTry<4){const wait=[2,5,10,20][failTry++];setSt('err',`저장 실패 — ${wait}초 뒤 다시 시도해요 (${lastErr})`);clearTimeout(timer);timer=setTimeout(push,wait*1000);return}
+  failTry=0;return setSt('err',`저장 실패 — 새로고침을 누르면 다시 저장해요 (${lastErr})`)}
  saving=false;showSt();if(dirty>saved){clearTimeout(timer);timer=setTimeout(push,300)}
 }
 function codeSheet(msg){
@@ -849,10 +859,7 @@ const A={
  shuffle:()=>{snap();S.draft.seed=(S.draft.seed||1)+1;autoAssign();S.draft.sample=false;commit();toast('다른 조합으로 다시 짰어요')},
  undo:()=>{const u=undo.pop();if(u){S.draft.lineup=JSON.parse(u);commit()}},
  clearL:()=>{snap();S.draft.lineup=S.draft.lineup.map(x=>({f:x.f,s:FORM[x.f].slots.map(()=>[])}));S.draft.duties.forEach(x=>{x.cam='';x.ref=''});commit()},
- dutyFill:()=>{const D=S.draft,att=attendees(),cnt={};const bump=n=>{if(n)cnt[n]=(cnt[n]||0)+1};D.duties.forEach(x=>{bump(x.cam);bump(x.ref)});bump(D.water);let n0=0;
-  D.lineup.forEach((Qr,qi)=>{const on=new Set(Qr.s.flat()),du=D.duties[qi];const b=att.filter(n=>n!==D.gk&&!on.has(n));
-   ['cam','ref'].forEach(k=>{if(du[k])return;const c=b.filter(n=>n!==du.cam&&n!==du.ref).sort((x,y)=>(cnt[x]||0)-(cnt[y]||0)||(isMerc(x)-isMerc(y))||x.localeCompare(y));if(c.length){du[k]=c[0];bump(c[0]);n0++}})});
-  commit();toast(n0?`쉬는 사람으로 ${n0}칸 채웠어요`:'채울 빈칸이 없거나 쉬는 사람이 없어요')},
+ dutyFill:()=>{const n0=fillDuties(['cam','ref']);commit();toast(n0?`쉬는 사람으로 ${n0}칸 채웠어요 (촬영은 운영진 먼저)`:'채울 빈칸이 없거나 쉬는 사람이 없어요')},
  pick:t=>pickSheet(+t.dataset.q,+t.dataset.i,'replace'),
  choose:t=>{choose(t.dataset.n);closeSheet();pick=null;commit()},
  clearSlot:()=>{if(!pick)return;snap();S.draft.lineup[pick.q].s[pick.i]=[];closeSheet();pick=null;commit()},
