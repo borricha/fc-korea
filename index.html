@@ -199,6 +199,8 @@ details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-t
 .tp .mv.dim{opacity:.35}.tp .mv .sn{fill:#0f1924;stroke:#fff;stroke-width:.25}.tp .mv .snt{font-size:2px;text-anchor:middle;fill:#fff;font-weight:700}
 .tp .ball{fill:#fff;stroke:#0f1924;stroke-width:.35}
 .tp.ed{cursor:crosshair}
+.tp .op circle{fill:#e5484d;stroke:#fff;stroke-width:.35}.tp .op text{font-size:1.9px;text-anchor:middle;font-weight:800;fill:#fff;pointer-events:none}
+.tp [data-drag]{cursor:grab;touch-action:none}.tp .dragging{cursor:grabbing;opacity:.85}.tp .dragging circle{stroke:#ffd23f;stroke-width:.7}
 .tpbox{background:var(--fcard);border-radius:12px;padding:10px}.tpbox.one{max-width:420px}
 .tph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.tph select{width:auto;min-height:36px;padding:2px 8px;font-size:13px}
 .tpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;max-width:860px}
@@ -389,14 +391,16 @@ const TSTYLE=[
 const TSPR=[['near','니어 공략'],['far','파 공략'],['ctr','중앙 공략'],['flick','니어 플릭'],['gk','키퍼 견제'],['edge','박스 밖 세컨볼'],['short','짧은 코너 받기'],['back','남아서 수비']];
 const TSIT=['빌드업','탈압박','측면 공격','중앙 돌파','역습','전방 압박','킥오프','코너킥','프리킥','스로인','기타'];
 const tid=()=>Math.random().toString(36).slice(2,8);
-function newTactic(name){return{id:tid(),name:name||'기본 전술',style:'custom',ment:3,ip:{f:'4231',r:{}},oop:{f:'4411',r:{}},ti:{},pats:[],sp:{leave:1,cL:'',cR:'',cSw:'mix',cT:'mix',fkD:'',fkI:'',fkT:'mix',thr:'',pens:['','','','',''],box:[],dMark:'zone',dNear:'',dFar:'',dCtr:['','']},cards:[],memo:''}}
+function newTactic(name){return{id:tid(),name:name||'기본 전술',style:'custom',ment:3,ip:{f:'4231',r:{},pos:{}},oop:{f:'4411',r:{},pos:{}},opp:{on:false,f:'442',pos:{}},ti:{},pats:[],sp:{leave:1,cL:'',cR:'',cSw:'mix',cT:'mix',fkD:'',fkI:'',fkT:'mix',thr:'',pens:['','','','',''],box:[],dMark:'zone',dNear:'',dFar:'',dCtr:['','']},cards:[],memo:''}}
 function normTac(x){
  const o=x&&typeof x==='object'?x:{};let list=Array.isArray(o.list)?o.list:[];
  list=list.filter(t=>t&&typeof t==='object').slice(0,3).map(t=>{const b=newTactic(t.name);
-  const ph=p=>({f:FORM[p&&p.f]?p.f:'4231',r:p&&p.r&&typeof p.r==='object'?p.r:{}});
+  const xy=o=>{const r={};if(o&&typeof o==='object')Object.entries(o).forEach(([k,v])=>{if(Array.isArray(v)&&isFinite(+v[0])&&isFinite(+v[1]))r[k]=[+(+v[0]).toFixed(1),+(+v[1]).toFixed(1)]});return r};
+  const ph=p=>({f:FORM[p&&p.f]?p.f:'4231',r:p&&p.r&&typeof p.r==='object'?p.r:{},pos:xy(p&&p.pos)});
+  const opp=o=>({on:!!(o&&o.on),f:FORM[o&&o.f]?o.f:'442',pos:xy(o&&o.pos)});
   const sp=Object.assign(b.sp,t.sp&&typeof t.sp==='object'?t.sp:{});sp.pens=[0,1,2,3,4].map(i=>String((sp.pens||[])[i]||''));sp.box=(Array.isArray(sp.box)?sp.box:[]).filter(r=>Array.isArray(r)).map(r=>[String(r[0]||''),String(r[1]||'near')]);sp.dCtr=[0,1].map(i=>String((sp.dCtr||[])[i]||''));
-  return Object.assign(b,{id:String(t.id||b.id),name:String(t.name||b.name),style:TSTYLE.some(s=>s[0]===t.style)?t.style:'custom',ment:Math.max(0,Math.min(6,+t.ment||0)),ip:ph(t.ip),oop:ph(t.oop),ti:t.ti&&typeof t.ti==='object'?t.ti:{},
-   pats:(Array.isArray(t.pats)?t.pats:[]).filter(p=>p&&typeof p==='object').map(p=>({id:String(p.id||tid()),name:String(p.name||'패턴'),sit:String(p.sit||'기타'),sig:String(p.sig||''),desc:String(p.desc||''),mv:(Array.isArray(p.mv)?p.mv:[]).filter(m=>Array.isArray(m)&&'prd'.includes(m[0]))})),
+  return Object.assign(b,{id:String(t.id||b.id),name:String(t.name||b.name),style:TSTYLE.some(s=>s[0]===t.style)?t.style:'custom',ment:Math.max(0,Math.min(6,+t.ment||0)),ip:ph(t.ip),oop:ph(t.oop),opp:opp(t.opp),ti:t.ti&&typeof t.ti==='object'?t.ti:{},
+   pats:(Array.isArray(t.pats)?t.pats:[]).filter(p=>p&&typeof p==='object').map(p=>({id:String(p.id||tid()),name:String(p.name||'패턴'),sit:String(p.sit||'기타'),sig:String(p.sig||''),desc:String(p.desc||''),mv:(Array.isArray(p.mv)?p.mv:[]).filter(m=>Array.isArray(m)&&'prd'.includes(m[0])),st:xy(p.st),op:opp(p.op)})),
    sp,cards:(Array.isArray(t.cards)?t.cards:[]).filter(c=>c&&typeof c==='object').map(c=>({id:String(c.id||tid()),name:String(c.name||'작전'),memo:String(c.memo||''),ch:c.ch&&typeof c.ch==='object'?c.ch:{},ment:c.ment==null||c.ment===''?null:+c.ment})),memo:String(t.memo||'')})});
  if(!list.length)list=[newTactic()];
  return{cur:Math.max(0,Math.min(list.length-1,+o.cur||0)),list}}
@@ -661,6 +665,8 @@ async function push(){
  saving=true;const seq=dirty;showSt();
  try{
   const sent=JSON.stringify(S),snap=JSON.parse(sent);
+  // 전술·스쿼드 초안은 시트 '설정' 탭 한 칸(최대 5만 자)에 들어감
+  {const dj=JSON.stringify(snap.draft||{}).length;if(dj>42000&&!push.warned){push.warned=1;toast(`전술·스쿼드 데이터가 ${Math.round(dj/1000)}천 자예요. 시트 한 칸 한도(5만 자)에 가까워요`)}}
   // 보통은 바뀐 줄·칸만 보냄(부분 저장). 가져오기처럼 바뀐 게 아주 많거나 Apps Script가 예전 버전이면 전체 저장
   const ops=PATCH_OK&&BASE?diffOps(BASE,snap):null;
   let r;
@@ -1102,8 +1108,13 @@ const oopDy=t=>[8,4,0,-4][tiv(t,'dline')]+([-6,0,4][tiv(t,'loe')]);
 const PITCH_LINES='<g class="ln"><rect x=".5" y=".5" width="67" height="104" rx=".6"/><line x1=".5" y1="52.5" x2="67.5" y2="52.5"/><circle cx="34" cy="52.5" r="9.15"/><rect x="13.85" y=".5" width="40.3" height="16.5"/><rect x="24.85" y=".5" width="18.3" height="5.5"/><rect x="13.85" y="88" width="40.3" height="16.5"/><rect x="24.85" y="99" width="18.3" height="5.5"/><circle cx="34" cy="11" r=".4"/><circle cx="34" cy="94" r=".4"/></g>';
 const TMK=[['ahw','#ffffff'],['ahy','#ffd23f'],['ahb','#7fe0ff']];
 function tPitch(inner,attrs,cls){return `<svg viewBox="0 0 68 105" class="tp ${cls||''}" ${attrs||''}><defs>${TMK.map(([id,c])=>`<marker id="${id}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L6 3L0 6z" fill="${c}"/></marker>`).join('')}</defs>${PITCH_LINES}${inner}</svg>`}
-function shapeDots(t,ph,cls){const f=t[ph].f,dy=ph==='oop'?oopDy(t):0;
- return fpos(f,dy).map(([k,x,y])=>{const r=tRoleOf(t,ph,k);return `<g class="pl ${cls||''}" transform="translate(${x} ${y})" ${cls==='ghost'?'':`data-a="tRole" data-ph="${ph}" data-k="${k}"`} tabindex="0" role="button" aria-label="${k} ${esc(r[1])}"><circle r="3.2"/><text y=".85">${k}</text><text class="rl" y="6.4">${esc(r[2])}</text></g>`}).join('')}
+// 직접 옮긴 자리는 공 없을 때도 수비 라인 높이만큼 같이 움직임
+function shapePos(t,ph){const cp=t[ph].pos||{},dy=ph==='oop'?oopDy(t):0;return fpos(t[ph].f,dy).map(([k,x,y])=>cp[k]?[k,cp[k][0],+Math.max(2,Math.min(103,cp[k][1]+dy)).toFixed(1)]:[k,x,y])}
+// 상대: 위쪽 골대를 지키는 방향으로 뒤집어서
+function oppPos(o){const cp=o.pos||{};return fpos(o.f,0).map(([k,x,y],i)=>cp[i]?[k,cp[i][0],cp[i][1]]:[k,+(68-x).toFixed(1),+(105-y).toFixed(1)])}
+function oppDots(o,ctx){return oppPos(o).map(([k,x,y],i)=>`<g class="op" transform="translate(${x} ${y})" ${canEdit?`data-drag="op" data-ctx="${ctx}" data-i="${i}"`:''} aria-label="상대 ${k}"><circle r="2.5"/><text y=".75">${k}</text></g>`).join('')}
+function shapeDots(t,ph,cls){
+ return shapePos(t,ph).map(([k,x,y])=>{const r=tRoleOf(t,ph,k);return `<g class="pl ${cls||''}" transform="translate(${x} ${y})" ${cls==='ghost'?'':`data-a="tRole" data-ph="${ph}" data-k="${k}"`} ${canEdit&&cls!=='ghost'?'data-drag="me"':''} tabindex="0" role="button" aria-label="${k} ${esc(r[1])}"><circle r="3.2"/><text y=".85">${k}</text><text class="rl" y="6.4">${esc(r[2])}</text></g>`}).join('')}
 
 function vTac(){
  const T=TAC(),t=tc(),dis=canEdit?'':'disabled';
@@ -1126,17 +1137,20 @@ function vTac(){
 function tvOv(t){
  const views=[['ip','공 있을 때'],['oop','공 없을 때'],['both','나란히'],['over','겹쳐 보기']];
  const fsel=ph=>`<select data-tf="${ph}.f" ${canEdit?'':'disabled'} aria-label="${ph==='ip'?'공 있을 때':'공 없을 때'} 포메이션">${FORMORD.map(k=>`<option value="${k}" ${k===t[ph].f?'selected':''}>${FORM[k].name}</option>`).join('')}</select>`;
- const one=(ph,c)=>`<div class="tpbox ${c||''}"><div class="tph"><b>${ph==='ip'?'공 있을 때':'공 없을 때'}</b>${fsel(ph)}</div>${tPitch(shapeDots(t,ph,ph))}</div>`;
+ const od=ctx=>t.opp.on?oppDots(t.opp,ctx):'';
+ const one=(ph,c)=>`<div class="tpbox ${c||''}"><div class="tph"><b>${ph==='ip'?'공 있을 때':'공 없을 때'}</b>${fsel(ph)}</div>${tPitch(od('ov')+shapeDots(t,ph,ph),'','drag')}</div>`;
  let pit;
  if(tView==='both')pit=`<div class="tpgrid">${one('ip')}${one('oop')}</div>`;
- else if(tView==='over')pit=`<div class="tpbox one"><div class="tph"><b>겹쳐 보기</b><span class="small" style="color:var(--fmute)"><i class="lg ip"></i>공 있을 때 <i class="lg oop"></i>공 없을 때</span></div>${tPitch(shapeDots(t,'oop','oop')+shapeDots(t,'ip','ip'))}</div>`;
+ else if(tView==='over')pit=`<div class="tpbox one"><div class="tph"><b>겹쳐 보기</b><span class="small" style="color:var(--fmute)"><i class="lg ip"></i>공 있을 때 <i class="lg oop"></i>공 없을 때</span></div>${tPitch(od('ov')+shapeDots(t,'oop','oop')+shapeDots(t,'ip','ip'),'','drag')}</div>`;
  else pit=one(tView,'one');
  const rows=(ph)=>FORM[t[ph].f].slots.map(([k])=>{const r=tRoleOf(t,ph,k);return `<tr><td><b>${k}</b></td><td>${esc(r[1])}</td><td class="mute small">${esc(r[3])}</td></tr>`}).join('');
+ const moved=Object.keys(t.ip.pos).length+Object.keys(t.oop.pos).length+Object.keys(t.opp.pos).length;
  return `<div class="tvsw">${views.map(([k,l])=>`<button class="tchip ${k===tView?'on':''}" data-a="tView" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="tvsw"><button class="tchip sm ${t.opp.on?'on':''}" data-a="tOppTog">상대 보기</button>${t.opp.on?`<select data-tf="opp.f" ${canEdit?'':'disabled'} aria-label="상대 포메이션" style="width:auto;min-height:34px;padding:2px 8px;font-size:13px">${FORMORD.map(k=>`<option value="${k}" ${k===t.opp.f?'selected':''}>상대 ${FORM[k].name}</option>`).join('')}</select>`:''}${moved?'<button class="btn sm edit-only" data-a="tPosReset">기본 자리로</button>':''}</div>
  ${pit}
  <div class="tpgrid" style="margin-top:14px"><div><h4 class="th4">공 있을 때 역할</h4><table class="rtab">${rows('ip')}</table></div><div><h4 class="th4">공 없을 때 역할</h4><table class="rtab">${rows('oop')}</table></div></div>
  <label style="margin-top:14px;display:block">전술 설명<textarea data-tf="memo" rows="3" ${canEdit?'':'disabled'} placeholder="예: 공 뺏기면 5초 안에 재압박, 안 되면 4-4-1-1로 내려서기">${esc(t.memo)}</textarea></label>
- <p class="mute small foot">자리를 누르면 역할을 고를 수 있어요. 공 없을 때 모양은 팀 지시의 수비 라인·압박 시작선에 맞춰 위아래로 움직여 보여 줘요.</p>`}
+ <p class="mute small foot">자리를 누르면 역할을 고를 수 있고, 끌어서 옮기면 그 전술의 자리 위치가 바뀌어요(패턴 그림의 출발 위치에도 쓰여요). 상대 보기를 켜면 빨간 점으로 상대 포메이션이 나오고, 상대도 끌어서 옮길 수 있어요. 공 없을 때 모양은 수비 라인·압박 시작선에 맞춰 위아래로 움직여 보여 줘요.</p>`}
 
 /* 팀 지시 */
 function tvTI(t){
@@ -1156,7 +1170,7 @@ function tPreview(t){
 
 /* 패턴 플레이 */
 function patModel(t,p){
- const base=fpos(t.ip.f),idx={};base.forEach((b,i)=>idx[b[0]]=i);
+ const st=p.st||{},base=shapePos(t,'ip').map(([k,x,y])=>st[k]?[k,st[k][0],st[k][1]]:[k,x,y]),idx={};base.forEach((b,i)=>idx[b[0]]=i);
  const mv=p.mv.filter(m=>idx[m[1]]!=null&&(m[0]!=='p'||m[5]==null||idx[m[5]]!=null));
  const N=Math.max(0,...mv.map(m=>+m[4]||1));
  const frames=[base.map(b=>[b[1],b[2]])];let holder=null;
@@ -1175,9 +1189,11 @@ function patSvg(t,p,edit){
  const M=patModel(t,p),cur=edit?tStep:M.N+1,startF=M.frames[Math.min(cur-1,M.N)];
  const arrows=M.mv.map((m,i)=>{const P=arrowPath(m,M),s=+m[4],on=!edit||s===tStep;const mx=(P.a[0]+P.b[0])/2,my=(P.a[1]+P.b[1])/2;
   return `<g class="mv ${m[0]} ${on?'':'dim'}" data-st="${s}"><path d="${P.d}" marker-end="url(#${m[0]==='p'?'ahw':m[0]==='r'?'ahy':'ahb'})"/><circle cx="${mx}" cy="${my}" r="1.6" class="sn"/><text x="${mx}" y="${my+.75}" class="snt">${s}</text></g>`}).join('');
- const dots=M.base.map(([k],i)=>{const q=(edit?startF:M.frames[0])[i];return `<g class="pl ${edit&&tSel===k?'sel':''}" id="pd${i}" data-pk="${k}" transform="translate(${q[0]} ${q[1]})"><circle r="2.9"/><text y=".85">${k}</text></g>`}).join('');
+ const drag=edit&&tStep===1;
+ const dots=M.base.map(([k],i)=>{const q=(edit?startF:M.frames[0])[i];return `<g class="pl ${edit&&tSel===k?'sel':''}" id="pd${i}" data-pk="${k}" ${drag?`data-drag="me" data-ctx="pat" data-k="${k}"`:''} transform="translate(${q[0]} ${q[1]})"><circle r="2.9"/><text y=".85">${k}</text></g>`}).join('');
  const bp=edit?M.ballPt[Math.min(cur-1,M.N)]:M.ballPt[0];
- return tPitch(`<g class="mvs">${arrows}</g>${dots}${bp?`<circle id="pball" cx="${bp[0]}" cy="${bp[1]-3.4}" r="1.3" class="ball"/>`:''}`,`id="patSvg" role="img" aria-label="패턴 그림"`,`pat ${edit?'ed':''}`)}
+ const ops=p.op&&p.op.on?oppDots(p.op,'pat'):'';
+ return tPitch(`${ops}<g class="mvs">${arrows}</g>${dots}${bp?`<circle id="pball" cx="${bp[0]}" cy="${bp[1]-3.4}" r="1.3" class="ball"/>`:''}`,`id="patSvg" role="img" aria-label="패턴 그림"`,`pat ${edit?'ed drag':''}`)}
 function patSteps(t,p){const M=patModel(t,p);const nm={p:'패스',r:'침투',d:'드리블'};const out=[];
  for(let s=1;s<=M.N;s++){const ms=M.mv.filter(m=>+m[4]===s).map(m=>m[0]==='p'?`${m[1]} → ${m[5]||'공간'} ${nm.p}`:`${m[1]} ${nm[m[0]]}`);if(ms.length)out.push(`<li><b>${s}단계</b> ${ms.join(', ')}</li>`)}
  return out.length?`<ol class="steps">${out.join('')}</ol>`:''}
@@ -1189,14 +1205,15 @@ function tvPat(t){
  const M=patModel(t,p);if(tStep>M.N+1)tStep=M.N+1;if(tStep<1)tStep=1;
  const tools=`<div class="ptools edit-only">${[['r','침투','- -'],['p','패스','—'],['d','드리블','~']].map(([k,l,s])=>`<button class="tchip ${tTool===k?'on':''}" data-a="tTool" data-v="${k}"><i class="sw ${k}">${s}</i>${l}</button>`).join('')}
   <span class="stepc"><button class="btn sm" data-a="tStep" data-v="-1" aria-label="이전 단계">◀</button><b>${tStep}단계</b><button class="btn sm" data-a="tStep" data-v="1" aria-label="다음 단계">▶</button></span>
-  <button class="btn sm" data-a="tUndo">되돌리기</button><button class="btn sm" data-a="tClrStep">이 단계 지우기</button></div>`;
- return `${list}<div class="pedit"><div class="pleft">${canEdit?tools:''}${patSvg(t,p,canEdit)}<div class="row" style="margin-top:8px"><button class="btn pri" data-a="tPlay">▶ 재생</button>${tSel?`<span class="mute small">${esc(tSel)} 선택됨 · 갈 곳을 누르세요</span>`:''}</div></div>
+  <button class="btn sm" data-a="tUndo">되돌리기</button><button class="btn sm" data-a="tClrStep">이 단계 지우기</button>${Object.keys(p.st||{}).length?'<button class="btn sm" data-a="tStReset">출발 자리 되돌리기</button>':''}</div>`;
+ const opRow=`<div class="tvsw" style="margin:0 0 8px"><button class="tchip sm ${p.op.on?'on':''}" data-a="tPatOpp" ${canEdit?'':'disabled'}>상대 표시</button>${p.op.on?`<select data-tf="pat.op.f" ${dis} aria-label="상대 포메이션" style="width:auto;min-height:34px;padding:2px 8px;font-size:13px">${FORMORD.map(k=>`<option value="${k}" ${k===p.op.f?'selected':''}>상대 ${FORM[k].name}</option>`).join('')}</select>`:''}</div>`;
+ return `${list}<div class="pedit"><div class="pleft">${canEdit?tools:''}${opRow}${patSvg(t,p,canEdit)}<div class="row" style="margin-top:8px"><button class="btn pri" data-a="tPlay">▶ 재생</button>${tSel?`<span class="mute small">${esc(tSel)} 선택됨 · 갈 곳을 누르세요</span>`:''}</div></div>
   <div class="pright"><label>이름<input data-tf="pat.name" value="${esc(p.name)}" ${dis}></label>
   <label>상황<select data-tf="pat.sit" ${dis}>${TSIT.map(s=>`<option ${s===p.sit?'selected':''}>${s}</option>`).join('')}</select></label>
   <label>신호<input data-tf="pat.sig" value="${esc(p.sig)}" ${dis} placeholder="예: 센터백이 손 들면"></label>
   <label>설명<textarea data-tf="pat.desc" rows="4" ${dis} placeholder="누가 어디로 움직이는지, 주의할 점">${esc(p.desc)}</textarea></label>
   ${patSteps(t,p)}<div class="row edit-only"><button class="btn" data-a="tPatDel">이 패턴 삭제</button></div></div></div>
-  <p class="mute small foot">도구(침투·패스·드리블)를 고르고 선수 점을 누른 뒤 갈 곳을 누르면 그 단계에 화살표가 생겨요. 패스는 다른 선수 근처를 누르면 그 선수에게 붙어요. ▶로 다음 단계로 넘어가 이어서 그리고, 재생을 누르면 단계별로 움직여요. 그림은 공 있을 때 포메이션 자리를 기준으로 해요.</p>`}
+  <p class="mute small foot">도구(침투·패스·드리블)를 고르고 선수 점을 누른 뒤 갈 곳을 누르면 그 단계에 화살표가 생겨요. 1단계에서는 선수 점을 끌어서 출발 위치를 옮길 수 있고, 상대 점은 언제든 끌어서 옮길 수 있어요. 패스는 다른 선수 근처를 누르면 그 선수에게 붙어요. ▶로 다음 단계로 넘어가 이어서 그리고, 재생을 누르면 단계별로 움직여요. 그림은 공 있을 때 포메이션 자리를 기준으로 해요.</p>`}
 function patClick(e,svg){
  const t=tc(),p=t.pats.find(x=>x.id===tPatId);if(!p||!canEdit||tAnim)return;
  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse()),x=+q.x.toFixed(1),y=+q.y.toFixed(1);
@@ -1299,7 +1316,8 @@ async function tacImage(t){
   x.strokeRect(ox+4,oy+4,PW-8,PH-8);x.beginPath();x.moveTo(ox,oy+52.5*sy);x.lineTo(ox+PW,oy+52.5*sy);x.stroke();x.beginPath();x.arc(ox+34*sx,oy+52.5*sy,9.15*sx,0,7);x.stroke();
   x.strokeRect(ox+13.85*sx,oy+4,40.3*sx,16.5*sy);x.strokeRect(ox+13.85*sx,oy+PH-4-16.5*sy,40.3*sx,16.5*sy);
   x.fillStyle='#fff';x.font=`700 26px ${F}`;x.fillText(`${title} ${FORM[t[ph].f].name}`,ox,oy-14);
-  fpos(t[ph].f,ph==='oop'?oopDy(t):0).forEach(([k,px,py])=>{const cx=ox+px*sx,cy=oy+py*sy;x.fillStyle=ph==='ip'?'#f4f6f8':'#0f1924';x.strokeStyle=ph==='ip'?'#0f1924':'#7fd1ff';x.lineWidth=3;x.beginPath();x.arc(cx,cy,22,0,7);x.fill();x.stroke();
+  if(t.opp.on)oppPos(t.opp).forEach(([k,px,py])=>{x.fillStyle='#e5484d';x.beginPath();x.arc(ox+px*sx,oy+py*sy,14,0,7);x.fill();x.fillStyle='#fff';x.font=`700 11px ${F}`;x.textAlign='center';x.fillText(k,ox+px*sx,oy+py*sy+4);x.textAlign='left'});
+  shapePos(t,ph).forEach(([k,px,py])=>{const cx=ox+px*sx,cy=oy+py*sy;x.fillStyle=ph==='ip'?'#f4f6f8':'#0f1924';x.strokeStyle=ph==='ip'?'#0f1924':'#7fd1ff';x.lineWidth=3;x.beginPath();x.arc(cx,cy,22,0,7);x.fill();x.stroke();
    x.fillStyle=ph==='ip'?'#0f1924':'#fff';x.font=`700 15px ${F}`;x.textAlign='center';x.fillText(k,cx,cy+5);x.font=`600 16px ${F}`;x.fillStyle='#fff';x.lineWidth=4;x.strokeStyle='#0f1924';const r=tRoleOf(t,ph,k)[2];x.strokeText(r,cx,cy+42);x.fillText(r,cx,cy+42);x.textAlign='left'})};
  pitch(40,HD+60,'ip','공 있을 때');pitch(W-40-PW,HD+60,'oop','공 없을 때');
  let col=0,y=HD+60+PH+50;const colX=[40,620],y0=y,put=(s,b)=>{if(y>H-50){col=1;y=y0}x.fillStyle=b?'#8ea3b8':'#e9eef4';x.font=`${b?700:500} ${b?22:21}px ${F}`;x.fillText(s,colX[col],y);y+=34};
@@ -1338,14 +1356,18 @@ Object.assign(A,{
  tBoxDel:t=>{if(!canE())return;tc().sp.box.splice(+t.dataset.i,1);commit()},
  tPatSel:t=>{tPatId=t.dataset.id;tSel=null;tStep=1;render()},
  tPatGo:t=>{tPatId=t.dataset.id;tSub='pat';tSel=null;tStep=1;render()},
- tPatAdd:()=>{if(!canE())return;const p={id:tid(),name:'새 패턴',sit:'빌드업',sig:'',desc:'',mv:[]};tc().pats.push(p);tPatId=p.id;tStep=1;tSel=null;commit()},
- tPatEx:()=>{if(!canE())return;const ex=patExamples(tc());if(!ex.length){toast('이 포메이션에 맞는 예시가 없어요');return}tc().pats.push(...ex);tPatId=ex[0].id;tStep=1;commit()},
+ tPatAdd:()=>{if(!canE())return;const p={id:tid(),name:'새 패턴',sit:'빌드업',sig:'',desc:'',mv:[],st:{},op:{on:tc().opp.on,f:tc().opp.f,pos:{}}};tc().pats.push(p);tPatId=p.id;tStep=1;tSel=null;commit()},
+ tPatEx:()=>{if(!canE())return;const ex=patExamples(tc()).map(e=>Object.assign(e,{st:{},op:{on:false,f:tc().opp.f,pos:{}}}));if(!ex.length){toast('이 포메이션에 맞는 예시가 없어요');return}tc().pats.push(...ex);tPatId=ex[0].id;tStep=1;commit()},
  tPatDel:()=>{if(!canE())return;const t=tc();t.pats=t.pats.filter(p=>p.id!==tPatId);tPatId=null;commit()},
  tTool:t=>{tTool=t.dataset.v;render()},
  tStep:t=>{const t2=tc(),p=t2.pats.find(x=>x.id===tPatId);const N=p?patModel(t2,p).N:0;tStep=Math.max(1,Math.min(N+1,tStep+ +t.dataset.v));tSel=null;render()},
  tUndo:()=>{if(!canE())return;const p=tc().pats.find(x=>x.id===tPatId);if(p&&p.mv.length){const m=p.mv.pop();tStep=+m[4]||1;commit()}},
  tClrStep:()=>{if(!canE())return;const p=tc().pats.find(x=>x.id===tPatId);if(p){p.mv=p.mv.filter(m=>+m[4]!==tStep).map(m=>+m[4]>tStep?m.slice(0,4).concat([+m[4]-1],m.slice(5)):m);commit()}},
  tPlay:()=>patPlay(),
+ tOppTog:()=>{if(!canE())return;const t=tc();t.opp.on=!t.opp.on;commit()},
+ tPatOpp:()=>{if(!canE())return;const p=tc().pats.find(x=>x.id===tPatId);if(p){p.op.on=!p.op.on;if(p.op.on&&!Object.keys(p.op.pos).length)p.op.f=tc().opp.f;commit()}},
+ tPosReset:()=>{if(!canE())return;const t=tc();t.ip.pos={};t.oop.pos={};t.opp.pos={};commit()},
+ tStReset:()=>{if(!canE())return;const p=tc().pats.find(x=>x.id===tPatId);if(p){p.st={};commit()}},
  tCardEd:t=>{if(!canE())return;cardSheet(t.dataset.id)},
  tCardRow:()=>{const box=$('#c_rows');if(!box)return;const tmp=document.createElement('div');tmp.innerHTML=`<div class="row nw crow"><select class="ck" aria-label="바꿀 지시"><option value="">(지시 고르기)</option>${TI.map(G=>`<optgroup label="${G.t}">${G.items.map(it=>`<option value="${it[0]}">${it[1]}</option>`).join('')}</optgroup>`).join('')}</select><select class="cv" aria-label="값"></select></div>`;box.appendChild(tmp.firstChild)},
  tCardSave:t=>{if(!canE())return;const tt=tc(),name=$('#c_name').value.trim()||'작전',ch={};document.querySelectorAll('#c_rows .crow').forEach(r=>{const k=r.querySelector('.ck').value,v=r.querySelector('.cv').value;if(k&&v!=='')ch[k]=+v});
@@ -1370,9 +1392,30 @@ document.addEventListener('change',e=>{const t=e.target;
   tt.style=s[0];if(s[0]!=='custom'){tt.ment=s[2];tt.ti=Object.assign({},s[3])}commit();return}
  if(p==='name'){tt.name=t.value.trim().slice(0,30)||'전술';commit();return}
  if(p==='memo'){tt.memo=t.value;commit();return}
- if(p==='ip.f'||p==='oop.f'){tt[p.split('.')[0]].f=t.value;commit();return}
+ if(p==='ip.f'||p==='oop.f'){const ph=tt[p.split('.')[0]];ph.f=t.value;ph.pos={};commit();return}
+ if(p==='opp.f'){tt.opp.f=t.value;tt.opp.pos={};commit();return}
+ if(p==='pat.op.f'){const pt=tt.pats.find(x=>x.id===tPatId);if(pt){pt.op.f=t.value;pt.op.pos={};commit()}return}
  if(p.startsWith('pat.')){const pt=tt.pats.find(x=>x.id===tPatId);if(pt){pt[p.slice(4)]=t.value;commit()}return}
  if(p.startsWith('sp.')){tSetPath(p,t.value);commit();return}});
+
+let tDrag=null,tDragJust=false;
+const svgPt=(svg,e)=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[+Math.max(1,Math.min(67,q.x)).toFixed(1),+Math.max(1,Math.min(104,q.y)).toFixed(1)]};
+document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-drag]');if(!g||!canEdit||tAnim)return;const svg=g.ownerSVGElement;if(!svg)return;
+ tDrag={g,svg,x0:e.clientX,y0:e.clientY,moved:false,id:e.pointerId,touch:e.pointerType!=='mouse'};});
+// 점에서 시작한 터치는 화면이 스크롤되지 않게 (점 밖에서 시작하면 평소처럼 스크롤)
+document.addEventListener('touchstart',e=>{const g=e.target.closest&&e.target.closest('[data-drag]');if(g&&canEdit&&!tAnim)e.preventDefault()},{passive:false});
+document.addEventListener('pointermove',e=>{if(!tDrag||e.pointerId!==tDrag.id)return;const d=tDrag;
+ if(!d.moved){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6)return;d.moved=true;try{d.g.setPointerCapture(e.pointerId)}catch(_){}d.g.classList.add('dragging')}
+ e.preventDefault();const[x,y]=svgPt(d.svg,e);d.x=x;d.y=y;d.g.setAttribute('transform',`translate(${x} ${y})`)},{passive:false});
+const dragEnd=e=>{if(!tDrag||e.pointerId!==tDrag.id)return;const d=tDrag;tDrag=null;
+ if(!d.moved){if(d.touch)d.g.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}));return}tDragJust=true;setTimeout(()=>{tDragJust=false},400);
+ const t=tc(),g=d.g,pos=[d.x,d.y];
+ if(g.dataset.drag==='op'){const o=g.dataset.ctx==='pat'?(t.pats.find(x=>x.id===tPatId)||{}).op:t.opp;if(o)o.pos[g.dataset.i]=pos}
+ else if(g.dataset.ctx==='pat'){const p=t.pats.find(x=>x.id===tPatId);if(p)p.st[g.dataset.k]=pos}
+ else{const ph=g.dataset.ph;if(t[ph]){t[ph].pos[g.dataset.k]=ph==='oop'?[pos[0],+(pos[1]-oopDy(t)).toFixed(1)]:pos}}
+ commit()};
+document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',e=>{if(tDrag&&e.pointerId===tDrag.id){tDrag=null;render()}});
+window.addEventListener('click',e=>{if(tDragJust){tDragJust=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('click',e=>{const svg=e.target.closest&&e.target.closest('#patSvg.ed');if(svg&&!e.target.closest('[data-a]'))patClick(e,svg)});
 
 const EDIT_ACTS=new Set('editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate ackI ackAll unackAll addDate addMem rmAtt newMerc auto shuffle undo clearL dutyFill pick choose clearSlot addHalf toMatch editP saveP delP delPY posTog imp patchY loadL'.split(' '));
