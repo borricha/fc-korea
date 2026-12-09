@@ -169,6 +169,74 @@ details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-t
 @media(max-width:760px){.sqgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.pitch{aspect-ratio:1/1.08}.slot{min-height:30px;padding:2px 1px}.slot small{font-size:9px;line-height:1.05}.slot span{line-height:1.1}}
 @media(max-width:420px){.slot span{font-size:12px}.slot.split span{font-size:10.5px}.slot{width:21%}}
+.tac{--fbg:#0f1924;--fcard:#16232f;--fline:#26394c;--fink:#e9eef4;--fmute:#93a7bb;--facc:var(--red);background:var(--fbg);color:var(--fink);border-radius:16px;padding:16px;margin-top:12px}
+.tac label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fmute)}.tac h2{color:var(--fink)}
+.tac input,.tac select,.tac textarea{background:var(--fcard);color:var(--fink);border-color:var(--fline)}
+.tac .mute{color:var(--fmute)}
+.tac .btn{background:var(--fcard);color:var(--fink);border-color:var(--fline)}.tac .btn.pri{background:var(--facc);border-color:var(--facc);color:#fff}
+.tac .btn.sm,.tac .tchip.sm{min-height:34px;padding:0 10px;font-size:12.5px}
+.tbar,.tvsw,.segs,.ptools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tchip{min-height:40px;border-radius:10px;border:1px solid var(--fline);background:var(--fcard);color:var(--fink);padding:0 14px;font-size:14px;cursor:pointer}
+.tchip.on{background:var(--facc);border-color:var(--facc);color:#fff;font-weight:700}
+.tmeta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.mlab{margin-top:12px;font-size:13px;color:var(--fmute)}.mlab b{color:var(--fink)}
+.ment{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:6px}
+.ment button{min-height:40px;font-size:11.5px;line-height:1.15;border:0;border-radius:6px;background:var(--fcard);color:var(--fmute);padding:2px;cursor:pointer}
+.ment button.on{background:var(--facc);color:#fff;font-weight:700}
+.ttabs{display:flex;gap:2px;border-bottom:1px solid var(--fline);margin:16px 0 14px;overflow-x:auto}
+.ttabs button{background:none;border:0;color:var(--fmute);padding:0 12px;min-height:44px;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent;cursor:pointer}
+.ttabs button.on{color:var(--fink);border-bottom-color:var(--facc);font-weight:700}
+.th4{margin:0 0 8px;font-size:13px;color:var(--fmute);font-weight:600}
+.tp{display:block;width:100%;height:auto;background:#1d5732;border-radius:10px;user-select:none;-webkit-user-select:none}
+.tp .ln{fill:none;stroke:rgba(255,255,255,.45);stroke-width:.35}
+.tp .pl{cursor:pointer}.tp .pl circle{fill:#f4f6f8;stroke:#0f1924;stroke-width:.4}
+.tp .pl text{font-size:2.25px;text-anchor:middle;font-weight:800;fill:#0f1924;pointer-events:none}
+.tp .pl .rl{fill:#fff;font-size:2.05px;font-weight:600;paint-order:stroke;stroke:#0f1924;stroke-width:.55}
+.tp .pl.oop circle{fill:#0f1924;stroke:#7fd1ff;stroke-width:.55}.tp .pl.oop text{fill:#fff}.tp .pl.oop .rl{fill:#bfe6ff}
+.tp .pl.sel circle{fill:#ffd23f}.tp .pl:focus{outline:none}.tp .pl:focus circle{stroke:#ffd23f;stroke-width:.8}
+.tp .pv{font-size:2.3px;fill:#fff;font-weight:600}
+.tp .mv path{fill:none;stroke-width:.7}.tp .mv.p path{stroke:#fff}.tp .mv.r path{stroke:#ffd23f;stroke-dasharray:1.4 1}.tp .mv.d path{stroke:#7fe0ff}
+.tp .mv.dim{opacity:.35}.tp .mv .sn{fill:#0f1924;stroke:#fff;stroke-width:.25}.tp .mv .snt{font-size:2px;text-anchor:middle;fill:#fff;font-weight:700}
+.tp .ball{fill:#fff;stroke:#0f1924;stroke-width:.35}
+.tp.ed{cursor:crosshair}
+.tpbox{background:var(--fcard);border-radius:12px;padding:10px}.tpbox.one{max-width:420px}
+.tph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.tph select{width:auto;min-height:36px;padding:2px 8px;font-size:13px}
+.tpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;max-width:860px}
+.tvsw{margin-bottom:12px}
+.lg{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}.lg.ip{background:#f4f6f8}.lg.oop{background:#0f1924;border:2px solid #7fd1ff}
+.rtab{width:100%;font-size:13px}.rtab td{padding:5px 6px;border-bottom:1px solid var(--fline);vertical-align:top}.rtab td:first-child{width:46px}
+.tiw{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:18px}
+.tipre .tp{max-width:250px}
+.tig{margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.ti{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:58px;border-radius:10px;border:1px solid var(--fline);background:var(--fcard);color:var(--fink);padding:8px 10px;cursor:pointer;font:inherit}
+.ti small{font-size:11.5px;color:var(--fmute)}.ti b{font-size:14px}
+.ti.on{border-color:var(--facc);box-shadow:inset 3px 0 0 var(--facc)}
+.rlist{display:grid;gap:6px;margin-top:8px}
+.rbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 12px;min-height:48px;cursor:pointer;font:inherit}
+.rbtn small{color:var(--mute);font-size:12px}.rbtn.on{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.plist2{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.pcard{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:150px;max-width:220px;text-align:left;border:1px solid var(--fline);border-radius:10px;background:var(--fcard);color:var(--fink);padding:8px 12px;min-height:52px;cursor:pointer;font:inherit}
+.pcard small{color:var(--fmute);font-size:12px}.pcard.on{border-color:var(--facc);box-shadow:inset 0 -3px 0 var(--facc)}.pcard.add{border-style:dashed;color:var(--fmute);justify-content:center}
+.pedit{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px}
+.ptools{margin-bottom:8px}.stepc{display:inline-flex;align-items:center;gap:6px;margin:0 4px}.stepc b{min-width:44px;text-align:center;font-size:13px}
+.sw{font-style:normal;margin-right:5px;font-weight:800}.sw.r{color:#ffd23f}.sw.d{color:#7fe0ff}
+.pright label{display:block;margin-bottom:10px}
+.steps{margin:4px 0 12px;padding-left:20px;font-size:13px;color:var(--fink)}.steps li{margin:3px 0}.steps b{color:var(--fmute);font-weight:600;margin-right:4px}
+.spg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.spc{background:var(--fcard);border-radius:12px;padding:12px}.spc .pcard{background:var(--fbg);margin:0 6px 6px 0}
+.fl{font-size:13px;color:var(--fmute);margin:10px 0}.fl .segs{margin-top:6px}
+.row.nw{flex-wrap:nowrap}.row.nw select{min-width:0}
+.boxr{display:grid;gap:6px;margin-bottom:8px}
+.pens{display:grid;gap:6px}.pens label{display:flex;flex-direction:row;align-items:center;gap:8px}.pens span{width:18px;color:var(--fink);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tcard{background:var(--fcard);border:1px solid var(--fline);border-radius:12px;padding:12px;color:var(--fink);text-align:left;font:inherit}
+.tcard p{margin:6px 0;font-size:13px;color:var(--fmute)}.tcard.add{border-style:dashed;color:var(--fmute);min-height:90px;cursor:pointer}
+.chs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.chs span{font-size:12px;background:var(--fbg);border-radius:6px;padding:3px 7px}
+.crow{margin-bottom:6px}.crow select{flex:1}
+.tac .tools{margin-top:18px;border-top:1px solid var(--fline);padding-top:14px}
+@media(max-width:760px){.tpgrid,.tiw,.pedit{grid-template-columns:minmax(0,1fr)}.tipre .tp{max-width:320px}.tmeta{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.ment button{font-size:10.5px}.tchip{padding:0 10px}}
 </style>
 
 <style>
@@ -238,6 +306,101 @@ const GKO={FW:'공격',MF:'미드',DF:'수비',GK:'키퍼'};
 const OLDPOS={FW:'ST',MF:'CM',DF:'CB'};
 const posTxt=p=>p&&p.pos?p.pos+((p.subs||[]).length?` (${p.subs.join(', ')})`:''):'';
 const RK={W:'승',D:'무',L:'패'};
+/* ---------- 전술(임시): 상수 ---------- */
+// 역할: 자리 묶음마다 공 있을 때(ip) / 공 없을 때(oop) [키, 이름, 짧은 이름, 설명]
+const TROLE={
+ GK:{ip:[['bgk','빌드업 키퍼','빌드업','짧게 이어 주며 빌드업에 참여'],['sk','스위퍼 키퍼','스위퍼','라인 뒤 공간까지 나와서 처리하고 빠르게 배급'],['tgk','안정형 키퍼','안정','무리하지 않고 안전하게, 필요하면 길게']],
+     oop:[['lgk','골문 지키기','골문','골라인 근처에서 선방 위주'],['swk','뒷공간 커버','커버','라인 뒤로 오는 공을 먼저 나와서 처리']]},
+ CB:{ip:[['cb','센터백','센터백','간결하게 연결'],['bpd','빌드업 센터백','빌드업','전진 패스와 운반으로 빌드업 시작'],['wcb','와이드 센터백','와이드','측면으로 벌려 풀백·윙을 지원'],['ocb','오버래핑 센터백','오버랩','기회 되면 측면으로 올라가 가담']],
+     oop:[['stp','스토퍼','스토퍼','앞으로 나가서 미리 끊기'],['cov','커버','커버','뒤를 지키며 뒷공간 정리'],['cbd','기본 수비','기본','라인 유지하며 대인 수비']]},
+ FB:{ip:[['fb','풀백','풀백','상황 봐서 지원'],['ofb','오버래핑 풀백','오버랩','측면 끝까지 올라가 크로스'],['ifb','인버티드 풀백','인버티드','안쪽으로 들어와 미드처럼 연결'],['hfb','남는 풀백','홀딩','올라가지 않고 3백 형성']],
+     oop:[['pfb','압박 풀백','압박','상대 윙어를 바로 압박'],['dfb','자리 지키기','지키기','라인 유지, 안쪽 커버']]},
+ WB:{ip:[['wb','윙백','윙백','측면 전체를 왕복'],['pwb','플레이메이킹 윙백','플메','측면에서 볼 배급'],['iwb','인버티드 윙백','인버티드','안쪽으로 좁혀 미드 숫자 보탬']],
+     oop:[['pwb2','압박 윙백','압박','앞에서 상대 풀백까지 압박'],['dwb','내려와 5백','5백','수비 시 내려와 5백']]},
+ DM:{ip:[['anc','앵커','앵커','센터백 앞을 지키며 짧게 연결'],['dlp','딥라잉 플레이메이커','딥플메','뒤에서 공 받아 배급'],['hb','하프백','하프백','센터백 사이로 내려가 3백 형성'],['b2b','박스투박스','B2B','공수 왕복']],
+     oop:[['scr','스크리닝','스크린','센터백 앞 공간 막기'],['pdm','압박 미드','압박','나가서 볼 주인 압박'],['cdm','커버','커버','측면·뒷공간 커버']]},
+ CM:{ip:[['b2b','박스투박스','B2B','공수 왕복'],['pm','플레이메이커','플메','볼 배급 중심'],['mez','침투형 미드','침투','하프스페이스·박스 침투'],['wcm','와이드 미드','와이드','측면으로 벌려 지원']],
+     oop:[['pcm','압박 미드','압박','나가서 볼 주인 압박'],['scm','스크리닝 미드','스크린','앞 공간 막기'],['wcv','측면 커버','측면커버','풀백 뒤·측면 커버']]},
+ AM:{ip:[['am','공격형 미드','공미','라인 사이에서 공 받기'],['ss','섀도 스트라이커','섀도','공격수 뒤에서 침투'],['fr','프리롤','프리롤','자유롭게 움직이며 연결']],
+     oop:[['fp','첫 압박','압박','공격수와 같이 첫 압박'],['mdm','수미 견제','견제','상대 수비형 미드 막기']]},
+ W:{ip:[['wg','윙어','윙어','바깥으로 돌파 후 크로스'],['if','인사이드 포워드','인사이드','안쪽으로 파고들어 슛'],['wp','와이드 플레이메이커','플메','측면에서 배급'],['wtm','와이드 타깃','타깃','측면에서 등지고 버티기']],
+    oop:[['pw','압박 윙어','압박','상대 풀백 압박'],['tw','수비 가담 윙어','가담','내려와서 미드 라인 형성'],['hw','역습 대기','대기','높게 남아 역습 대비']]},
+ ST:{ip:[['cf','센터포워드','CF','무엇이든 하는 만능'],['poa','포처','포처','박스 안 마무리'],['tm','타깃맨','타깃','등지고 버티기·헤딩'],['dlf','딥라잉 포워드','딥라잉','내려와서 연결'],['chf','채널 포워드','채널','측면 채널로 침투'],['f9','폴스 나인','F9','미드로 내려와 공간 만들기']],
+     oop:[['pst','전방 압박','압박','상대 센터백·키퍼 압박'],['cbs','패스길 차단','차단','센터백끼리 패스 막기'],['hst','역습 대기','대기','높게 남아 역습 대비']]}
+};
+const tGroup=k=>k==='GK'?'GK':['LWB','RWB'].includes(k)?'WB':['LB','RB'].includes(k)?'FB':['LCB','RCB','CB'].includes(k)?'CB':['CDM','LDM','RDM'].includes(k)?'DM':['LCM','RCM','CM'].includes(k)?'CM':['CAM','SS'].includes(k)?'AM':['LW','RW','LM','RM'].includes(k)?'W':'ST';
+const TMENT=['아주 수비적','수비적','조심스럽게','균형','적극적','공격적','아주 공격적'];
+// 팀 지시: [키, 이름, [선택지], 기본값 번호, 설명]
+const TI=[
+ {g:'all',t:'공 있을 때 · 전체',z:[0,1,2],items:[
+  ['dir','패스 길이',['아주 짧게','짧게','보통','길게','아주 길게'],2,'패스 거리와 얼마나 빨리 앞으로 보낼지'],
+  ['tempo','템포',['느리게','보통','빠르게'],1,'공을 돌리고 판단하는 속도'],
+  ['width','공격 폭',['아주 좁게','좁게','보통','넓게','아주 넓게'],2,'공격할 때 얼마나 벌려 설지'],
+  ['atr','공 뺏은 직후',['바로 역습','보통','천천히 다시 만들기'],1,'공을 뺏자마자 어떻게 할지'],
+  ['creat','창의성',['약속대로','균형','자유롭게'],1,'개인기·위험한 패스를 얼마나 허용할지'],
+  ['rest','공격 시 뒤에 남는 인원',['2명','3명','4명'],1,'역습 대비로 뒤에 남을 숫자'],
+  ['waste','시간 끌기',['덜','보통','더'],1,'이기고 있을 때 시간 끌기'],
+  ['setp','세트피스',['인플레이 유지','보통','파울·코너 유도'],1,'세트피스를 피할지 노릴지']]},
+ {g:'bu',t:'빌드업',z:[2],items:[
+  ['bus','빌드업 방식',['압박 뚫고 나가기','섞어서','넘겨 차기'],1,'상대 압박을 패스로 뚫을지 넘길지'],
+  ['gkk','골킥',['짧게','섞어서','길게'],1,'골킥을 어떻게 찰지'],
+  ['gks','키퍼 배급 속도',['천천히','보통','빠르게'],1,'키퍼가 공 잡은 뒤 얼마나 빨리 줄지'],
+  ['gkt','키퍼 배급 대상',['센터백','풀백','미드필더','공격수','알아서'],4,'키퍼가 주로 누구에게 줄지']]},
+ {g:'pr',t:'전개',z:[1],items:[
+  ['rec','공 받기',['발밑으로','섞어서','공간으로'],1,'패스를 발밑으로 줄지 앞 공간으로 줄지'],
+  ['drib','드리블',['줄이기','보통','적극'],1,'1대1 돌파를 얼마나 시도할지'],
+  ['sup','지원 침투',['양쪽 측면','균형','한쪽 측면'],1,'측면 지원 침투를 어디서 할지'],
+  ['side','주로 뚫을 쪽',['왼쪽','균형','오른쪽','중앙'],1,'전개할 때 주로 쓰는 길']]},
+ {g:'ft',t:'파이널 서드',z:[0],items:[
+  ['pat','마무리 방식',['박스까지 만들어 가기','균형','기회 오면 바로'],1,'슛·크로스까지 얼마나 기다릴지'],
+  ['shot','중거리 슛',['줄이기','보통','적극'],1,'박스 밖 슛을 얼마나 때릴지'],
+  ['cross','크로스',['낮게','섞어서','높게','얼리 크로스'],1,'크로스 종류'],
+  ['box','박스 침투',['늦게 들어가기','섞어서','라인 바로 공략'],1,'크로스·컷백 때 박스에 들어가는 방식'],
+  ['boxt','침투 목표',['니어','중앙','파','섞어서'],3,'박스 안에서 노릴 곳']]},
+ {g:'oop',t:'공 없을 때',z:[],items:[
+  ['loe','압박 시작선',['전방 압박','미드 블록','로우 블록'],1,'어디서부터 압박을 시작할지'],
+  ['dline','수비 라인',['깊게','보통','높게','아주 높게'],1,'수비 라인 높이'],
+  ['dlb','라인 움직임',['균형','오프사이드 트랩','적극적으로 올라서기'],0,'수비 라인이 어떻게 움직일지'],
+  ['trig','압박 빈도',['덜','보통','더 자주'],1,'볼 주인에게 얼마나 자주 붙을지'],
+  ['dtr','공 뺏긴 직후',['바로 재압박','보통','자리로 복귀'],1,'공을 뺏기자마자 어떻게 할지'],
+  ['tack','태클',['살살','보통','적극'],1,'몸싸움·태클 강도'],
+  ['trap','압박 함정',['보통','측면으로 몰아 가두기'],0,'볼을 측면으로 몰아서 같이 가두기'],
+  ['sgk','상대 키퍼 짧은 배급',['그냥 둠','막기'],0,'공격수가 상대 키퍼·센터백 연결을 막을지'],
+  ['xeng','크로스 대응',['자리 지키기','균형','적극 경합'],1,'상대 크로스를 어떻게 막을지'],
+  ['mark','마킹',['지역','섞어서','대인'],0,'지역 수비 / 대인 수비'],
+  ['fun','상대를 몰 방향',['안쪽으로','균형','바깥으로'],1,'볼 가진 상대를 어디로 몰지']]}
+];
+const TIK={};TI.forEach(G=>G.items.forEach(it=>TIK[it[0]]=it));
+// 스타일 프리셋: 멘탈리티 + 팀 지시
+const TSTYLE=[
+ ['custom','직접 만들기',3,{}],
+ ['poss','점유',4,{dir:1,atr:2,bus:0,gkk:0,gkt:0,rec:0,pat:0,dline:2,dtr:0}],
+ ['gegen','게겐프레스',3,{dir:1,tempo:2,atr:0,loe:0,dline:2,trig:2,dtr:0,trap:1,sgk:1}],
+ ['tiki','티키타카',4,{dir:0,tempo:2,width:1,atr:2,bus:0,gkk:0,rec:0,pat:0,dline:2,dtr:0}],
+ ['vtiki','수직 티키타카',3,{dir:1,tempo:2,width:1,bus:0,rec:2,box:2,trig:2,dtr:0}],
+ ['wing','측면 공략',3,{width:4,sup:0,cross:1,side:1,xeng:1}],
+ ['route','롱볼',3,{dir:4,bus:2,gkk:2,gkt:3,rec:2,cross:2}],
+ ['fcount','유연한 역습',2,{atr:0,loe:1,dtr:2,rec:2}],
+ ['dcount','빠른 역습',2,{dir:3,tempo:2,atr:0,loe:2,dline:0,dtr:2,rec:2}],
+ ['cat','카테나치오',1,{loe:2,dline:0,dtr:2,width:1,mark:2}],
+ ['bus','버스 세우기',0,{loe:2,dline:0,dtr:2,width:0,waste:2,rest:2,xeng:2}]
+];
+// 세트피스 박스 안 역할
+const TSPR=[['near','니어 공략'],['far','파 공략'],['ctr','중앙 공략'],['flick','니어 플릭'],['gk','키퍼 견제'],['edge','박스 밖 세컨볼'],['short','짧은 코너 받기'],['back','남아서 수비']];
+const TSIT=['빌드업','탈압박','측면 공격','중앙 돌파','역습','전방 압박','킥오프','코너킥','프리킥','스로인','기타'];
+const tid=()=>Math.random().toString(36).slice(2,8);
+function newTactic(name){return{id:tid(),name:name||'기본 전술',style:'custom',ment:3,ip:{f:'4231',r:{}},oop:{f:'4411',r:{}},ti:{},pats:[],sp:{leave:1,cL:'',cR:'',cSw:'mix',cT:'mix',fkD:'',fkI:'',fkT:'mix',thr:'',pens:['','','','',''],box:[],dMark:'zone',dNear:'',dFar:'',dCtr:['','']},cards:[],memo:''}}
+function normTac(x){
+ const o=x&&typeof x==='object'?x:{};let list=Array.isArray(o.list)?o.list:[];
+ list=list.filter(t=>t&&typeof t==='object').slice(0,3).map(t=>{const b=newTactic(t.name);
+  const ph=p=>({f:FORM[p&&p.f]?p.f:'4231',r:p&&p.r&&typeof p.r==='object'?p.r:{}});
+  const sp=Object.assign(b.sp,t.sp&&typeof t.sp==='object'?t.sp:{});sp.pens=[0,1,2,3,4].map(i=>String((sp.pens||[])[i]||''));sp.box=(Array.isArray(sp.box)?sp.box:[]).filter(r=>Array.isArray(r)).map(r=>[String(r[0]||''),String(r[1]||'near')]);sp.dCtr=[0,1].map(i=>String((sp.dCtr||[])[i]||''));
+  return Object.assign(b,{id:String(t.id||b.id),name:String(t.name||b.name),style:TSTYLE.some(s=>s[0]===t.style)?t.style:'custom',ment:Math.max(0,Math.min(6,+t.ment||0)),ip:ph(t.ip),oop:ph(t.oop),ti:t.ti&&typeof t.ti==='object'?t.ti:{},
+   pats:(Array.isArray(t.pats)?t.pats:[]).filter(p=>p&&typeof p==='object').map(p=>({id:String(p.id||tid()),name:String(p.name||'패턴'),sit:String(p.sit||'기타'),sig:String(p.sig||''),desc:String(p.desc||''),mv:(Array.isArray(p.mv)?p.mv:[]).filter(m=>Array.isArray(m)&&'prd'.includes(m[0]))})),
+   sp,cards:(Array.isArray(t.cards)?t.cards:[]).filter(c=>c&&typeof c==='object').map(c=>({id:String(c.id||tid()),name:String(c.name||'작전'),memo:String(c.memo||''),ch:c.ch&&typeof c.ch==='object'?c.ch:{},ment:c.ment==null||c.ment===''?null:+c.ment})),memo:String(t.memo||'')})});
+ if(!list.length)list=[newTactic()];
+ return{cur:Math.max(0,Math.min(list.length-1,+o.cur||0)),list}}
+
 
 /* ---------- 데이터 · 동기화 ---------- */
 const emptyLineup=f=>[0,1,2,3].map(()=>({f,s:FORM[f].slots.map(()=>[])}));
@@ -252,6 +415,7 @@ function norm(o){
  const num=v=>v===''||v==null||isNaN(+v)?null:+v;
  st.matches=st.matches.filter(m=>m&&m.date).map((m,i)=>({id:String(m.id||('x'+i+'-'+m.date)),date:String(m.date),time:String(m.time||''),venue:m.venue||'',opp:m.opp||'',gf:num(m.gf),ga:num(m.ga),goals:obj(m.goals),assists:obj(m.assists),lineup:fixL(m.lineup)}));
  const d=st.draft;d.date=d.date||nextSat();d.mercs=Array.isArray(d.mercs)?d.mercs:[];d.lineup=fixL(d.lineup)||emptyLineup('4231');d.quota=obj(d.quota);d.seed=d.seed||11;d.recentForms=(Array.isArray(d.recentForms)?d.recentForms:[]).filter(k=>FORM[k]);d.skip=(Array.isArray(d.skip)?d.skip:[]).map(String);d.ack=(Array.isArray(d.ack)?d.ack:[]).map(String);d.water=String(d.water||'');d.duties=[0,1,2,3].map(i=>{const x=(Array.isArray(d.duties)&&d.duties[i])||{};return{cam:String(x.cam||''),ref:String(x.ref||'')}});['time','venue','opp','kit','gk'].forEach(k=>d[k]=String(d[k]||''));
+ if(TACT||d.tactics)d.tactics=normTac(d.tactics);
  return st;
 }
 const CFG=window.FC_CONFIG||{},API=String(CFG.api||'').trim();
@@ -259,6 +423,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const ID=String(CFG.id||'fc-korea'),TEAM=Object.assign({name:'FC 꼬레아'},CFG.team||{}),EXTRA=!!CFG.extra,ACC=(CFG.theme&&CFG.theme.light&&CFG.theme.light.accent)||'#d4182c',HEADC=(CFG.theme&&CFG.theme.light&&CFG.theme.light.head)||'#d4182c';
 const CACHE=ID+'-cache-v1',KEYK=ID+'-key',THK=ID+'-theme';
+const TACT=CFG.tactics!=null?!!CFG.tactics:ID==='fc-korea';
 let BASE=null,mergeTry=0,failTry=0,lastErr='',PATCH_OK=true;
 let KEY=lsGet(KEYK)||'',REV=null,canEdit=!API,dirty=0,saved=0,saving=false,timer=null,lastAt=null;
 let S=blank();try{const c=JSON.parse(lsGet(CACHE)||'null');if(c&&c.state)S=norm(c.state);else if(!API&&CFG.seed)S=norm(CFG.seed)}catch(e){}
@@ -831,6 +996,7 @@ let pendingPatch=null,showAck=false;
 
 /* ---------- 라우팅 · 이벤트 ---------- */
 const VIEWS={home:vHome,matches:vMatches,attendance:vAtt,squad:vSquad,players:vPlayers,data:vData};
+if(TACT){VIEWS.tactics=vTac;const a=document.createElement('a');a.href='#tactics';a.textContent='전술(임시)';const sq=document.querySelector('.tabs a[href="#squad"]');if(sq)sq.after(a)}
 function render(){
  closeMenu();
  const h=(location.hash||'#home').slice(1),v=VIEWS[h]?h:'home';
@@ -924,6 +1090,291 @@ const A={
    return openSheet(`<h3>업데이트 적용</h3>${o.note?`<p class="mute small">${esc(o.note)}</p>`:''}<ul class="small">${log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mute small">지금 데이터는 그대로 두고 위 항목만 바꿔요. 적용하면 시트에 바로 저장돼요.</p><div class="row"><button class="btn pri" data-a="patchY">적용</button><button class="btn" data-a="close">취소</button></div>`)}
   try{if(o.v!==1||!Array.isArray(o.players)||!Array.isArray(o.matches))throw 0;S=norm(o);undo=[];commit();toast('가져왔어요')}catch(e){toast('형식이 맞지 않는 JSON이에요')}}
 };
+/* ---------- 전술(임시) 탭 ---------- */
+let tSub='ov',tView='ip',tPatId=null,tTool='r',tSel=null,tStep=1,tAnim=null;
+const TAC=()=>S.draft.tactics,tc=()=>{const T=TAC();return T.list[T.cur]||T.list[0]};
+const canE=()=>{if(!canEdit){roMsg();return false}return true};
+const tiv=(t,k)=>{const it=TIK[k],v=t.ti[k];return v==null||v===''||!(+v>=0&&+v<it[2].length)?it[3]:+v};
+const tRoleOf=(t,ph,k)=>{const g=TROLE[tGroup(k)][ph],v=t[ph].r[k];return g.find(r=>r[0]===v)||g[0]};
+// 포메이션 자리를 실제 경기장(68×105) 좌표로. 공 없을 때는 수비 라인 높이만큼 내려서 보여 줌
+function fpos(f,dy){return FORM[f].slots.map(([k,x,y])=>[k,+(x*.68).toFixed(1),+(Math.max(4,Math.min(101,4+y*.97+(y>85?0:dy||0)))).toFixed(1)])}
+const oopDy=t=>[8,4,0,-4][tiv(t,'dline')]+([-6,0,4][tiv(t,'loe')]);
+const PITCH_LINES='<g class="ln"><rect x=".5" y=".5" width="67" height="104" rx=".6"/><line x1=".5" y1="52.5" x2="67.5" y2="52.5"/><circle cx="34" cy="52.5" r="9.15"/><rect x="13.85" y=".5" width="40.3" height="16.5"/><rect x="24.85" y=".5" width="18.3" height="5.5"/><rect x="13.85" y="88" width="40.3" height="16.5"/><rect x="24.85" y="99" width="18.3" height="5.5"/><circle cx="34" cy="11" r=".4"/><circle cx="34" cy="94" r=".4"/></g>';
+const TMK=[['ahw','#ffffff'],['ahy','#ffd23f'],['ahb','#7fe0ff']];
+function tPitch(inner,attrs,cls){return `<svg viewBox="0 0 68 105" class="tp ${cls||''}" ${attrs||''}><defs>${TMK.map(([id,c])=>`<marker id="${id}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L6 3L0 6z" fill="${c}"/></marker>`).join('')}</defs>${PITCH_LINES}${inner}</svg>`}
+function shapeDots(t,ph,cls){const f=t[ph].f,dy=ph==='oop'?oopDy(t):0;
+ return fpos(f,dy).map(([k,x,y])=>{const r=tRoleOf(t,ph,k);return `<g class="pl ${cls||''}" transform="translate(${x} ${y})" ${cls==='ghost'?'':`data-a="tRole" data-ph="${ph}" data-k="${k}"`} tabindex="0" role="button" aria-label="${k} ${esc(r[1])}"><circle r="3.2"/><text y=".85">${k}</text><text class="rl" y="6.4">${esc(r[2])}</text></g>`}).join('')}
+
+function vTac(){
+ const T=TAC(),t=tc(),dis=canEdit?'':'disabled';
+ const subs=[['ov','개요'],['ti','팀 지시'],['pat',`패턴 플레이${t.pats.length?' '+t.pats.length:''}`],['sp','세트피스'],['card',`작전 카드${t.cards.length?' '+t.cards.length:''}`]];
+ const body=tSub==='ti'?tvTI(t):tSub==='pat'?tvPat(t):tSub==='sp'?tvSP(t):tSub==='card'?tvCard(t):tvOv(t);
+ return `<section><div class="row" style="justify-content:space-between"><h2>전술 <small class="mute" style="font-size:13px;font-weight:400">임시</small></h2></div>
+ <div class="tac">
+  <div class="tbar">${T.list.map((x,i)=>`<button class="tchip ${i===T.cur?'on':''}" data-a="tPick" data-i="${i}">${i+1}. ${esc(x.name)}</button>`).join('')}${T.list.length<3?'<button class="tchip edit-only" data-a="tNew">+ 새 전술</button>':''}</div>
+  <div class="tmeta"><label>전술 이름<input data-tf="name" value="${esc(t.name)}" ${dis} maxlength="30"></label>
+   <label>스타일<select data-tf="style" ${dis}>${TSTYLE.map(s=>`<option value="${s[0]}" ${s[0]===t.style?'selected':''}>${s[1]}</option>`).join('')}</select></label></div>
+  <div class="mlab">멘탈리티 <b>${TMENT[t.ment]}</b></div>
+  <div class="ment" role="group" aria-label="멘탈리티">${TMENT.map((m,i)=>`<button class="${i===t.ment?'on':''}" data-a="tMent" data-v="${i}" title="${m}">${m.replace('아주 ','아주<br>')}</button>`).join('')}</div>
+  <div class="ttabs" role="tablist">${subs.map(([k,l])=>`<button role="tab" class="${k===tSub?'on':''}" data-a="tSub" data-v="${k}">${l}</button>`).join('')}</div>
+  ${body}
+  <div class="tools"><button class="btn pri" data-a="tImg">이미지로 저장</button><button class="btn" data-a="tTxt">텍스트 복사</button><button class="btn edit-only" data-a="tApply">스쿼드 메이커에 적용</button><button class="btn edit-only" data-a="tDup">전술 복제</button>${T.list.length>1?'<button class="btn edit-only" data-a="tDel">전술 삭제</button>':''}</div>
+ </div>
+ <p class="mute small foot">FM 전술 화면처럼 전술마다 공 있을 때·없을 때 모양과 역할, 팀 지시, 약속된 패턴, 세트피스, 경기 중 외칠 작전 카드를 정리해요. 전술은 3개까지 만들 수 있고, 운영진만 고칠 수 있어요. 스타일을 고르면 그 스타일에 맞는 멘탈리티와 팀 지시가 기본으로 채워져요.</p></section>`}
+
+/* 개요 */
+function tvOv(t){
+ const views=[['ip','공 있을 때'],['oop','공 없을 때'],['both','나란히'],['over','겹쳐 보기']];
+ const fsel=ph=>`<select data-tf="${ph}.f" ${canEdit?'':'disabled'} aria-label="${ph==='ip'?'공 있을 때':'공 없을 때'} 포메이션">${FORMORD.map(k=>`<option value="${k}" ${k===t[ph].f?'selected':''}>${FORM[k].name}</option>`).join('')}</select>`;
+ const one=(ph,c)=>`<div class="tpbox ${c||''}"><div class="tph"><b>${ph==='ip'?'공 있을 때':'공 없을 때'}</b>${fsel(ph)}</div>${tPitch(shapeDots(t,ph,ph))}</div>`;
+ let pit;
+ if(tView==='both')pit=`<div class="tpgrid">${one('ip')}${one('oop')}</div>`;
+ else if(tView==='over')pit=`<div class="tpbox one"><div class="tph"><b>겹쳐 보기</b><span class="small" style="color:var(--fmute)"><i class="lg ip"></i>공 있을 때 <i class="lg oop"></i>공 없을 때</span></div>${tPitch(shapeDots(t,'oop','oop')+shapeDots(t,'ip','ip'))}</div>`;
+ else pit=one(tView,'one');
+ const rows=(ph)=>FORM[t[ph].f].slots.map(([k])=>{const r=tRoleOf(t,ph,k);return `<tr><td><b>${k}</b></td><td>${esc(r[1])}</td><td class="mute small">${esc(r[3])}</td></tr>`}).join('');
+ return `<div class="tvsw">${views.map(([k,l])=>`<button class="tchip ${k===tView?'on':''}" data-a="tView" data-v="${k}">${l}</button>`).join('')}</div>
+ ${pit}
+ <div class="tpgrid" style="margin-top:14px"><div><h4 class="th4">공 있을 때 역할</h4><table class="rtab">${rows('ip')}</table></div><div><h4 class="th4">공 없을 때 역할</h4><table class="rtab">${rows('oop')}</table></div></div>
+ <label style="margin-top:14px;display:block">전술 설명<textarea data-tf="memo" rows="3" ${canEdit?'':'disabled'} placeholder="예: 공 뺏기면 5초 안에 재압박, 안 되면 4-4-1-1로 내려서기">${esc(t.memo)}</textarea></label>
+ <p class="mute small foot">자리를 누르면 역할을 고를 수 있어요. 공 없을 때 모양은 팀 지시의 수비 라인·압박 시작선에 맞춰 위아래로 움직여 보여 줘요.</p>`}
+
+/* 팀 지시 */
+function tvTI(t){
+ const pre=tPreview(t);
+ const groups=TI.map(G=>`<div class="tig"><h4 class="th4">${G.t}</h4><div class="tiles">${G.items.map(it=>{const v=tiv(t,it[0]);return `<button class="ti ${v!==it[3]?'on':''}" data-a="tTi" data-k="${it[0]}"><small>${it[1]}</small><b>${it[2][v]}</b></button>`}).join('')}</div></div>`).join('');
+ return `<div class="tiw"><div class="tipre"><h4 class="th4">미리보기</h4>${pre}<p class="mute small">노란 띠: 공격 폭 · 파란 선: 압박 시작선 · 빨간 선: 수비 라인 · 화살표: 주로 뚫을 쪽</p></div><div>${groups}
+ <div class="row edit-only" style="margin-top:6px"><button class="btn" data-a="tTiReset">팀 지시 기본값으로</button></div></div></div>
+ <p class="mute small foot">타일을 누르면 값을 고를 수 있어요. 테두리가 강조된 타일은 기본값에서 바꾼 지시예요.</p>`}
+function tPreview(t){
+ const w=[22,30,40,52,62][tiv(t,'width')],ex=(68-w)/2,eng=[26,44,62][tiv(t,'loe')],dl=[84,78,70,62][tiv(t,'dline')]-(tiv(t,'loe')===0?2:0),side=tiv(t,'side');
+ const ar=side===0?'M20 70 L12 34':side===2?'M48 70 L56 34':side===3?'M34 72 L34 34':'M22 72 L16 40 M46 72 L52 40';
+ return tPitch(`<rect x="${ex}" y="8" width="${w}" height="40" fill="rgba(255,210,63,.18)" stroke="rgba(255,210,63,.7)" stroke-width=".4" stroke-dasharray="1.5 1"/>
+  <line x1="3" y1="${eng}" x2="65" y2="${eng}" stroke="#5fb8ff" stroke-width=".8"/><text x="65" y="${eng-1.2}" class="pv" text-anchor="end">압박 시작</text>
+  <line x1="3" y1="${dl}" x2="65" y2="${dl}" stroke="#ff6b6b" stroke-width=".8"/><text x="65" y="${dl-1.2}" class="pv" text-anchor="end">수비 라인</text>
+  <path d="${ar}" stroke="#ffd23f" stroke-width="1.1" fill="none" marker-end="url(#ahy)"/>
+  <text x="34" y="100" class="pv" text-anchor="middle">${TMENT[t.ment]} · 뒤에 ${TIK.rest[2][tiv(t,'rest')]} 남김</text>`,'aria-label="팀 지시 미리보기"')}
+
+/* 패턴 플레이 */
+function patModel(t,p){
+ const base=fpos(t.ip.f),idx={};base.forEach((b,i)=>idx[b[0]]=i);
+ const mv=p.mv.filter(m=>idx[m[1]]!=null&&(m[0]!=='p'||m[5]==null||idx[m[5]]!=null));
+ const N=Math.max(0,...mv.map(m=>+m[4]||1));
+ const frames=[base.map(b=>[b[1],b[2]])];let holder=null;
+ const first=mv.filter(m=>m[0]!=='r').sort((a,b)=>a[4]-b[4])[0];if(first)holder=idx[first[1]];
+ const hold=[holder],ballPt=[holder!=null?frames[0][holder]:null];
+ for(let s=1;s<=N;s++){const np=frames[s-1].map(x=>x.slice());
+  mv.filter(m=>+m[4]===s&&m[0]!=='p').forEach(m=>{np[idx[m[1]]]=[+m[2],+m[3]];if(m[0]==='d')holder=idx[m[1]]});
+  let bp=null;mv.filter(m=>+m[4]===s&&m[0]==='p').forEach(m=>{if(m[5]!=null){holder=idx[m[5]];bp=null}else{holder=null;bp=[+m[2],+m[3]]}});
+  frames.push(np);hold.push(holder);ballPt.push(holder!=null?np[holder]:bp||ballPt[s-1])}
+ return{base,idx,mv,N,frames,hold,ballPt}}
+function arrowPath(m,M){const s=+m[4],a=M.frames[s-1][M.idx[m[1]]],b=m[0]==='p'&&m[5]!=null?M.frames[s][M.idx[m[5]]]:[+m[2],+m[3]];
+ if(m[0]!=='d')return{d:`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`,a,b};
+ const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,n=Math.max(2,Math.round(L/3)),ux=dx/L,uy=dy/L;let d=`M${a[0]} ${a[1]}`;
+ for(let i=1;i<=n;i++){const tt=i/n,px=a[0]+dx*tt,py=a[1]+dy*tt,o=i===n?0:(i%2?1:-1)*1.1;d+=` L${(px-uy*o).toFixed(2)} ${(py+ux*o).toFixed(2)}`}return{d,a,b}}
+function patSvg(t,p,edit){
+ const M=patModel(t,p),cur=edit?tStep:M.N+1,startF=M.frames[Math.min(cur-1,M.N)];
+ const arrows=M.mv.map((m,i)=>{const P=arrowPath(m,M),s=+m[4],on=!edit||s===tStep;const mx=(P.a[0]+P.b[0])/2,my=(P.a[1]+P.b[1])/2;
+  return `<g class="mv ${m[0]} ${on?'':'dim'}" data-st="${s}"><path d="${P.d}" marker-end="url(#${m[0]==='p'?'ahw':m[0]==='r'?'ahy':'ahb'})"/><circle cx="${mx}" cy="${my}" r="1.6" class="sn"/><text x="${mx}" y="${my+.75}" class="snt">${s}</text></g>`}).join('');
+ const dots=M.base.map(([k],i)=>{const q=(edit?startF:M.frames[0])[i];return `<g class="pl ${edit&&tSel===k?'sel':''}" id="pd${i}" data-pk="${k}" transform="translate(${q[0]} ${q[1]})"><circle r="2.9"/><text y=".85">${k}</text></g>`}).join('');
+ const bp=edit?M.ballPt[Math.min(cur-1,M.N)]:M.ballPt[0];
+ return tPitch(`<g class="mvs">${arrows}</g>${dots}${bp?`<circle id="pball" cx="${bp[0]}" cy="${bp[1]-3.4}" r="1.3" class="ball"/>`:''}`,`id="patSvg" role="img" aria-label="패턴 그림"`,`pat ${edit?'ed':''}`)}
+function patSteps(t,p){const M=patModel(t,p);const nm={p:'패스',r:'침투',d:'드리블'};const out=[];
+ for(let s=1;s<=M.N;s++){const ms=M.mv.filter(m=>+m[4]===s).map(m=>m[0]==='p'?`${m[1]} → ${m[5]||'공간'} ${nm.p}`:`${m[1]} ${nm[m[0]]}`);if(ms.length)out.push(`<li><b>${s}단계</b> ${ms.join(', ')}</li>`)}
+ return out.length?`<ol class="steps">${out.join('')}</ol>`:''}
+function tvPat(t){
+ if(!t.pats.find(p=>p.id===tPatId))tPatId=t.pats[0]?t.pats[0].id:null;const p=t.pats.find(x=>x.id===tPatId),dis=canEdit?'':'disabled';
+ const list=`<div class="plist2">${t.pats.map(x=>`<button class="pcard ${x.id===tPatId?'on':''}" data-a="tPatSel" data-id="${x.id}"><b>${esc(x.name)}</b><small>${esc(x.sit)}${x.sig?' · '+esc(x.sig):''}</small></button>`).join('')}
+  <button class="pcard add edit-only" data-a="tPatAdd">+ 패턴 추가</button>${t.pats.length<2?'<button class="pcard add edit-only" data-a="tPatEx">예시 패턴 넣기</button>':''}</div>`;
+ if(!p)return list+`<p class="mute">아직 패턴이 없어요.</p><p class="mute small foot">패턴은 빌드업·측면 공격·코너킥처럼 미리 약속한 움직임이에요. 선수 점을 누르고 갈 곳을 누르면 화살표가 생기고, 재생을 누르면 순서대로 움직여요.</p>`;
+ const M=patModel(t,p);if(tStep>M.N+1)tStep=M.N+1;if(tStep<1)tStep=1;
+ const tools=`<div class="ptools edit-only">${[['r','침투','- -'],['p','패스','—'],['d','드리블','~']].map(([k,l,s])=>`<button class="tchip ${tTool===k?'on':''}" data-a="tTool" data-v="${k}"><i class="sw ${k}">${s}</i>${l}</button>`).join('')}
+  <span class="stepc"><button class="btn sm" data-a="tStep" data-v="-1" aria-label="이전 단계">◀</button><b>${tStep}단계</b><button class="btn sm" data-a="tStep" data-v="1" aria-label="다음 단계">▶</button></span>
+  <button class="btn sm" data-a="tUndo">되돌리기</button><button class="btn sm" data-a="tClrStep">이 단계 지우기</button></div>`;
+ return `${list}<div class="pedit"><div class="pleft">${canEdit?tools:''}${patSvg(t,p,canEdit)}<div class="row" style="margin-top:8px"><button class="btn pri" data-a="tPlay">▶ 재생</button>${tSel?`<span class="mute small">${esc(tSel)} 선택됨 · 갈 곳을 누르세요</span>`:''}</div></div>
+  <div class="pright"><label>이름<input data-tf="pat.name" value="${esc(p.name)}" ${dis}></label>
+  <label>상황<select data-tf="pat.sit" ${dis}>${TSIT.map(s=>`<option ${s===p.sit?'selected':''}>${s}</option>`).join('')}</select></label>
+  <label>신호<input data-tf="pat.sig" value="${esc(p.sig)}" ${dis} placeholder="예: 센터백이 손 들면"></label>
+  <label>설명<textarea data-tf="pat.desc" rows="4" ${dis} placeholder="누가 어디로 움직이는지, 주의할 점">${esc(p.desc)}</textarea></label>
+  ${patSteps(t,p)}<div class="row edit-only"><button class="btn" data-a="tPatDel">이 패턴 삭제</button></div></div></div>
+  <p class="mute small foot">도구(침투·패스·드리블)를 고르고 선수 점을 누른 뒤 갈 곳을 누르면 그 단계에 화살표가 생겨요. 패스는 다른 선수 근처를 누르면 그 선수에게 붙어요. ▶로 다음 단계로 넘어가 이어서 그리고, 재생을 누르면 단계별로 움직여요. 그림은 공 있을 때 포메이션 자리를 기준으로 해요.</p>`}
+function patClick(e,svg){
+ const t=tc(),p=t.pats.find(x=>x.id===tPatId);if(!p||!canEdit||tAnim)return;
+ const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse()),x=+q.x.toFixed(1),y=+q.y.toFixed(1);
+ const g=e.target.closest('[data-pk]');
+ if(g&&(!tSel||tTool!=='p')){tSel=tSel===g.dataset.pk?null:g.dataset.pk;render();return}
+ if(!tSel)return;
+ const M=patModel(t,p);
+ if(tTool==='p'){let to=null;if(g&&g.dataset.pk!==tSel)to=g.dataset.pk;else{const fr=M.frames[Math.min(tStep,M.N)]||M.frames[M.frames.length-1];let best=4.5;M.base.forEach(([k],i)=>{if(k===tSel)return;const pp=(tStep<=M.N?M.frames[tStep]:fr)[i];const dd=Math.hypot(pp[0]-x,pp[1]-y);if(dd<best){best=dd;to=k}})}
+  p.mv.push(['p',tSel,x,y,tStep].concat(to?[to]:[]))}
+ else{p.mv=p.mv.filter(m=>!(m[0]!=='p'&&m[1]===tSel&&+m[4]===tStep));p.mv.push([tTool,tSel,Math.max(1,Math.min(67,x)),Math.max(1,Math.min(104,y)),tStep])}
+ tSel=null;commit()}
+function patPlay(){
+ const t=tc(),p=t.pats.find(x=>x.id===tPatId);if(!p)return;const M=patModel(t,p);if(!M.N){toast('그린 움직임이 없어요');return}
+ const svg=$('#patSvg');if(!svg)return;tSel=null;svg.querySelectorAll('.pl.sel').forEach(g=>g.classList.remove('sel'));
+ const dots=M.base.map((_,i)=>svg.querySelector('#pd'+i)),ball=svg.querySelector('#pball'),D=900;let s=1,t0=null;
+ svg.querySelectorAll('.mv').forEach(g=>g.classList.add('dim'));
+ M.base.forEach((_,i)=>{const a=M.frames[0][i];dots[i]&&dots[i].setAttribute('transform',`translate(${a[0]} ${a[1]})`)});
+ if(ball&&M.ballPt[0]){ball.setAttribute('cx',M.ballPt[0][0]);ball.setAttribute('cy',M.ballPt[0][1]-3.4)}
+ if(tAnim)return;
+ const step=ts=>{if(t0==null)t0=ts;const k=Math.min(1,(ts-t0)/D),e2=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  svg.querySelectorAll(`.mv[data-st="${s}"]`).forEach(g=>g.classList.remove('dim'));
+  M.base.forEach((_,i)=>{const a=M.frames[s-1][i],b=M.frames[s][i];dots[i]&&dots[i].setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*e2} ${a[1]+(b[1]-a[1])*e2})`)});
+  if(ball){const a=M.ballPt[s-1]||M.ballPt[s],b=M.ballPt[s]||a;if(a&&b){ball.setAttribute('cx',a[0]+(b[0]-a[0])*e2);ball.setAttribute('cy',a[1]+(b[1]-a[1])*e2-3.4)}}
+  if(k<1){tAnim=requestAnimationFrame(step);return}
+  if(s<M.N){s++;t0=null;tAnim=1;setTimeout(()=>{tAnim=requestAnimationFrame(step)},250)}else tAnim=null};
+ tAnim=requestAnimationFrame(step)}
+function patExamples(t){
+ const keys=FORM[t.ip.f].slots.map(s=>s[0]),k=(...c)=>c.find(x=>keys.includes(x));
+ const LB=k('LB','LWB'),LW=k('LW','LM','LS'),LCB=k('LCB','CB'),ST=k('ST','LS','RS','SS'),RCB=k('RCB','CB'),DM=k('RDM','CDM','RCM','CM','LDM'),RB=k('RB','RWB'),RW=k('RW','RM','RS'),GK='GK',CAM=k('CAM','SS','LCM','CM');
+ const out=[];
+ if(LB&&LW&&LCB&&ST)out.push({id:tid(),name:'왼쪽 풀백 오버래핑',sit:'측면 공격',sig:'윙어가 안쪽으로 치고 들어오면',desc:'윙어가 안으로 드리블하면 풀백이 바깥으로 겹쳐 올라가고, 윙어가 내준 공을 풀백이 크로스. 스트라이커는 니어로.',
+  mv:[['p',LCB,0,0,1,LB],['d',LW,22,30,2],['r',LB,6,24,2],['p',LW,0,0,3,LB],['r',ST,30,9,4],['p',LB,30,9,4,ST]]});
+ if(RCB&&DM&&RB&&RW)out.push({id:tid(),name:'오른쪽 탈압박 삼각 패스',sit:'탈압박',sig:'상대가 센터백을 압박하면',desc:'키퍼 → 센터백 → 수미가 등지고 받아 한 번에 풀백에게. 풀백은 미리 높게 올라가 있다가 윙에게 연결.',
+  mv:[['p',GK,0,0,1,RCB],['r',DM,42,70,1],['p',RCB,0,0,2,DM],['r',RB,62,58,2],['p',DM,0,0,3,RB],['r',RW,58,32,3],['p',RB,0,0,4,RW]]});
+ if(ST&&LW&&RW&&CAM)out.push({id:tid(),name:'전방 압박 함정',sit:'전방 압박',sig:'상대 센터백이 풀백에게 패스하면',desc:'스트라이커가 반대쪽 센터백 패스길을 막고, 윙어가 풀백에게 바로 붙고, 공미는 가운데 패스길 차단. 측면에 가둬서 뺏기.',
+  mv:[['r',ST,26,13,1],['r',LW,10,16,1],['r',CAM,24,26,2],['r',RW,46,22,2]]});
+ return out}
+
+/* 세트피스 */
+function tvSP(t){
+ const sp=t.sp,dis=canEdit?'':'disabled',names=[...new Set(S.players.map(p=>p.name))];
+ const psel=(path,v)=>`<select data-tf="sp.${path}" ${dis}><option value="">-</option>${[...new Set([...names,...(v&&!names.includes(v)?[v]:[])])].map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+ const chips=(path,opts,v)=>`<div class="segs">${opts.map(([k,l])=>`<button class="tchip sm ${k===v?'on':''}" data-a="tSet" data-p="sp.${path}" data-v="${k}">${l}</button>`).join('')}</div>`;
+ const spPats=t.pats.filter(p=>['코너킥','프리킥','스로인','킥오프'].includes(p.sit));
+ return `<div class="spg">
+ <div class="spc"><h4 class="th4">공격 세트피스</h4>
+  <div class="fl">뒤에 남길 인원${chips('leave',[[0,'역습 대비 (3명)'],[1,'균형 (2명)'],[2,'전원 공격 (1명)']],+sp.leave)}</div>
+  <div class="fields"><label>코너 키커 (왼쪽)${psel('cL',sp.cL)}</label><label>코너 키커 (오른쪽)${psel('cR',sp.cR)}</label></div>
+  <div class="fl">코너 킥 종류${chips('cSw',[['in','인스윙'],['out','아웃스윙'],['mix','섞어서']],sp.cSw)}</div>
+  <div class="fl">코너 노릴 곳${chips('cT',[['near','니어'],['center','중앙'],['far','파'],['short','짧게'],['mix','섞어서']],sp.cT)}</div>
+  <div class="fields"><label>프리킥 직접 슈팅${psel('fkD',sp.fkD)}</label><label>프리킥 크로스${psel('fkI',sp.fkI)}</label><label>롱스로인${psel('thr',sp.thr)}</label></div>
+  <div class="fl">프리킥 노릴 곳${chips('fkT',[['near','니어'],['center','중앙'],['far','파'],['mix','섞어서']],sp.fkT)}</div></div>
+ <div class="spc"><h4 class="th4">박스 안 역할 (코너·프리킥)</h4>
+  ${sp.box.length?`<div class="boxr">${sp.box.map((r,i)=>`<div class="row nw">${psel('box.'+i+'.0',r[0])}<select data-tf="sp.box.${i}.1" ${dis}>${TSPR.map(([k,l])=>`<option value="${k}" ${k===r[1]?'selected':''}>${l}</option>`).join('')}</select><button class="btn sm edit-only" data-a="tBoxDel" data-i="${i}" aria-label="빼기">×</button></div>`).join('')}</div>`:'<p class="mute small">아직 없어요.</p>'}
+  <div class="row edit-only"><button class="btn sm" data-a="tBoxAdd">+ 역할 추가</button></div>
+  <h4 class="th4" style="margin-top:16px">페널티 순서</h4><div class="pens">${sp.pens.map((v,i)=>`<label><span>${i+1}</span>${psel('pens.'+i,v)}</label>`).join('')}</div></div>
+ <div class="spc"><h4 class="th4">수비 세트피스</h4>
+  <div class="fl">마킹${chips('dMark',[['zone','지역'],['man','대인'],['mix','섞어서']],sp.dMark)}</div>
+  <div class="fields"><label>니어 포스트${psel('dNear',sp.dNear)}</label><label>파 포스트${psel('dFar',sp.dFar)}</label><label>역습 대기 1${psel('dCtr.0',sp.dCtr[0])}</label><label>역습 대기 2${psel('dCtr.1',sp.dCtr[1])}</label></div>
+  <h4 class="th4" style="margin-top:16px">세트피스 패턴</h4>${spPats.length?spPats.map(p=>`<button class="pcard" data-a="tPatGo" data-id="${p.id}"><b>${esc(p.name)}</b><small>${esc(p.sit)}</small></button>`).join(''):'<p class="mute small">패턴 플레이에서 상황을 코너킥·프리킥·스로인·킥오프로 정하면 여기에 모여요.</p>'}</div>
+ </div>`}
+
+/* 작전 카드 */
+function cardChanges(t,c){const out=[];if(c.ment!=null&&c.ment!==t.ment)out.push(`멘탈리티 → ${TMENT[c.ment]}`);
+ Object.entries(c.ch||{}).forEach(([k,v])=>{const it=TIK[k];if(it&&it[2][v]!=null)out.push(`${it[1]} → ${it[2][v]}`)});return out}
+function tvCard(t){
+ return `<div class="cards">${t.cards.map(c=>{const ch=cardChanges(t,c);return `<div class="tcard"><b>${esc(c.name)}</b>${c.memo?`<p>${esc(c.memo)}</p>`:''}${ch.length?`<div class="chs">${ch.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}<div class="row edit-only"><button class="btn sm" data-a="tCardEd" data-id="${c.id}">수정</button><button class="btn sm" data-a="tCardDel" data-id="${c.id}">삭제</button></div></div>`}).join('')}
+ <button class="tcard add edit-only" data-a="tCardEd">+ 작전 카드 추가</button>${t.cards.length<2?'<button class="tcard add edit-only" data-a="tCardEx">예시 카드 넣기</button>':''}</div>
+ ${t.cards.length?'':'<p class="mute">아직 작전 카드가 없어요.</p>'}
+ <p class="mute small foot">작전 카드는 경기 중에 외칠 미리 약속한 변경이에요 (FM27의 경기 중 전술 조정처럼). 카드마다 바뀌는 멘탈리티·팀 지시가 같이 보여요.</p>`}
+function cardSheet(id){const t=tc(),c=t.cards.find(x=>x.id===id)||{id:'',name:'',memo:'',ch:{},ment:null};const rows=Object.entries(c.ch).concat([['','']]);
+ const tiOpts=v=>`<option value="">(지시 고르기)</option>${TI.map(G=>`<optgroup label="${G.t}">${G.items.map(it=>`<option value="${it[0]}" ${it[0]===v?'selected':''}>${it[1]}</option>`).join('')}</optgroup>`).join('')}`;
+ const row=([k,v],i)=>`<div class="row nw crow"><select class="ck" aria-label="바꿀 지시">${tiOpts(k)}</select><select class="cv" aria-label="값">${k&&TIK[k]?TIK[k][2].map((o,j)=>`<option value="${j}" ${+v===j?'selected':''}>${o}</option>`).join(''):''}</select></div>`;
+ openSheet(`<h3>${id?'작전 카드 수정':'작전 카드 추가'}</h3><div class="fields"><label class="wide">이름<input id="c_name" value="${esc(c.name)}" placeholder="예: 잠그기"></label>
+  <label class="wide">메모<textarea id="c_memo" rows="2" placeholder="외칠 말, 주의할 점">${esc(c.memo)}</textarea></label>
+  <label>멘탈리티<select id="c_ment"><option value="">그대로</option>${TMENT.map((m,i)=>`<option value="${i}" ${c.ment===i?'selected':''}>${m}</option>`).join('')}</select></label></div>
+  <h4 class="th4" style="color:var(--mute)">바뀌는 팀 지시</h4><div id="c_rows">${rows.map(row).join('')}</div>
+  <div class="row"><button class="btn" data-a="tCardRow">+ 줄 추가</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="tCardSave" data-id="${esc(id||'')}">저장</button><button class="btn ghost" data-a="close">취소</button></div>`)}
+
+/* 이미지·텍스트 */
+function tacText(t){const L=[`[${TEAM.name} 전술] ${t.name} · ${(TSTYLE.find(s=>s[0]===t.style)||TSTYLE[0])[1]} · ${TMENT[t.ment]}`,`공 있을 때 ${FORM[t.ip.f].name} / 공 없을 때 ${FORM[t.oop.f].name}`];
+ L.push('역할: '+FORM[t.ip.f].slots.map(([k])=>`${k} ${tRoleOf(t,'ip',k)[1]}`).join(', '));
+ TI.forEach(G=>{const ch=G.items.filter(it=>tiv(t,it[0])!==it[3]).map(it=>`${it[1]} ${it[2][tiv(t,it[0])]}`);if(ch.length)L.push(`${G.t}: ${ch.join(' · ')}`)});
+ if(t.pats.length)L.push('패턴: '+t.pats.map((p,i)=>`${i+1}) ${p.name}${p.sig?` (${p.sig})`:''}`).join(' / '));
+ const sp=t.sp,sl=[sp.cL&&`코너 왼쪽 ${sp.cL}`,sp.cR&&`코너 오른쪽 ${sp.cR}`,sp.fkD&&`직접 프리킥 ${sp.fkD}`,sp.pens.some(Boolean)&&'PK '+sp.pens.map((n,i)=>n?`${i+1}.${n}`:'').filter(Boolean).join(' ')].filter(Boolean);
+ if(sl.length)L.push('세트피스: '+sl.join(' · '));
+ if(t.cards.length)L.push('작전 카드: '+t.cards.map(c=>c.name+(cardChanges(t,c).length?` (${cardChanges(t,c).join(', ')})`:'')).join(' / '));
+ if(t.memo)L.push(t.memo);return L.join('\n')}
+async function tacImage(t){
+ const W=1200,PW=540,PH=Math.round(PW*105/68),HD=130,F='"Pretendard","Noto Sans KR",sans-serif';
+ const chL=TI.map(G=>({t:G.t,ch:G.items.filter(it=>tiv(t,it[0])!==it[3]).map(it=>`${it[1]}: ${it[2][tiv(t,it[0])]}`)})).filter(g=>g.ch.length);
+ const lines=chL.reduce((a,g)=>a+1+g.ch.length,0)+(t.pats.length?1+t.pats.length:0)+(t.cards.length?1+t.cards.length:0);
+ const H=HD+40+PH+60+Math.max(1,Math.ceil(lines/2))*34+80;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await document.fonts.ready}catch(e){}
+ x.fillStyle='#0f1924';x.fillRect(0,0,W,H);x.fillStyle=HEADC;x.fillRect(0,0,W,HD);
+ x.fillStyle='#fff';x.font=`700 46px ${F}`;x.fillText(`${TEAM.name} · ${t.name}`,40,64);x.font=`500 24px ${F}`;x.fillText(`${(TSTYLE.find(s=>s[0]===t.style)||TSTYLE[0])[1]}  ·  멘탈리티 ${TMENT[t.ment]}`,40,104);
+ const pitch=(ox,oy,ph,title)=>{x.fillStyle='#1f5a34';x.fillRect(ox,oy,PW,PH);const sx=PW/68,sy=PH/105;x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=2;
+  x.strokeRect(ox+4,oy+4,PW-8,PH-8);x.beginPath();x.moveTo(ox,oy+52.5*sy);x.lineTo(ox+PW,oy+52.5*sy);x.stroke();x.beginPath();x.arc(ox+34*sx,oy+52.5*sy,9.15*sx,0,7);x.stroke();
+  x.strokeRect(ox+13.85*sx,oy+4,40.3*sx,16.5*sy);x.strokeRect(ox+13.85*sx,oy+PH-4-16.5*sy,40.3*sx,16.5*sy);
+  x.fillStyle='#fff';x.font=`700 26px ${F}`;x.fillText(`${title} ${FORM[t[ph].f].name}`,ox,oy-14);
+  fpos(t[ph].f,ph==='oop'?oopDy(t):0).forEach(([k,px,py])=>{const cx=ox+px*sx,cy=oy+py*sy;x.fillStyle=ph==='ip'?'#f4f6f8':'#0f1924';x.strokeStyle=ph==='ip'?'#0f1924':'#7fd1ff';x.lineWidth=3;x.beginPath();x.arc(cx,cy,22,0,7);x.fill();x.stroke();
+   x.fillStyle=ph==='ip'?'#0f1924':'#fff';x.font=`700 15px ${F}`;x.textAlign='center';x.fillText(k,cx,cy+5);x.font=`600 16px ${F}`;x.fillStyle='#fff';x.lineWidth=4;x.strokeStyle='#0f1924';const r=tRoleOf(t,ph,k)[2];x.strokeText(r,cx,cy+42);x.fillText(r,cx,cy+42);x.textAlign='left'})};
+ pitch(40,HD+60,'ip','공 있을 때');pitch(W-40-PW,HD+60,'oop','공 없을 때');
+ let col=0,y=HD+60+PH+50;const colX=[40,620],y0=y,put=(s,b)=>{if(y>H-50){col=1;y=y0}x.fillStyle=b?'#8ea3b8':'#e9eef4';x.font=`${b?700:500} ${b?22:21}px ${F}`;x.fillText(s,colX[col],y);y+=34};
+ const blocks=[...chL.map(g=>[g.t,g.ch]),...(t.pats.length?[['패턴 플레이',t.pats.map((p,i)=>`${i+1}. ${p.name}`)]]:[]),...(t.cards.length?[['작전 카드',t.cards.map(c=>c.name)]]:[])];
+ const half=Math.ceil(lines/2);let cnt=0;blocks.forEach(([h,items])=>{if(col===0&&cnt+1+items.length>half+2&&cnt>0){col=1;y=y0}put(h,1);items.forEach(s=>put('  '+s));cnt+=1+items.length});
+ if(!blocks.length)put('팀 지시는 모두 기본값이에요');
+ return c}
+async function tImgSheet(){tImgSheet.blob=null;openSheet('<h3>전술 이미지</h3><p class="mute">만드는 중…</p>',true);const c=await tacImage(tc());const url=c.toDataURL('image/png');c.toBlob(b=>{tImgSheet.blob=b},'image/png');
+ openSheet(`<h3>전술 이미지</h3><div class="prev"><img src="${url}" alt="전술 요약 이미지"></div><p class="mute small">폰에서는 이미지를 길게 눌러 저장할 수도 있어요.</p><div class="row"><button class="btn pri" data-a="tImgSave">PNG 저장</button><button class="btn" data-a="close">닫기</button></div>`,true)}
+
+/* 동작 */
+function changeForm(qi,nf){const D=S.draft,old=D.lineup[qi];if(!old||old.f===nf)return;const keys=FORM[nf].slots.map(x=>x[0]),ns=keys.map(()=>[]),left=[];
+ old.s.forEach((x,i)=>{if(!x.length)return;const k=FORM[old.f].slots[i][0],j=keys.indexOf(k);if(j>=0&&!ns[j].length)ns[j]=x;else left.push([k,x])});
+ const sc=(a,b)=>{const A2=SLOTPOS[a],B=SLOTPOS[b];return (A2[0]===B[0]?3:A2[1].includes(B[0])||B[1].includes(A2[0])?2:GROUP[a]===GROUP[b]?1:0)+(/^[LR]/.test(a)&&a[0]===b[0]?.5:0)};
+ left.forEach(([k,x])=>{let bj=-1,bs=-1;keys.forEach((kk,j)=>{if(ns[j].length||(kk==='GK')!==(k==='GK'))return;const v=sc(k,kk);if(v>bs){bs=v;bj=j}});if(bj>=0)ns[bj]=x});
+ D.recentForms=[nf,...recentForms().filter(x=>x!==nf)].slice(0,8);D.lineup[qi]={f:nf,s:ns}}
+Object.assign(A,{
+ tSub:t=>{tSub=t.dataset.v;tSel=null;render()},
+ tView:t=>{tView=t.dataset.v;render()},
+ tPick:t=>{TAC().cur=+t.dataset.i;tSel=null;tPatId=null;render()},
+ tNew:()=>{if(!canE())return;const T=TAC();if(T.list.length>=3)return;T.list.push(newTactic('전술 '+(T.list.length+1)));T.cur=T.list.length-1;commit()},
+ tDup:()=>{if(!canE())return;const T=TAC();if(T.list.length>=3){toast('전술은 3개까지예요');return}const c=JSON.parse(JSON.stringify(tc()));c.id=tid();c.name=(c.name+' 복사').slice(0,30);T.list.push(c);T.cur=T.list.length-1;commit()},
+ tDel:()=>{if(!canE())return;openSheet(`<h3>${esc(tc().name)} 삭제</h3><p>이 전술의 팀 지시·패턴·세트피스·작전 카드가 모두 지워져요.</p><div class="row"><button class="btn pri" data-a="tDelY">삭제</button><button class="btn" data-a="close">취소</button></div>`)},
+ tDelY:()=>{if(!canE())return;const T=TAC();T.list.splice(T.cur,1);if(!T.list.length)T.list.push(newTactic());T.cur=0;closeSheet();commit()},
+ tMent:t=>{if(!canE())return;tc().ment=+t.dataset.v;commit()},
+ tRole:t=>{const tt=tc(),ph=t.dataset.ph,k=t.dataset.k,g=TROLE[tGroup(k)][ph],cur=tRoleOf(tt,ph,k);
+  openSheet(`<h3>${k} · ${ph==='ip'?'공 있을 때':'공 없을 때'} 역할</h3><div class="rlist">${g.map(r=>`<button class="rbtn ${r[0]===cur[0]?'on':''}" data-a="tRoleSet" data-ph="${ph}" data-k="${k}" data-v="${r[0]}" ${canEdit?'':'disabled'}><b>${esc(r[1])}</b><small>${esc(r[3])}</small></button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-a="close">닫기</button></div>`,false,true)},
+ tRoleSet:t=>{if(!canE())return;tc()[t.dataset.ph].r[t.dataset.k]=t.dataset.v;closeSheet();commit()},
+ tTi:t=>{const tt=tc(),it=TIK[t.dataset.k],v=tiv(tt,it[0]);
+  openSheet(`<h3>${it[1]}</h3><p class="mute">${esc(it[4])}</p><div class="rlist">${it[2].map((o,i)=>`<button class="rbtn ${i===v?'on':''}" data-a="tTiSet" data-k="${it[0]}" data-v="${i}" ${canEdit?'':'disabled'}><b>${o}${i===it[3]?' <small class="mute">(기본)</small>':''}</b></button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-a="close">닫기</button></div>`,false,true)},
+ tTiSet:t=>{if(!canE())return;const tt=tc(),k=t.dataset.k,v=+t.dataset.v;if(v===TIK[k][3])delete tt.ti[k];else tt.ti[k]=v;closeSheet();commit()},
+ tTiReset:()=>{if(!canE())return;tc().ti={};commit()},
+ tStyleY:t=>{if(!canE())return;const tt=tc(),s=TSTYLE.find(x=>x[0]===t.dataset.v);tt.style=s[0];tt.ment=s[2];tt.ti=Object.assign({},s[3]);closeSheet();commit()},
+ tSet:t=>{if(!canE())return;tSetPath(t.dataset.p,isNaN(+t.dataset.v)?t.dataset.v:+t.dataset.v);commit()},
+ tBoxAdd:()=>{if(!canE())return;tc().sp.box.push(['','near']);commit()},
+ tBoxDel:t=>{if(!canE())return;tc().sp.box.splice(+t.dataset.i,1);commit()},
+ tPatSel:t=>{tPatId=t.dataset.id;tSel=null;tStep=1;render()},
+ tPatGo:t=>{tPatId=t.dataset.id;tSub='pat';tSel=null;tStep=1;render()},
+ tPatAdd:()=>{if(!canE())return;const p={id:tid(),name:'새 패턴',sit:'빌드업',sig:'',desc:'',mv:[]};tc().pats.push(p);tPatId=p.id;tStep=1;tSel=null;commit()},
+ tPatEx:()=>{if(!canE())return;const ex=patExamples(tc());if(!ex.length){toast('이 포메이션에 맞는 예시가 없어요');return}tc().pats.push(...ex);tPatId=ex[0].id;tStep=1;commit()},
+ tPatDel:()=>{if(!canE())return;const t=tc();t.pats=t.pats.filter(p=>p.id!==tPatId);tPatId=null;commit()},
+ tTool:t=>{tTool=t.dataset.v;render()},
+ tStep:t=>{const t2=tc(),p=t2.pats.find(x=>x.id===tPatId);const N=p?patModel(t2,p).N:0;tStep=Math.max(1,Math.min(N+1,tStep+ +t.dataset.v));tSel=null;render()},
+ tUndo:()=>{if(!canE())return;const p=tc().pats.find(x=>x.id===tPatId);if(p&&p.mv.length){const m=p.mv.pop();tStep=+m[4]||1;commit()}},
+ tClrStep:()=>{if(!canE())return;const p=tc().pats.find(x=>x.id===tPatId);if(p){p.mv=p.mv.filter(m=>+m[4]!==tStep).map(m=>+m[4]>tStep?m.slice(0,4).concat([+m[4]-1],m.slice(5)):m);commit()}},
+ tPlay:()=>patPlay(),
+ tCardEd:t=>{if(!canE())return;cardSheet(t.dataset.id)},
+ tCardRow:()=>{const box=$('#c_rows');if(!box)return;const tmp=document.createElement('div');tmp.innerHTML=`<div class="row nw crow"><select class="ck" aria-label="바꿀 지시"><option value="">(지시 고르기)</option>${TI.map(G=>`<optgroup label="${G.t}">${G.items.map(it=>`<option value="${it[0]}">${it[1]}</option>`).join('')}</optgroup>`).join('')}</select><select class="cv" aria-label="값"></select></div>`;box.appendChild(tmp.firstChild)},
+ tCardSave:t=>{if(!canE())return;const tt=tc(),name=$('#c_name').value.trim()||'작전',ch={};document.querySelectorAll('#c_rows .crow').forEach(r=>{const k=r.querySelector('.ck').value,v=r.querySelector('.cv').value;if(k&&v!=='')ch[k]=+v});
+  const m=$('#c_ment').value,c={id:t.dataset.id||tid(),name,memo:$('#c_memo').value.trim(),ch,ment:m===''?null:+m};const i=tt.cards.findIndex(x=>x.id===c.id);if(i>=0)tt.cards[i]=c;else tt.cards.push(c);closeSheet();commit()},
+ tCardDel:t=>{if(!canE())return;const tt=tc();tt.cards=tt.cards.filter(c=>c.id!==t.dataset.id);commit()},
+ tCardEx:()=>{if(!canE())return;tc().cards.push(
+  {id:tid(),name:'잠그기',memo:'이기고 있을 때. 라인 내리고 무리하지 않기',ch:{loe:2,dline:0,waste:2,atr:2,rest:2},ment:1},
+  {id:tid(),name:'몰아치기',memo:'지고 있을 때. 측면 넓게 벌리고 크로스 많이',ch:{width:4,cross:2,tempo:2,rest:0,shot:2},ment:5},
+  {id:tid(),name:'압박 줄이기',memo:'체력 떨어졌을 때. 미드 블록에서 기다리기',ch:{loe:1,trig:0,dtr:2},ment:null},
+  {id:tid(),name:'롱볼로 넘기기',memo:'상대 압박이 강할 때',ch:{dir:3,bus:2,gkk:2},ment:null},
+  {id:tid(),name:'윙어 좌우 바꾸기',memo:'상대 풀백 한쪽이 약할 때 윙어 위치 교대',ch:{},ment:null});commit()},
+ tApply:()=>{if(!canE())return;const f=tc().ip.f;snap();[0,1,2,3].forEach(qi=>changeForm(qi,f));commit();toast(`스쿼드 메이커 네 쿼터를 ${FORM[f].name}로 바꿨어요`)},
+ tTxt:()=>copyText(tacText(tc())),
+ tImg:()=>tImgSheet(),
+ tImgSave:()=>{if(!tImgSheet.blob){toast('잠시 후 다시 눌러 주세요');return}saveFile(`전술 ${tc().name}.png`.replace(/[^\p{L}\p{N} ._-]/gu,''),tImgSheet.blob)}
+});
+function tSetPath(path,v){const t=tc(),ks=path.split('.');let o=t;for(let i=0;i<ks.length-1;i++){o=o[ks[i]];if(o==null)return}const last=ks[ks.length-1];o[Array.isArray(o)?+last:last]=v}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.classList&&t.classList.contains('ck')){const row=t.closest('.crow'),cv=row&&row.querySelector('.cv');if(cv){const it=TIK[t.value];cv.innerHTML=it?it[2].map((o,j)=>`<option value="${j}" ${j===it[3]?'selected':''}>${o}</option>`).join(''):''}return}
+ const p=t.dataset&&t.dataset.tf;if(!p)return;if(!canEdit){roMsg();render();return}const tt=tc();
+ if(p==='style'){const s=TSTYLE.find(x=>x[0]===t.value);if(Object.keys(tt.ti).length&&s[0]!=='custom'){t.value=tt.style;openSheet(`<h3>${s[1]} 스타일로 바꾸기</h3><p>멘탈리티와 팀 지시가 ${s[1]} 기본값으로 바뀌어요. 지금 바꿔 둔 팀 지시는 사라져요.</p><div class="row"><button class="btn pri" data-a="tStyleY" data-v="${s[0]}">바꾸기</button><button class="btn" data-a="close">취소</button></div>`);return}
+  tt.style=s[0];if(s[0]!=='custom'){tt.ment=s[2];tt.ti=Object.assign({},s[3])}commit();return}
+ if(p==='name'){tt.name=t.value.trim().slice(0,30)||'전술';commit();return}
+ if(p==='memo'){tt.memo=t.value;commit();return}
+ if(p==='ip.f'||p==='oop.f'){tt[p.split('.')[0]].f=t.value;commit();return}
+ if(p.startsWith('pat.')){const pt=tt.pats.find(x=>x.id===tPatId);if(pt){pt[p.slice(4)]=t.value;commit()}return}
+ if(p.startsWith('sp.')){tSetPath(p,t.value);commit();return}});
+document.addEventListener('click',e=>{const svg=e.target.closest&&e.target.closest('#patSvg.ed');if(svg&&!e.target.closest('[data-a]'))patClick(e,svg)});
+
 const EDIT_ACTS=new Set('editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate ackI ackAll unackAll addDate addMem rmAtt newMerc auto shuffle undo clearL dutyFill pick choose clearSlot addHalf toMatch editP saveP delP delPY posTog imp patchY loadL'.split(' '));
 const roMsg=()=>toast(API&&REV==null?'시트에서 불러온 뒤에 고칠 수 있어요':'보기 전용이에요 — 운영진 코드를 넣으면 고칠 수 있어요');
 document.addEventListener('click',e=>{if(!e.target.closest('#cm,[data-a=cyc]'))closeMenu();const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(!canEdit&&EDIT_ACTS.has(t.dataset.a)){e.preventDefault();return roMsg()}const f=A[t.dataset.a];if(f){e.preventDefault();f(t,e)}});
