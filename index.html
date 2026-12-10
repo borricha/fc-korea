@@ -157,7 +157,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .bench{font-size:12px;color:var(--mute);margin:8px 2px 0}
 .atl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pp{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;background:var(--bg)}
-.pp.m{border-color:var(--red)}.pp .pbtn{width:auto;height:26px;border-radius:8px;padding:0 8px;margin-left:2px;font-size:12px;border:1px solid var(--line);color:var(--ink);background:var(--card)}.pp .pbtn.no{color:var(--mute);border-style:dashed}.pp button{border:0;background:transparent;cursor:pointer;width:30px;height:30px;border-radius:50%;color:var(--mute);font-size:16px}
+.pp.m{border-color:var(--red)}.pp .ppos{display:inline-flex;align-items:center;width:auto;height:24px;min-height:0;border-radius:7px;padding:0 8px;margin-left:2px;font-size:12px;line-height:1;white-space:nowrap;border:1px solid var(--line);color:var(--ink);background:var(--card)}.pp .ppos.no{color:var(--mute);border-style:dashed}.pp button{border:0;background:transparent;cursor:pointer;width:30px;height:30px;border-radius:50%;color:var(--mute);font-size:16px}
 .pp button:hover{background:var(--card);color:var(--ink)}
 .warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:13px}
 .warn ul{margin:4px 0 0;padding-left:18px}.ckit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0}.ckit .btn{min-height:32px;padding:0 10px;font-size:12px}.ckit.acked span{color:var(--mute);text-decoration:line-through}
@@ -860,7 +860,7 @@ function vSquad(){
   </div>
   <datalist id="sq_v">${venues().map(v=>`<option value="${esc(v)}">`).join('')}</datalist><datalist id="sq_o">${opps().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
   <div style="margin-top:14px"><b>참석 ${att.length}명</b> <span class="mute small">(회원 ${att.length-D.mercs.length} · 용병 ${D.mercs.length})${D.sample?' · 예시로 11/7 참석자를 넣어 뒀어요':''}</span>
-   <div class="atl">${att.map(n=>`<span class="pp ${isMerc(n)?'m':''}">${esc(n)}${isMerc(n)?` <small class="mute">용병</small>${canEdit?`<button class="pbtn ${posShort(P(n))?'':'no'}" data-a="editP" data-n="${esc(n)}" data-sq="1" aria-label="${esc(n)} 포지션 고르기">${esc(posShort(P(n))||'포지션')}</button>`:(posShort(P(n))?` <small class="mute">${esc(posShort(P(n)))}</small>`:'')}`:''}<button class="edit-only" data-a="rmAtt" data-n="${esc(n)}" aria-label="${esc(n)} 빼기">×</button></span>`).join('')}</div>
+   <div class="atl">${att.map(n=>`<span class="pp ${isMerc(n)?'m':''}">${esc(n)}${isMerc(n)?` <small class="mute">용병</small>${canEdit?`<button class="ppos ${posShort(P(n))?'':'no'}" data-a="editP" data-n="${esc(n)}" data-sq="1" aria-label="${esc(n)} 포지션 고르기">${esc(posShort(P(n))||'포지션')}</button>`:(posShort(P(n))?` <small class="mute">${esc(posShort(P(n)))}</small>`:'')}`:''}<button class="edit-only" data-a="rmAtt" data-n="${esc(n)}" aria-label="${esc(n)} 빼기">×</button></span>`).join('')}</div>
    <div class="row edit-only" style="margin-top:8px">
     <select data-f="addAtt" style="width:auto;max-width:200px"><option value="">+ 회원 추가</option>${memNot.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select>
     <select data-f="addMerc" style="width:auto;max-width:200px"><option value="">+ 용병 (기존)</option>${mercAll.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select>
