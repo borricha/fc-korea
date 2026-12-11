@@ -127,6 +127,17 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .cell.S{background:var(--warnbg);color:var(--warn);border-color:transparent;font-weight:500;font-size:10px;letter-spacing:-.02em}
 .att tfoot td{font-weight:700;border-bottom:0}
 .xcol{display:block;margin:2px auto 0;border:0;background:none;color:var(--l);font-size:10px;cursor:pointer;padding:2px 4px;text-decoration:underline}
+.tagv{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);margin-left:6px;white-space:nowrap}
+.yvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.yv{position:relative;display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#111;text-decoration:none}
+.yv img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .15s}
+.yv:hover img{transform:scale(1.04)}
+.yv i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:15px;display:flex;align-items:center;justify-content:center;padding-left:3px;box-sizing:border-box}
+.yv span{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px}
+.vgame{padding:14px 0;border-top:1px solid var(--line)}.vgame:first-of-type{border-top:0}
+.vhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px}
+.vin{margin-top:14px}.vin>b{display:block;margin-bottom:8px}
+@media(max-width:600px){.yvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tagx{font-size:11px;font-weight:500;border-radius:5px;padding:1px 6px;background:var(--card);color:var(--mute);margin-left:6px;white-space:nowrap}
 .cm{position:absolute;z-index:40;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:8px}
 .cm b{display:block;font-size:12px;font-weight:500;color:var(--mute);margin:0 2px 6px}.cm div{display:flex;gap:4px}
@@ -729,14 +740,16 @@ function vMatches(){
  const ms=sortedM().reverse();
  const opp={},ven={};sortedM().filter(played).forEach(m=>{for(const[o,k]of[[opp,m.opp],[ven,m.venue]]){const r=o[k]??={name:k,W:0,D:0,L:0,gf:0,ga:0,last:''};r[res(m)]++;r.gf+=+m.gf;r.ga+=+m.ga;r.last=m.date}});
  const wr=r=>Math.round(r.W/(r.W+r.D+r.L)*100)+'%';const gd=r=>{const d=r.gf-r.ga;return(d>0?'+':'')+d};
+ const vm=YT?videoMap():{};
  const rows=ms.map(m=>{const isO=openMatch===m.id;const q=m.lineup?qOf(m.lineup):null;
   const skp=(S.draft.skip||[]).includes(m.id);
-  return `<tr class="click mrow" data-a="tog" data-id="${esc(m.id)}"><td>${esc(fd(m.date))}</td><td>${esc(m.time)}</td><td>${esc(m.venue)}</td><td><b>${esc(m.opp)}</b>${skp?'<span class="tagx">출석·점검 제외</span>':''}</td><td class="num">${played(m)?`${m.gf} : ${m.ga}`:'-'}</td><td>${chip(res(m))}</td></tr>
+  return `<tr class="click mrow" data-a="tog" data-id="${esc(m.id)}"><td>${esc(fd(m.date))}</td><td>${esc(m.time)}</td><td>${esc(m.venue)}</td><td><b>${esc(m.opp)}</b>${vm[m.id]?'<span class="tagv" title="경기 영상 있음" aria-label="경기 영상 있음">▶</span>':''}${skp?'<span class="tagx">출석·점검 제외</span>':''}</td><td class="num">${played(m)?`${m.gf} : ${m.ga}`:'-'}</td><td>${chip(res(m))}</td></tr>
   ${isO?`<tr class="detail"><td colspan="6"><div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
    <div><b>득점</b><br>${esc(objTxt(m.goals))||'<span class="mute">기록 없음</span>'}</div>
    <div><b>어시스트</b><br>${esc(objTxt(m.assists))||'<span class="mute">기록 없음</span>'}</div>
    <div><b>출전 쿼터</b><br>${q?esc(Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', ')):'<span class="mute">스쿼드 기록 없음</span>'}</div></div>
    ${m.lineup?`<div class="minis">${m.lineup.map(miniBoard).join('')}</div>`:''}
+   ${vm[m.id]?`<div class="vin"><b>경기 영상</b>${vthumbs(vm[m.id])}</div>`:''}
    <div class="row edit-only" style="margin-top:10px"><button class="btn" data-a="editM" data-id="${esc(m.id)}">수정</button>${m.lineup?`<button class="btn" data-a="loadL" data-id="${esc(m.id)}">스쿼드 불러오기</button>`:''}<button class="btn" data-a="skipM" data-id="${esc(m.id)}">${skp?'출석·점검에 다시 넣기':'출석·점검에서 빼기'}</button><button class="btn ghost" data-a="delM" data-id="${esc(m.id)}">삭제</button></div></td></tr>`:''}`}).join('');
  return `<section class="band">
   <div class="row sp"><h2>경기 기록</h2><button class="btn pri edit-only" data-a="editM">+ 경기 추가</button></div>
@@ -1003,8 +1016,72 @@ function applyPatch(T,o){
 }
 let pendingPatch=null,showAck=false;
 
+/* ---------- 경기 영상 (CFG.youtube) ----------
+ * 유튜브 채널 영상 제목 'YYYYMMDD 구장 1Q'를 경기 기록의 날짜·구장과 맞춰서 붙임.
+ * 채널을 여러 팀이 같이 쓰므로 날짜와 구장이 둘 다 맞는 영상만 우리 경기로 봄.
+ * 영상 목록 = 저장소의 videos.json(예전 영상) + 시트 '영상' 탭(버튼을 누르면 Apps Script가 채널 피드를 읽어 더함). 시트 쪽 제목이 우선. */
+const YT=CFG.youtube||null;
+let VSTAT=null,VSHEET=null,VIDS=null,VERR='',VCHK='',vBusy=false,vAutoAt=0;
+const vnorm=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/\s+/g,'').replace(/(종합)?(운동장|경기장|축구장|전용구장|체육공원|공원|구장)$/,'');
+const subseq=(a,b)=>{if(!a)return false;let i=0;for(const c of b){if(c===a[i])i++;if(i===a.length)return true}return false};
+const lev1=(a,b)=>{if(a===b)return true;const la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;let i=0,j=0,e=0;
+ while(i<la&&j<lb){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(la>lb)i++;else if(lb>la)j++;else{i++;j++}}return e+(la-i)+(lb-j)<=1};
+function vparse(v){
+ const m=String(v&&v.t||'').trim().match(/^(\d{6,9})\s*(.*)$/);if(!m||!v.id)return null;
+ const rest=m[2],q=(rest.match(/([1-4])\s*Q/i)||[])[1],h=/전반/.test(rest)?'전반':/후반/.test(rest)?'후반':'';
+ const venue=rest.replace(/([1-4])\s*Q.*$/i,'').replace(/(전반|후반).*$/,'').trim();
+ return{id:String(v.id),t:v.t,d8:m[1],q:q?q+'Q':h,venue,vn:vnorm(venue),ord:q?+q:h==='전반'?5:h==='후반'?6:9}}
+// 영상 제목의 구장(줄임말 포함)이 경기 기록의 구장과 같은 곳인지: 글자가 순서대로 들어 있으면 같은 곳으로 봄 (효창 = 효창운동장, 석체 = 석수체육축구장)
+function venueHit(vn,mv){if(!vn||!mv)return false;const al=YT&&YT.alias||{};
+ const cs=[vn,...Object.keys(al).filter(k=>vnorm(k)===vn).map(k=>vnorm(al[k]))];
+ return cs.some(c=>c.length>=2&&(subseq(c,mv)||subseq(mv,c)))}
+function videoMap(){
+ if(!VIDS)return{};
+ const key=VIDS.length+'|'+S.matches.map(m=>m.id+m.date+m.venue).join();if(videoMap.k===key)return videoMap.c;
+ const ex=(YT.exclude||[]).map(vnorm),mine=/아르보|arvo/i;
+ const vs=VIDS.map(vparse).filter(v=>v&&!(ex.some(x=>x&&vnorm(v.t).includes(x))&&!mine.test(v.t)));
+ const ms=S.matches.filter(m=>m.date&&m.venue).map(m=>({m,d8:m.date.replace(/-/g,''),mv:vnorm(m.venue)}));
+ const ourD=new Set(ms.map(x=>x.d8)),out={},used=new Set();
+ ms.forEach(x=>{const g=vs.filter(v=>v.d8===x.d8&&venueHit(v.vn,x.mv));if(g.length){out[x.m.id]=g;g.forEach(v=>used.add(v.id))}});
+ // 날짜를 한 글자 잘못 쓴 영상(20251115 → 20261115, 하루 차이 등)은 같은 구장 · 그 경기에 없는 쿼터 · 그 날짜에 영상이 그것 하나뿐일 때만 붙임
+ ms.forEach(x=>{const g=out[x.m.id];if(!g)return;const have=new Set(g.map(v=>v.q));
+  vs.forEach(v=>{if(used.has(v.id)||ourD.has(v.d8)||!v.q||have.has(v.q)||!lev1(v.d8,x.d8)||!venueHit(v.vn,x.mv))return;
+   if(vs.filter(o=>o.d8===v.d8&&o.vn===v.vn).length>1)return;g.push(v);used.add(v.id);have.add(v.q)})});
+ Object.values(out).forEach(g=>g.sort((a,b)=>a.ord-b.ord||a.t.localeCompare(b.t)));
+ videoMap.k=key;videoMap.c=out;return out}
+function mergeVids(){if(!VSTAT&&!VSHEET)return;const seen=new Set(),out=[];[...(VSHEET||[]),...(VSTAT||[])].forEach(v=>{if(v&&v.id&&!seen.has(v.id)){seen.add(v.id);out.push(v)}});VIDS=out;videoMap.k=null}
+const vRerender=()=>{if(['videos','matches'].includes((location.hash||'').slice(1)))render()};
+async function loadVids(){
+ if(!YT)return;
+ for(const u of[YT.src,'videos.json'].filter(Boolean)){
+  try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);const j=await r.json();VSTAT=(Array.isArray(j)?j:j.videos||[]);break}catch(e){}}
+ await sheetVids();
+ if(!VIDS)VERR='영상 목록을 못 불러왔어요. 잠시 뒤 새로고침해 주세요.';vRerender()}
+// mode: ''(읽기만) · 'auto'(영상 탭 열 때, 서버가 한 시간에 한 번만 실제로 확인) · 'now'(버튼)
+async function sheetVids(mode){
+ if(!API||!YT)return null;
+ try{const r=await api({action:'videos',key:KEY,refresh:mode||'',channel:YT.channelId||''});
+  if(r.ok){VSHEET=r.videos||[];VCHK=r.checked||'';VERR=''}mergeVids();return r}
+ catch(e){mergeVids();return{ok:false,error:String(e&&e.message||e)}}}
+function autoVids(){if(!YT||!YT.channelId||Date.now()-vAutoAt<600000)return;vAutoAt=Date.now();sheetVids('auto').then(r=>{if(r&&r.added)vRerender()})}
+const vChk=()=>{if(!VCHK)return'';const d=new Date(VCHK);if(isNaN(d))return'';const t=new Date();return (d.toDateString()===t.toDateString()?'오늘 ':`${d.getMonth()+1}/${d.getDate()} `)+hm(d)};
+const ytLink=id=>`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+const vthumbs=g=>`<div class="yvs">${g.map(v=>`<a class="yv" href="${ytLink(v.id)}" target="_blank" rel="noopener" title="${esc(v.t)}"><img loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="${esc(v.t)}"><i aria-hidden="true">▶</i><span>${esc(v.q||'영상')}</span></a>`).join('')}</div>`;
+function vVideos(){
+ const vm=videoMap(),ms=sortedM().reverse().filter(m=>vm[m.id]);
+ const ch=YT.channel?`<a class="btn" href="${esc(YT.channel)}" target="_blank" rel="noopener">유튜브 채널 ↗</a>`:'';
+ const body=!VIDS?`<p class="mute">${VERR?esc(VERR):'영상 목록을 불러오는 중…'}</p>`:!ms.length?'<p class="mute">경기 기록과 날짜·구장이 맞는 영상이 아직 없어요.</p>'
+  :ms.map(m=>`<div class="vgame"><div class="vhead"><b>${esc(fd(m.date))}</b><span>vs <b>${esc(m.opp)}</b></span><span class="mute">${esc(m.venue)}</span>${played(m)?`<span class="num">${m.gf} : ${m.ga}</span>${chip(res(m))}`:''}</div>${vthumbs(vm[m.id])}</div>`).join('');
+ return `<section class="band">
+  <div class="row sp"><h2>경기 영상</h2><div class="row">${API&&YT.channelId?`<button class="btn pri" data-a="vRefresh" ${vBusy?'disabled':''}>${vBusy?'확인 중…':'새 영상 확인'}</button>`:''}${ch}</div></div>
+  ${VIDS?`<p class="mute small" style="margin-top:0">${ms.length?`${ms.length}경기 · 영상 ${ms.reduce((a,m)=>a+vm[m.id].length,0)}개`:''}${ms.length&&vChk()?' · ':''}${vChk()?`채널 마지막 확인 ${vChk()}`:''}</p>`:''}
+  ${body}
+  <p class="mute small foot">유튜브에 영상을 올린 뒤 <b>새 영상 확인</b>을 누르면 바로 붙어요 (영상 탭을 열 때도 한 시간에 한 번 저절로 확인해요). 채널을 여러 팀이 같이 써서, 영상 제목의 날짜(예: 20261129)와 구장이 경기 기록과 둘 다 맞는 영상만 보여요. 제목에 날짜를 잘못 썼으면 시트 '영상' 탭에서 제목을 고치면 돼요. 썸네일을 누르면 유튜브에서 열려요.</p>
+ </section>`}
+
 /* ---------- 라우팅 · 이벤트 ---------- */
 const VIEWS={home:vHome,matches:vMatches,attendance:vAtt,squad:vSquad,players:vPlayers,data:vData};
+if(YT){VIEWS.videos=vVideos;const a=document.createElement('a');a.href='#videos';a.textContent='영상';const mt=document.querySelector('.tabs a[href="#matches"]');if(mt)mt.after(a);loadVids().then(()=>{if((location.hash||'').slice(1)==='videos')autoVids()})}
 if(TACT){VIEWS.tactics=vTac;const a=document.createElement('a');a.href='#tactics';a.textContent='전술(임시)';const sq=document.querySelector('.tabs a[href="#squad"]');if(sq)sq.after(a)}
 function render(){
  closeMenu();
@@ -1013,7 +1090,7 @@ function render(){
  const{t}=season();$('#toprec').textContent=`${t.n}경기 ${t.W}승 ${t.D}무 ${t.L}패 · 득실 ${t.gf-t.ga>0?'+':''}${t.gf-t.ga}`;
  document.body.classList.toggle('ro',!canEdit);$('#view').innerHTML=VIEWS[v]();
 }
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);if(YT&&(location.hash||'').slice(1)==='videos')autoVids()});
 function commit(){queueSave();render()}
 const A={
  theme:()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;lsSet(THK,dark?'light':'dark');applyTheme()},
@@ -1021,6 +1098,13 @@ const A={
  setKey:()=>{const v=$('#k_in').value.trim();if(!v)return;KEY=v;lsSet(KEYK,v);closeSheet();load()},
  logout:()=>{KEY='';lsSet(KEYK,null);canEdit=false;REV=null;closeSheet();render();load()},
  reload:()=>{if(dirty>saved&&!saving)push();else load()},
+ vRefresh:async()=>{if(vBusy)return;vBusy=true;render();const ids=new Set(Object.values(videoMap()).flat().map(v=>v.id));
+  const r=await sheetVids('now');vBusy=false;vAutoAt=Date.now();render();
+  if(!r||!r.ok)return toast(r&&r.error==='unknown_action'?'Apps Script를 새 버전으로 배포해야 이 버튼이 동작해요':`확인 실패 — ${r&&r.error||'연결 오류'}`);
+  if(r.fetchError)return toast(/permission|권한/i.test(r.fetchError)?'유튜브 읽기 권한이 아직 없어요. Apps Script에서 authorizeVideos를 한 번 실행해 주세요':`유튜브를 못 읽었어요 (${r.fetchError})`);
+  if(r.skipped)return toast('방금 확인했어요. 잠시 뒤 다시 눌러 주세요');
+  const ours=Object.values(videoMap()).flat().filter(v=>!ids.has(v.id)).length;
+  toast(r.added?`새 영상 ${r.added}개 중 우리 경기 영상 ${ours}개를 붙였어요`:'새로 올라온 영상이 없어요')},
  close:()=>{closeSheet();pick=null;if((location.hash||'').slice(1)==='squad')render()},
  tog:t=>{openMatch=openMatch===t.dataset.id?null:t.dataset.id;render()},
  editM:t=>matchForm(t.dataset.id),

@@ -63,6 +63,10 @@ function doPost(e) {
       if (!canView) return json_({ ok: false, error: 'auth' });
       return json_({ ok: true, canEdit: canEdit, rev: getRev_(), state: readState_() });
     }
+    if (p.action === 'videos') {
+      if (!canView) return json_({ ok: false, error: 'auth' });
+      return json_(videosAction_(p, canEdit));
+    }
     if (p.action === 'save') {
       if (!canEdit) return json_({ ok: false, error: 'auth' });
       const lock = LockService.getScriptLock();
@@ -132,6 +136,96 @@ function testRead() {
   Logger.log('선수 %s명, 경기 %s개, 출석 날짜 %s개, 스쿼드 있는 경기 %s개',
     s.players.length, s.matches.length, Object.keys(s.att).length,
     s.matches.filter(function (m) { return m.lineup; }).length);
+}
+
+/* ------------------------------------------------------------------ 경기 영상 (유튜브 채널) */
+// 사이트 '영상' 탭의 '새 영상 확인' 버튼을 누르면(영상 탭을 열 때도 한 시간에 한 번) 채널 피드를 읽어서
+// '영상' 탭에 새 영상을 위에 더함. 피드에는 최근 15개만 나오니 영상을 올린 뒤 버튼을 눌러 주면 빠짐없이 쌓여요.
+// '영상' 탭에서 제목을 직접 고치면(날짜 오타 등) 사이트는 고친 제목으로 경기와 맞춰요.
+// 처음 쓸 때는 함수 목록에서 authorizeVideos를 한 번 실행해서 유튜브 읽기 권한을 승인해 주세요.
+const VIDEO_TAB = '영상';
+const VIDEO_HEAD = ['영상ID', '제목', '올린 시각'];
+
+function videosAction_(p, canEdit) {
+  const res = { ok: true };
+  if (p.refresh) {
+    const ch = String(p.channel || '');
+    if (!/^UC[\w-]{22}$/.test(ch)) return { ok: false, error: 'bad_channel' };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const m = getMeta_();
+      // 처음 확인한 채널만 받음 (다른 채널로 바꾸는 건 운영진 코드가 있을 때만)
+      if (m.yt_channel && m.yt_channel !== ch && !canEdit) return { ok: false, error: 'channel_mismatch' };
+      const now = Date.now(), last = Date.parse(m.yt_checked || '') || 0;
+      const gap = p.refresh === 'now' ? 20 * 1000 : 60 * 60 * 1000;   // 버튼은 20초, 자동 확인은 한 시간에 한 번
+      if (now - last >= gap) {
+        try {
+          res.added = fetchVideos_(ch);
+          if (m.yt_channel !== ch) setMeta_('yt_channel', ch);
+          m.yt_checked = new Date(now).toISOString();
+          setMeta_('yt_checked', m.yt_checked);
+        } catch (err) {
+          res.fetchError = String((err && err.message) || err);
+        }
+      } else {
+        res.skipped = true;
+      }
+      res.checked = m.yt_checked || '';
+    } finally {
+      lock.releaseLock();
+    }
+  } else {
+    res.checked = getMeta_().yt_checked || '';
+  }
+  res.videos = readVideos_();
+  return res;
+}
+
+function fetchVideos_(ch) {
+  const r = UrlFetchApp.fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(ch), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('유튜브 응답 ' + r.getResponseCode());
+  const root = XmlService.parse(r.getContentText()).getRootElement();
+  const atom = XmlService.getNamespace('http://www.w3.org/2005/Atom');
+  const yt = XmlService.getNamespace('yt', 'http://www.youtube.com/xml/schemas/2015');
+  const have = {};
+  readVideos_().forEach(function (v) { have[v.id] = 1; });
+  const rows = [];
+  root.getChildren('entry', atom).forEach(function (e) {
+    const id = String(e.getChildText('videoId', yt) || '').trim();
+    if (!id || have[id]) return;
+    have[id] = 1;
+    rows.push([id, String(e.getChildText('title', atom) || '').trim(), String(e.getChildText('published', atom) || '').trim()]);
+  });
+  if (!rows.length) return 0;
+  rows.sort(function (a, b) { return a[2] < b[2] ? 1 : a[2] > b[2] ? -1 : 0; });   // 최신이 위로
+  const sh = videoSheet_();
+  sh.insertRowsAfter(1, rows.length);
+  sh.getRange(2, 1, rows.length, 3).setNumberFormat('@').setValues(rows);
+  return rows.length;
+}
+
+function videoSheet_() {
+  const sh = sheet_(VIDEO_TAB);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, VIDEO_HEAD.length).setValues([VIDEO_HEAD]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function readVideos_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(VIDEO_TAB);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 3).getDisplayValues()
+    .filter(function (r) { return String(r[0]).trim() !== ''; })
+    .map(function (r) { return { id: String(r[0]).trim(), t: String(r[1]).trim(), p: String(r[2]).trim() }; });
+}
+
+/** 영상 기능을 처음 쓸 때 한 번 실행: 유튜브 읽기 권한 승인 + 연결 확인 */
+function authorizeVideos() {
+  const r = UrlFetchApp.fetch('https://www.youtube.com/feeds/videos.xml?channel_id=UCvEGqI2lj6TGLcyIFcg-tyw', { muteHttpExceptions: true });
+  Logger.log('유튜브 읽기 확인: 응답 ' + r.getResponseCode() + ' (200이면 정상)');
 }
 
 function randomCode_(n) {
