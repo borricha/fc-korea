@@ -173,7 +173,11 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .pp button:hover{background:var(--card);color:var(--ink)}
 .pp .pname{width:auto;height:auto;border-radius:0;padding:0;font-size:13px;color:var(--ink);border-bottom:1px dashed var(--mute)}.pp .pname:hover{background:transparent;color:var(--red);border-color:var(--red)}
 .pp .rq{font-size:11px;font-weight:700;color:#fff;background:var(--red);border-radius:5px;padding:1px 5px;margin-left:2px;white-space:nowrap}
-.qpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.qpick button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}.qpick button.on{background:var(--red);border-color:var(--red);color:#fff}
+.qpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.qpick button{min-height:60px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.qpick button b{font-size:17px}.qpick button span{font-size:12px;color:var(--mute)}
+.qpick button.in{background:var(--red);border-color:var(--red);color:#fff}.qpick button.in span{color:#fff;opacity:.9}
+.qpick button.out{background:#5f6368;border-color:#5f6368;color:#fff}.qpick button.out b{text-decoration:line-through}.qpick button.out span{color:#fff;opacity:.9}
+.pp .rq.off{background:#5f6368}
 .warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:13px}
 .warn ul{margin:4px 0 0;padding-left:18px}.ckit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0}.ckit .btn{min-height:32px;padding:0 10px;font-size:12px}.ckit.acked span{color:var(--mute);text-decoration:line-through}
 .ok{color:var(--w);font-size:13px;margin-top:14px}
@@ -433,7 +437,7 @@ function norm(o){
  const fixL=lu=>Array.isArray(lu)&&lu.length===4?lu.map(Qr=>{const f=Qr&&FORM[Qr.f]?Qr.f:'4231';return{f,s:FORM[f].slots.map((_,i)=>Array.isArray(Qr&&Qr.s&&Qr.s[i])?Qr.s[i].map(String).slice(0,2):[])}}):null;
  const num=v=>v===''||v==null||isNaN(+v)?null:+v;
  st.matches=st.matches.filter(m=>m&&m.date).map((m,i)=>({id:String(m.id||('x'+i+'-'+m.date)),date:String(m.date),time:String(m.time||''),venue:m.venue||'',opp:m.opp||'',gf:num(m.gf),ga:num(m.ga),goals:obj(m.goals),assists:obj(m.assists),lineup:fixL(m.lineup)}));
- const d=st.draft;d.date=d.date||nextSat();d.mercMin=[2,2.5,3].includes(+d.mercMin)?+d.mercMin:2.5;d.whole=!!d.whole;d.mercs=Array.isArray(d.mercs)?d.mercs:[];d.lineup=fixL(d.lineup)||emptyLineup('4231');d.quota=obj(d.quota);d.rules=Object.fromEntries(Object.entries(obj(d.rules)).map(([k,v])=>[k,[...new Set((Array.isArray(v)?v:[]).map(Number).filter(x=>x>=0&&x<4))].sort()]).filter(([k,v])=>v.length));d.seed=d.seed||11;d.recentForms=(Array.isArray(d.recentForms)?d.recentForms:[]).filter(k=>FORM[k]);d.skip=(Array.isArray(d.skip)?d.skip:[]).map(String);d.ack=(Array.isArray(d.ack)?d.ack:[]).map(String);d.water=String(d.water||'');d.duties=[0,1,2,3].map(i=>{const x=(Array.isArray(d.duties)&&d.duties[i])||{};return{cam:String(x.cam||''),ref:String(x.ref||'')}});['time','venue','opp','kit','gk'].forEach(k=>d[k]=String(d[k]||''));
+ const d=st.draft;d.date=d.date||nextSat();d.mercMin=[2,2.5,3].includes(+d.mercMin)?+d.mercMin:2.5;d.whole=!!d.whole;d.mercs=Array.isArray(d.mercs)?d.mercs:[];d.lineup=fixL(d.lineup)||emptyLineup('4231');d.quota=obj(d.quota);d.rules=Object.fromEntries(Object.entries(obj(d.rules)).map(([k,v])=>{const qs=a=>[...new Set((Array.isArray(a)?a:[]).map(Number).filter(x=>x>=0&&x<4))].sort();let i,o;if(Array.isArray(v)){i=qs(v);o=i.length?[0,1,2,3].filter(x=>!i.includes(x)):[]}else{i=qs(v&&v.i);o=qs(v&&v.o).filter(x=>!i.includes(x))}return[k,{i,o}]}).filter(([k,v])=>v.i.length||v.o.length));d.seed=d.seed||11;d.recentForms=(Array.isArray(d.recentForms)?d.recentForms:[]).filter(k=>FORM[k]);d.skip=(Array.isArray(d.skip)?d.skip:[]).map(String);d.ack=(Array.isArray(d.ack)?d.ack:[]).map(String);d.water=String(d.water||'');d.duties=[0,1,2,3].map(i=>{const x=(Array.isArray(d.duties)&&d.duties[i])||{};return{cam:String(x.cam||''),ref:String(x.ref||'')}});['time','venue','opp','kit','gk'].forEach(k=>d[k]=String(d[k]||''));
  if(TACT||d.tactics)d.tactics=normTac(d.tactics);
  return st;
 }
@@ -477,9 +481,10 @@ const topPos=s=>{if(!s)return'';const e=Object.entries(s.slots).sort((a,b)=>b[1]
 const posOf=(n,st)=>P(n)?.pos||topPos(st[n]);
 function prevInfo(date){const ms=sortedM().filter(m=>m.lineup&&played(m)&&m.date<date);const m=ms[ms.length-1];if(!m)return{m:null,q:{}};const q={};Object.entries(qOf(m.lineup)).forEach(([n,a])=>q[n]=sum(a));return{m,q}}
 function attendees(){const a=S.att[S.draft.date]||{};const mem=S.players.filter(p=>p.type==='member'&&a[p.name]==='O').map(p=>p.name);return[...new Set([...mem,...S.draft.mercs])]}
-// 쿼터 규칙: 참석자 이름을 눌러 고른 쿼터(0~3)에만 꼭 뛰고 나머지는 쉼. 없으면 null
-const ruleOf=n=>{const r=S.draft.rules&&S.draft.rules[n];return Array.isArray(r)&&r.length?r:null};
+// 쿼터 규칙: 참석자 이름을 눌러 쿼터마다 꼭 뜀(i)·쉼(o)·자동을 정함. {i:[...],o:[...]} 없으면 null
+const ruleOf=n=>{const r=S.draft.rules&&S.draft.rules[n];return r&&((r.i||[]).length||(r.o||[]).length)?{i:r.i||[],o:r.o||[]}:null};
 const qLab=r=>r.map(x=>x+1).join('·')+'Q';
+const ruleBadge=n=>{const r=ruleOf(n);return r?`${r.i.length?`<small class="rq" title="이 쿼터는 꼭 뛰어요">${qLab(r.i)}</small>`:''}${r.o.length?`<small class="rq off" title="이 쿼터는 쉬어요">${qLab(r.o)} 쉼</small>`:''}`:''};
 
 /* ---------- 자동 배치 ---------- */
 function hung(a){const n=a.length,INF=1e9,u=Array(n+1).fill(0),v=Array(n+1).fill(0),p=Array(n+1).fill(0),way=Array(n+1).fill(0);
@@ -510,57 +515,64 @@ function flowSched(list,need,ok,capQ){
  const play=[[],[],[],[]];P.forEach((n,i)=>{for(let q=0;q<4;q++)if(c[1+np+q][1+i]>0)play[q].push(n)});return play}
 function tryAssign(field,gk,st,prev,sd,forms){
  const rand=rng(sd),key={};field.forEach(n=>key[n]=rand());
- const D=S.draft,R={};field.forEach(n=>{const r=ruleOf(n);if(r)R[n]=r});
- /* 쿼터 규칙이 있는 사람은 고른 쿼터에 한 쿼터씩 꼭 넣고, 남는 자리를 나머지가 아래 규칙대로 나눔.
-    고정 골키퍼에게 규칙이 있으면 골키퍼가 없는 쿼터는 골키퍼 자리까지 필드 참석자로 채움 */
- const gkR=gk?ruleOf(gk):null,gkIn=q=>!!gk&&(!gkR||gkR.includes(q));
- const fixedIn=[0,1,2,3].map(q=>field.filter(n=>R[n]&&R[n].includes(q)));
- const free=[0,1,2,3].map(q=>Math.max(0,(gk&&!gkIn(q)?11:10)-fixedIn[q].length));
- const flex=field.filter(n=>!R[n]),N=flex.length;
- const quota={};field.forEach(n=>quota[n]=R[n]?R[n].length*2:0);
+ const D=S.draft;
+ /* 쿼터 규칙: '꼭 뜀' 쿼터는 먼저 넣고, '쉼' 쿼터에는 안 넣고, 정하지 않은 쿼터는 다른 사람처럼 나눔.
+    고정 골키퍼가 쉬는 쿼터는 골키퍼 자리까지 필드 참석자로 채움 */
+ const RI={},AL={};field.forEach(n=>{const r=ruleOf(n);RI[n]=r?r.i:[];AL[n]=[0,1,2,3].filter(q=>!(r&&r.o.includes(q)))});
+ const gkR=gk?ruleOf(gk):null,gkIn=q=>!!gk&&!(gkR&&gkR.o.includes(q));
+ const slots=[0,1,2,3].map(q=>gk&&!gkIn(q)?11:10);
+ const reqIn=[0,1,2,3].map(q=>field.filter(n=>RI[n].includes(q)));
+ const room=[0,1,2,3].map(q=>Math.min(slots[q],field.filter(n=>AL[n].includes(q)).length));   // 쿼터마다 실제로 채울 수 있는 자리
+ const capN={},floor={},quota={};field.forEach(n=>{capN[n]=AL[n].length*2;floor[n]=RI[n].length*2;quota[n]=floor[n]});
  const avg=n=>st[n]&&st[n].apps?st[n].q/st[n].apps:0;
  const under=n=>prev.q[n]!=null&&prev.q[n]<3;
- /* 몫은 반쿼터 단위(자리 × 2). '반쿼터 없이'면 2칸(1쿼터)씩만.
-    용병은 정한 최소만큼만 주고, 남는 시간은 회원에게 먼저 — 회원이 다 4쿼터를 채우면 그때 용병에게 더 줌.
+ /* 몫은 반쿼터 단위(자리 × 2). '반쿼터 없이'면 2칸(1쿼터)씩만. 사람마다 '꼭 뜀' 수만큼은 깔고 시작하고 '쉼'을 뺀 쿼터 수까지만 받음.
+    용병은 정한 최소만큼만 주고, 남는 시간은 회원에게 먼저 — 회원이 다 채우면 그때 용병에게 더 줌.
     사람이 많아 최소를 못 채우면 모두 똑같이 나누고 용병이 회원보다 많이 뛰지 않게 함 */
- const U=D.whole?2:1,cap=Math.min(8,free.filter(c=>c>0).length*2),mm=Math.min(cap,Math.ceil(D.mercMin*2/U)*U),TOT=sum(free.map(c=>Math.min(c,N)))*2;
- const mercs=flex.filter(isMerc),mems=flex.filter(n=>!isMerc(n));
+ const U=D.whole?2:1,mm=Math.ceil(D.mercMin*2/U)*U,atLeast=n=>Math.max(floor[n],Math.min(capN[n],mm)),TOT=sum(room)*2;
+ const mercs=field.filter(isMerc),mems=field.filter(n=>!isMerc(n));
  const order=list=>[...list].sort((a,b)=>isMerc(a)-isMerc(b)||(under(b)?1:0)-(under(a)?1:0)||avg(a)-avg(b)||key[a]-key[b]);
- const spread=(list,total)=>{let rem=total;while(rem>=U){const n=order(list).filter(x=>quota[x]+U<=cap).sort((a,b)=>quota[a]-quota[b])[0];if(!n)break;quota[n]+=U;rem-=U}return rem};
- let rem=TOT;
- if(N){
-  if(mercs.length&&mm*mercs.length+Math.min(cap,mm)*mems.length<=TOT){
-   mercs.forEach(n=>{quota[n]=mm;rem-=mm});rem=spread(mems,rem);rem=spread(mercs,rem)}
+ const spread=(list,total)=>{let rem=total;while(rem>=U){const n=order(list).filter(x=>quota[x]+U<=capN[x]).sort((a,b)=>quota[a]-quota[b])[0];if(!n)break;quota[n]+=U;rem-=U}return rem};
+ let rem=TOT-sum(field.map(n=>quota[n]));
+ if(field.length){
+  if(mercs.length&&sum(field.map(atLeast))<=TOT){
+   mercs.forEach(n=>{rem-=atLeast(n)-quota[n];quota[n]=atLeast(n)});rem=spread(mems,rem);rem=spread(mercs,rem)}
   else{rem=spread(mems.concat(mercs).sort((a,b)=>isMerc(a)-isMerc(b)),rem)}
  }
- const perm=[0,1,2,3].sort(()=>rand()-.5);
- // 몫대로 쿼터에 넣기: 반쿼터 둘은 짝을 지어 한 자리를 나누고, 나머지는 쿼터마다 필요한 만큼씩
+ const perm=[0,1,2,3].sort(()=>rand()-.5),canQ=(n,q)=>AL[n].includes(q)&&!RI[n].includes(q);
+ // 몫대로 쿼터에 넣기: '꼭 뜀'을 먼저 넣고, 반쿼터 둘은 짝을 지어 한 자리를 나누고, 나머지는 쿼터마다 필요한 만큼씩
  const schedule=()=>{
-  const full={},half=[];flex.forEach(n=>{full[n]=Math.floor(quota[n]/2);if(quota[n]%2)half.push(n)});
+  const full={},half=[];field.forEach(n=>{full[n]=Math.floor(quota[n]/2);if(quota[n]%2)half.push(n)});
   half.sort((a,b)=>(PGRP[posOf(a,st)]||'Z').localeCompare(PGRP[posOf(b,st)]||'Z')||key[a]-key[b]);
-  const pairs=[];for(let i=0;i+1<half.length;i+=2)pairs.push([half[i],half[i+1]]);
+  const pairs=[],left=[...half];while(left.length>1){const x=left.shift(),j=left.findIndex(y=>[0,1,2,3].some(q=>canQ(x,q)&&canQ(y,q)));if(j>=0)pairs.push([x,left.splice(j,1)[0]])}
+  const need0={};field.forEach(n=>need0[n]=full[n]-RI[n].length);
   let capQ,pq,inPair;
-  // 반쿼터 짝은 쿼터를 섞은 순서대로 하나씩 (빈자리 없는 쿼터는 건너뜀)
-  const place=pick=>{capQ=free.map(c=>Math.min(c,N));pq=[];let qc=0;pairs.forEach(()=>{const q=pick(qc++);pq.push(q);capQ[q]--});inPair={};pairs.forEach((pr,i)=>pr.forEach(n=>inPair[n]=pq[i]))};
-  place(i=>{let t=0,q;do{q=perm[(i+t)%4];t++}while(capQ[q]<=0&&t<4);return q});
-  const need={...full},play=[[],[],[],[]];
+  // 반쿼터 짝은 둘 다 뛸 수 있는 쿼터 중 섞은 순서대로 (빈자리 없는 쿼터는 건너뜀)
+  const place=pick=>{capQ=[0,1,2,3].map(q=>room[q]-reqIn[q].length);pq=[];let ok=true;
+   pairs.forEach((pr,i)=>{const c=[0,1,2,3].filter(q=>capQ[q]>0&&pr.every(n=>canQ(n,q)));const q=pick(i,c);if(q==null){ok=false;pq.push(-1);return}pq.push(q);capQ[q]--});
+   inPair={};pairs.forEach((pr,i)=>pr.forEach(n=>inPair[n]=pq[i]));return ok};
+  const okQ=(n,q)=>canQ(n,q)&&inPair[n]!==q;
+  const placed=place((i,c)=>{for(let t=0;t<4;t++){const q=perm[(i+t)%4];if(c.includes(q))return q}return null});
+  const need={...need0},play=[[],[],[],[]];
   for(let q=0;q<4;q++){
-   play[q].push(...fixedIn[q]);
-   const avail=n=>{let c=0;for(let k=q;k<4;k++)if(inPair[n]!==k&&capQ[k]>0)c++;return c};
-   const c=flex.filter(n=>need[n]>0&&inPair[n]!==q).map(n=>({n,u:need[n]/Math.max(1,avail(n)),sat:q>0&&!play[q-1].includes(n)?1:0,k:key[n]}));
+   play[q].push(...reqIn[q]);if(!placed)continue;
+   const avail=n=>{let c=0;for(let k=q;k<4;k++)if(okQ(n,k)&&capQ[k]>0)c++;return c};
+   const c=field.filter(n=>need[n]>0&&okQ(n,q)).map(n=>({n,u:need[n]/Math.max(1,avail(n)),sat:q>0&&!play[q-1].includes(n)?1:0,k:key[n]}));
    c.sort((a,b)=>b.u-a.u||b.sat-a.sat||a.k-b.k);
    c.slice(0,Math.max(0,capQ[q])).forEach(o=>{play[q].push(o.n);need[o.n]--});
   }
-  // 순서대로 넣다가 막히면(쿼터마다 빈자리가 다를 때) 짝 쿼터를 바꿔 가며 쿼터별 빈자리에 정확히 맞게 다시 짬
-  if(Object.values(need).some(v=>v>0)){let fp=flowSched(flex,full,(n,q)=>inPair[n]!==q,capQ);
-   for(let t=0;!fp&&pairs.length&&t<16;t++){place(()=>{const ok=[0,1,2,3].filter(q=>capQ[q]>0);return ok.length?ok[Math.floor(rand()*ok.length)]:0});if(capQ.some(c=>c<0))continue;fp=flowSched(flex,full,(n,q)=>inPair[n]!==q,capQ)}
-   if(!fp)return null;for(let q=0;q<4;q++)play[q]=[...fixedIn[q],...fp[q]]}
+  // 순서대로 넣다가 막히면(쿼터마다 빈자리·쉬는 사람이 다를 때) 짝 쿼터를 바꿔 가며 쿼터별 빈자리에 정확히 맞게 다시 짬
+  if(!placed||Object.values(need).some(v=>v>0)){let fp=placed?flowSched(field,need0,okQ,capQ):null;
+   for(let t=0;!fp&&t<16;t++){if(!place((i,c)=>c.length?c[Math.floor(rand()*c.length)]:null))continue;fp=flowSched(field,need0,okQ,capQ)}
+   if(!fp)return null;for(let q=0;q<4;q++)play[q]=[...reqIn[q],...fp[q]]}
   return{play,pairs,pq}};
  // 그래도 안 들어가면(예: 2Q 빈자리는 6개인데 4쿼터를 다 뛸 사람이 7명) 가장 많이 받은 사람의 몫을 가장 적게 받은 사람에게 조금씩 옮김
  let sch=schedule();
- for(let t=0;!sch&&t<16;t++){const top=Math.max(...flex.map(n=>quota[n])),hi=order(flex.filter(n=>quota[n]===top)).pop();
-  const lo=order(flex.filter(n=>n!==hi&&quota[n]+U<=cap)).sort((a,b)=>quota[a]-quota[b])[0];
-  if(!hi||!lo||quota[hi]-quota[lo]<=U)break;quota[hi]-=U;quota[lo]+=U;sch=schedule()}
+ // (처음 몇 번은 회원 먼저, 그래도 안 되면 같은 몫인 사람 중 아무나 — 같은 두 상태를 오가며 맴돌지 않게)
+ for(let t=0;!sch&&t<24;t++){const cand=field.filter(n=>quota[n]-U>=floor[n]);if(!cand.length)break;const top=Math.max(...cand.map(n=>quota[n])),hi=order(cand.filter(n=>quota[n]===top)).pop();
+  const low=field.filter(n=>n!==hi&&quota[n]+U<=capN[n]);if(!low.length)break;const mn=Math.min(...low.map(n=>quota[n])),lg=order(low.filter(n=>quota[n]===mn));
+  const lo=t<6?lg[0]:lg[Math.floor(rand()*lg.length)];
+  if(!hi||!lo||quota[hi]-quota[lo]<U)break;quota[hi]-=U;quota[lo]+=U;sch=schedule()}
  if(!sch)return null;
  const{play,pairs,pq}=sch;
  const lu=forms.map(f=>({f,s:FORM[f].slots.map(()=>[])}));let cost=0;
@@ -579,7 +591,7 @@ function tryAssign(field,gk,st,prev,sd,forms){
 function autoAssign(){
  const D=S.draft,gk=D.gk,field=attendees().filter(n=>n!==gk),st=pstats(),prev=prevInfo(D.date),forms=D.lineup.map(x=>x.f);
  const gkR=gk?ruleOf(gk):null;
- for(let q=0;q<4;q++){const n=field.filter(x=>(ruleOf(x)||[]).includes(q)).length,room=gk&&gkR&&!gkR.includes(q)?11:10;if(n>room)return`${q+1}Q에 뛰기로 고정한 사람이 ${n}명이라 자리(${room})보다 많아요`}
+ for(let q=0;q<4;q++){const n=field.filter(x=>(ruleOf(x)||{i:[]}).i.includes(q)).length,room=gk&&gkR&&gkR.o.includes(q)?11:10;if(n>room)return`${q+1}Q에 꼭 뛰기로 한 사람이 ${n}명이라 자리(${room})보다 많아요`}
  let best=null;for(let t=0;t<120&&!(best&&t>=60);t++){const r=tryAssign(field,gk,st,prev,D.seed*7919+t*104729,forms);if(r&&(!best||r.cost<best.cost))best=r}
  if(!best)return false;D.lineup=best.lineup;D.quota=best.quota;if(DUTY)fillDuties(['cam']);return true;
 }
@@ -916,7 +928,7 @@ function vSquad(){
   </div>
   <datalist id="sq_v">${venues().map(v=>`<option value="${esc(v)}">`).join('')}</datalist><datalist id="sq_o">${opps().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
   <div style="margin-top:14px"><b>참석 ${att.length}명</b> <span class="mute small">(회원 ${att.length-D.mercs.length} · 용병 ${D.mercs.length})${D.sample?' · 예시로 11/7 참석자를 넣어 뒀어요':''}</span>
-   <div class="atl">${att.map(n=>`<span class="pp ${isMerc(n)?'m':''}">${canEdit?`<button class="pname" data-a="ruleP" data-n="${esc(n)}" aria-label="${esc(n)} 뛸 쿼터 정하기">${esc(n)}</button>`:esc(n)}${ruleOf(n)?`<small class="rq" title="이 쿼터에만 뛰어요">${qLab(ruleOf(n))}</small>`:''}${isMerc(n)?` <small class="mute">용병</small>${canEdit?`<button class="ppos ${posShort(P(n))?'':'no'}" data-a="editP" data-n="${esc(n)}" data-sq="1" aria-label="${esc(n)} 포지션 고르기">${esc(posShort(P(n))||'포지션')}</button>`:(posShort(P(n))?` <small class="mute">${esc(posShort(P(n)))}</small>`:'')}`:''}<button class="edit-only" data-a="rmAtt" data-n="${esc(n)}" aria-label="${esc(n)} 빼기">×</button></span>`).join('')}</div>
+   <div class="atl">${att.map(n=>`<span class="pp ${isMerc(n)?'m':''}">${canEdit?`<button class="pname" data-a="ruleP" data-n="${esc(n)}" aria-label="${esc(n)} 뛸 쿼터 정하기">${esc(n)}</button>`:esc(n)}${ruleBadge(n)}${isMerc(n)?` <small class="mute">용병</small>${canEdit?`<button class="ppos ${posShort(P(n))?'':'no'}" data-a="editP" data-n="${esc(n)}" data-sq="1" aria-label="${esc(n)} 포지션 고르기">${esc(posShort(P(n))||'포지션')}</button>`:(posShort(P(n))?` <small class="mute">${esc(posShort(P(n)))}</small>`:'')}`:''}<button class="edit-only" data-a="rmAtt" data-n="${esc(n)}" aria-label="${esc(n)} 빼기">×</button></span>`).join('')}</div>
    <div class="row edit-only" style="margin-top:8px">
     <select data-f="addAtt" style="width:auto;max-width:200px"><option value="">+ 회원 추가</option>${memNot.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select>
     <select data-f="addMerc" style="width:auto;max-width:200px"><option value="">+ 용병 (기존)</option>${mercAll.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select>
@@ -935,15 +947,18 @@ function vSquad(){
   ${sortN.map(n=>{const a=q[n]||[0,0,0,0],t=sum(a),tg=n===D.gk?4:D.quota?.[n];const pv=prev.q[n];const pri=pv!=null&&pv<3;const bad=n!==D.gk&&((isMerc(n)&&t<2.5)||(pri&&t<3)||t===0);
    return `<tr><td>${esc(n)}${n===D.gk?'<span class="tag">GK</span>':''}${isMerc(n)?'<span class="tag m">용병</span>':''}${pri?'<span class="tag">우선</span>':''}</td><td class="num">${pv!=null?fq(pv):'-'}</td><td class="num">${tg!=null?fq(tg):'-'}</td>${a.map(v=>`<td class="q">${v?fq(v):'<span class="mute">·</span>'}</td>`).join('')}<td class="num ${bad?'bad':''}"><b>${fq(t)}</b></td></tr>`}).join('')}
   </tbody></table></div>
-  <p class="mute small">자동 배치 규칙: 10자리 × 4쿼터 = 40자리를 나눠요. 참석자 이름을 눌러 뛸 쿼터를 정한 사람(예: 일찍 가면 1·2·3Q)은 그 쿼터에 먼저 넣고, 남는 자리를 아래처럼 나눠요. 용병은 정한 최소 쿼터만큼만 주고 남는 시간은 회원에게 먼저 줘요(지난 경기 3쿼터 미만 → 시즌 평균 출전이 적은 순). 회원이 모두 4쿼터를 채우면 그때 용병에게 더 주고, 사람이 많아 최소를 못 채우면 모두 똑같이 나누되 용병이 회원보다 많이 뛰지 않게 해요. '반쿼터 없이'를 켜면 모두 2·3·4쿼터처럼 딱 나눠떨어지게 주고(용병 최소 2.5는 3으로), 끄면 반쿼터는 두 명이 한 자리를 나눠 뛰어요. 포지션은 등록한 1~5순위 포지션을 순서대로 우선해서 맞추고(미등록이면 지난 스쿼드 기록), 여러 조합 중 포지션이 가장 잘 맞는 걸 골라요. 자리를 누르면 직접 바꿀 수 있어요.</p></div>
+  <p class="mute small">자동 배치 규칙: 10자리 × 4쿼터 = 40자리를 나눠요. 참석자 이름을 눌러 쿼터마다 '꼭 뜀'·'쉼'을 정한 사람은 그걸 먼저 지키고(예: 늦게 오면 1Q 쉼), 남는 자리를 아래처럼 나눠요. 용병은 정한 최소 쿼터만큼만 주고 남는 시간은 회원에게 먼저 줘요(지난 경기 3쿼터 미만 → 시즌 평균 출전이 적은 순). 회원이 모두 4쿼터를 채우면 그때 용병에게 더 주고, 사람이 많아 최소를 못 채우면 모두 똑같이 나누되 용병이 회원보다 많이 뛰지 않게 해요. '반쿼터 없이'를 켜면 모두 2·3·4쿼터처럼 딱 나눠떨어지게 주고(용병 최소 2.5는 3으로), 끄면 반쿼터는 두 명이 한 자리를 나눠 뛰어요. 포지션은 등록한 1~5순위 포지션을 순서대로 우선해서 맞추고(미등록이면 지난 스쿼드 기록), 여러 조합 중 포지션이 가장 잘 맞는 걸 골라요. 자리를 누르면 직접 바꿀 수 있어요.</p></div>
  </section>`;
 }
-function ruleSheet(n){const r=ruleOf(n)||[];
- openSheet(`<h3>${esc(n)} · 오늘 뛸 쿼터</h3>
-  <div class="qpick" role="group" aria-label="뛸 쿼터">${[0,1,2,3].map(i=>`<button class="${r.includes(i)?'on':''}" data-a="ruleQ" data-n="${esc(n)}" data-v="${i}" aria-pressed="${r.includes(i)}">${i+1}Q</button>`).join('')}</div>
-  <p class="small" style="margin:12px 0 0">${r.length?`<b>${qLab(r)}</b>에 한 쿼터씩 꼭 뛰고, 나머지 쿼터는 쉬어요.`:'<span class="mute">규칙 없음 — 다른 사람과 똑같이 자동 배치해요.</span>'}</p>
-  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="ruleDone">확인</button><button class="btn" data-a="ruleClr" data-n="${esc(n)}" ${r.length?'':'disabled'}>규칙 없애기</button></div>
-  <p class="mute small foot">일찍 가는 사람은 1·2·3Q, 늦게 오는 사람은 2·3·4Q, 두 쿼터만 뛰는 사람은 그 두 쿼터를 골라 주세요. 규칙이 있는 사람을 먼저 넣고 남는 자리를 원래 규칙대로 나눠요. 날짜를 바꾸면 쿼터 규칙은 지워져요.</p>`,false,true)}
+function ruleSheet(n){const r=ruleOf(n)||{i:[],o:[]},st=i=>r.i.includes(i)?'in':r.o.includes(i)?'out':'';
+ const auto=[0,1,2,3].filter(i=>!st(i));
+ const parts=[r.i.length&&[`<b>${qLab(r.i)}</b>는 꼭 뛰`,'고','어요'],r.o.length&&[`<b>${qLab(r.o)}</b>는 쉬`,'고','어요'],auto.length&&auto.length<4&&[`${qLab(auto)}는 자동으로 정`,'하고','해요']].filter(Boolean);
+ const sumL=parts.map((x,k)=>x[0]+(k===parts.length-1?x[2]+'.':x[1])).join(', ');
+ openSheet(`<h3>${esc(n)} · 쿼터 규칙</h3>
+  <div class="qpick" role="group" aria-label="쿼터별 규칙">${[0,1,2,3].map(i=>`<button class="${st(i)}" data-a="ruleQ" data-n="${esc(n)}" data-v="${i}" aria-label="${i+1}쿼터 ${st(i)==='in'?'꼭 뜀':st(i)==='out'?'쉼':'자동'}"><b>${i+1}Q</b><span>${st(i)==='in'?'꼭 뜀':st(i)==='out'?'쉼':'자동'}</span></button>`).join('')}</div>
+  <p class="small" style="margin:12px 0 0">${r.i.length||r.o.length?sumL:'<span class="mute">규칙 없음 — 다른 사람과 똑같이 자동 배치해요.</span>'}</p>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="ruleDone">확인</button><button class="btn" data-a="ruleClr" data-n="${esc(n)}" ${r.i.length||r.o.length?'':'disabled'}>규칙 없애기</button></div>
+  <p class="mute small foot">쿼터를 누를 때마다 자동 → <b>꼭 뜀</b> → <b>쉼</b> → 자동으로 바뀌어요. 1Q에 늦게 오면 1Q만 쉼, 일찍 가면 4Q만 쉼으로 두고 나머지는 자동으로 두면 돼요. 꼭 뜀은 그 쿼터를 통째로 뛰어요. 규칙 있는 쿼터를 먼저 지키고 나머지 자리를 원래 규칙대로 나눠요. 날짜를 바꾸면 쿼터 규칙은 지워져요.</p>`,false,true)}
 function squadWarn(){
  const D=S.draft,w=[],q=qOf(D.lineup),att=attendees(),prev=prevInfo(D.date);
  if(att.length-(att.includes(D.gk)?1:0)<10)w.push(`필드 참석자가 ${att.length-(att.includes(D.gk)?1:0)}명이라 10자리를 다 못 채워요`);
@@ -951,17 +966,17 @@ function squadWarn(){
   const seen={};Qr.s.flat().forEach(n=>{if(seen[n])w.push(`${qi+1}Q에 ${n} 중복`);seen[n]=1});
   if(DUTY){const du=D.duties[qi]||{};[['cam','촬영'],['ref','레프리']].forEach(([k,l])=>{if(du[k]&&seen[du[k]])w.push(`${qi+1}Q ${l} ${du[k]}이(가) 그 쿼터에 출전해요`)});if(du.cam&&du.cam===du.ref)w.push(`${qi+1}Q 촬영과 레프리가 같은 사람이에요`)}});
  att.forEach(n=>{const r=ruleOf(n);
-  if(r){const per=q[n]||[0,0,0,0],off=[0,1,2,3].filter(i=>!r.includes(i)&&per[i]>0),miss=[0,1,2,3].filter(i=>r.includes(i)&&per[i]<1);
-   if(off.length)w.push(`${n}: ${qLab(r)}만 뛰기로 했는데 ${qLab(off)}에도 들어가 있어요`);
-   if(miss.length)w.push(`${n}: ${qLab(r)}에 뛰기로 했는데 ${qLab(miss)}에 ${miss.some(i=>per[i]>0)?'반만':'안'} 들어가 있어요`);return}
+  if(r){const per=q[n]||[0,0,0,0],off=r.o.filter(i=>per[i]>0),miss=r.i.filter(i=>per[i]<1);
+   if(off.length)w.push(`${n}: ${qLab(off)}는 쉬기로 했는데 들어가 있어요`);
+   if(miss.length)w.push(`${n}: ${qLab(miss)}에 꼭 뛰기로 했는데 ${miss.some(i=>per[i]>0)?'반만':'안'} 들어가 있어요`)}
   if(n===D.gk)return;const t=tot(q[n]);
-  if(isMerc(n)&&t<D.mercMin)w.push(`용병 ${n} ${fq(t)}쿼터 — 최소 ${fq(D.mercMin)}쿼터`);
-  else if(prev.q[n]!=null&&prev.q[n]<3&&t<3)w.push(`${n}: 지난 경기 ${fq(prev.q[n])}쿼터였는데 이번에도 ${fq(t)}쿼터`);
+  if(isMerc(n)&&t<D.mercMin&&!(r&&4-r.o.length<D.mercMin))w.push(`용병 ${n} ${fq(t)}쿼터 — 최소 ${fq(D.mercMin)}쿼터`);
+  else if(!r&&prev.q[n]!=null&&prev.q[n]<3&&t<3)w.push(`${n}: 지난 경기 ${fq(prev.q[n])}쿼터였는데 이번에도 ${fq(t)}쿼터`);
   else if(t===0)w.push(`${n} 출전 0쿼터`)});
  Object.keys(q).forEach(n=>{if(!att.includes(n)&&n!==D.gk)w.push(`${n}: 참석자 명단에 없음`)});
  // 고정 골키퍼가 빠지는 쿼터(쿼터 규칙)는 골키퍼 자리에 누가 들어갔는지 확인
- const gR=D.gk?ruleOf(D.gk):null;if(gR)D.lineup.forEach((Qr,qi)=>{if(gR.includes(qi))return;const sl=FORM[Qr.f].slots,g=Qr.s[sl.findIndex(x=>x[0]==='GK')]||[];
-  if(!g.length)w.push(`${qi+1}Q 골키퍼 자리가 비어 있어요 (${D.gk}은(는) ${qLab(gR)}만 뛰어요)`);else g.forEach(n=>{const pp=P(n);if(!pp||![pp.pos,...(pp.subs||[])].includes('GK'))w.push(`${qi+1}Q 골키퍼 ${n} — 골키퍼 포지션이 아니에요. 확인해 주세요`)})});
+ const gR=D.gk?ruleOf(D.gk):null;if(gR&&gR.o.length)D.lineup.forEach((Qr,qi)=>{if(!gR.o.includes(qi))return;const sl=FORM[Qr.f].slots,g=Qr.s[sl.findIndex(x=>x[0]==='GK')]||[];
+  if(!g.length)w.push(`${qi+1}Q 골키퍼 자리가 비어 있어요 (${D.gk}은(는) ${qLab(gR.o)} 쉬어요)`);else g.forEach(n=>{const pp=P(n);if(!pp||![pp.pos,...(pp.subs||[])].includes('GK'))w.push(`${qi+1}Q 골키퍼 ${n} — 골키퍼 포지션이 아니에요. 확인해 주세요`)})});
  return w;
 }
 function pickSheet(qi,i,mode){
@@ -1187,7 +1202,9 @@ const A={
  rmAtt:t=>{const n=t.dataset.n,D=S.draft;if(D.mercs.includes(n))D.mercs=D.mercs.filter(x=>x!==n);else{ensureDate(D.date)[n]='X'}D.sample=false;commit()},
  newMerc:()=>{const n=$('#newMerc').value.trim();if(!n)return;const isNew=!P(n);if(isNew)S.players.push({name:n,type:'merc',pos:'',subs:[],memo:''});else if(!isMerc(n)){ensureDate(S.draft.date)[n]='O';commit();return}if(!S.draft.mercs.includes(n))S.draft.mercs.push(n);S.draft.sample=false;commit();if(isNew)A.editP({dataset:{n,sq:'1'}})},
  ruleP:t=>ruleSheet(t.dataset.n),
- ruleQ:t=>{const n=t.dataset.n,v=+t.dataset.v,R=S.draft.rules||(S.draft.rules={}),r=new Set(R[n]||[]);r.has(v)?r.delete(v):r.add(v);if(r.size)R[n]=[...r].sort();else delete R[n];commit();ruleSheet(n)},
+ ruleQ:t=>{const n=t.dataset.n,v=+t.dataset.v,R=S.draft.rules||(S.draft.rules={}),r=ruleOf(n)||{i:[],o:[]},I=new Set(r.i),O=new Set(r.o);
+  if(I.has(v)){I.delete(v);O.add(v)}else if(O.has(v))O.delete(v);else I.add(v);
+  if(I.size||O.size)R[n]={i:[...I].sort(),o:[...O].sort()};else delete R[n];commit();ruleSheet(n)},
  ruleClr:t=>{delete S.draft.rules[t.dataset.n];commit();ruleSheet(t.dataset.n)},
  ruleDone:()=>{closeSheet();render();toast('자동 배치를 다시 누르면 쿼터 규칙이 적용돼요')},
  auto:()=>{snap();const ok=autoAssign();S.draft.sample=false;commit();toast(ok===true?'자동 배치했어요':typeof ok==='string'?ok:'배치가 안 맞아요 — 참석자나 쿼터 규칙을 확인해 주세요')},
