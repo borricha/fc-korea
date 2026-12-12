@@ -14,21 +14,20 @@
 <meta property="og:url" content="https://borricha.github.io/fc-korea/">
 <meta property="og:description" content="경기 기록 · 출석 · 스쿼드">
 <meta name="description" content="경기 기록 · 출석 · 스쿼드">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css">
 <style>
 /* VOICE: 동네 축구팀 운영진이 폰으로 바로 쓰는 매치데이 도구 — 빠르고 실용적
    IDEA: 경기 날 벤치에 붙이는 팀 시트(쿼터별 라인업 보드 + 기록지)
    PICTURE: 쿼터별 피치 보드 4장, 대시보드는 큰 전적 숫자와 최근 폼 띠
-   COLOUR and TYPE: 유니폼 빨강 + 잉크 검정 + 흰 바탕, 피치만 잔디색 / Black Han Sans 제목, IBM Plex Sans KR 본문
+   COLOUR and TYPE: 유니폼 빨강 + 잉크 검정 + 흰 바탕, 피치만 잔디색 / Wanted Sans (제목 800 · 본문 400)
    LAYOUT: 빨간 헤더 띠 → 탭 → 탭별 작업면, 600px 아래는 한 줄로 쌓음 */
 :root{color-scheme:light;--bg:#fff;--ink:#15171a;--mute:#5f656d;--line:#e2e4e7;--card:#f5f5f3;--red:#d4182c;--head:#d4182c;--pitch:#2e7d46;--chip:#fff;--w:#18794a;--d:#7c828a;--l:#c4302b;--warn:#8a5200;--warnbg:#fff4e0}
 :root[data-theme=dark]{color-scheme:dark;--bg:#101214;--ink:#e9ebee;--mute:#99a0a8;--line:#2a2e33;--card:#181b1f;--red:#e8394b;--head:#9e1424;--pitch:#1f5233;--chip:#e4e7ea;--w:#46c07c;--d:#80868d;--l:#ff6a5d;--warn:#f0b04a;--warnbg:#2b2314}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101214;--ink:#e9ebee;--mute:#99a0a8;--line:#2a2e33;--card:#181b1f;--red:#e8394b;--head:#9e1424;--pitch:#1f5233;--chip:#e4e7ea;--w:#46c07c;--d:#80868d;--l:#ff6a5d;--warn:#f0b04a;--warnbg:#2b2314}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
-h1,h2,h3,.disp{font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Wanted Sans Variable","Wanted Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:inherit;font-weight:800;letter-spacing:-.01em;line-height:1.1;margin:0;text-wrap:balance}
 h2{font-size:clamp(24px,3.6vw,31px)}h3{font-size:19px}
 .band{padding:clamp(20px,3.4vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
 .mute{color:var(--mute)}
@@ -83,12 +82,12 @@ document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dar
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
-.big{font-family:"Black Han Sans",sans-serif;font-size:clamp(58px,9vw,88px);line-height:.95;letter-spacing:-.01em}
+.big{font-weight:800;font-size:clamp(58px,9vw,88px);line-height:.95;letter-spacing:-.01em}
 .big .w{color:var(--w)}.big .l{color:var(--l)}.big small{font-size:.42em;color:var(--mute);margin:0 .12em 0 .04em}
 .kpis{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:14px}.kpis b{font-size:18px;font-variant-numeric:tabular-nums}
 .form{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .fm{border-radius:12px;padding:10px 8px;color:#fff;text-align:center;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
-.fm b{font-family:"Black Han Sans",sans-serif;font-size:26px;font-weight:400;line-height:1}.fm span{font-size:11px;line-height:1.25;opacity:.95}
+.fm b{font-size:24px;font-weight:800;line-height:1}.fm span{font-size:11px;line-height:1.25;opacity:.95}
 .fm.W{background:var(--w)}.fm.D{background:var(--d)}.fm.L{background:var(--l)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:28px}
 .card{background:var(--card);border-radius:14px;padding:18px}
@@ -146,7 +145,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 
 <style>
 .minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
-.minif{margin:0}.minif figcaption{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 4px}.minif figcaption b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:14px}.minif figcaption span{color:var(--mute);font-size:11px}
+.minif{margin:0}.minif figcaption{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 4px}.minif figcaption b{font-weight:800;font-size:14px}.minif figcaption span{color:var(--mute);font-size:11px}
 .mini{position:relative;aspect-ratio:1/1.02;background:var(--pitch);border-radius:8px;overflow:hidden}
 .mini svg{position:absolute;inset:0;width:100%;height:100%}
 .mini span{position:absolute;transform:translate(-50%,-50%);background:var(--chip);color:#15171a;border-radius:4px;font-size:10.5px;font-weight:700;padding:1px 3px;line-height:1.2;text-align:center;white-space:nowrap;max-width:26%;overflow:hidden;text-overflow:ellipsis}
@@ -156,7 +155,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 @media(max-width:600px){.mini span .fn{display:none}.mini span .sn{display:inline}.mini span{font-size:10px;line-height:1.1;padding:1px 2px}}
 .sqgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
 .board{background:var(--card);border-radius:14px;padding:12px}
-.bh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.bh b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px}
+.bh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.bh b{font-weight:800;font-size:22px}
 .bh select{width:auto;min-height:36px;padding:4px 8px;font-size:13px}
 .duty{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-2px 0 8px}.duty label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);white-space:nowrap}.duty select{min-height:34px;padding:2px 6px;font-size:13px}.bh .mute{margin-left:auto;font-size:12px}
 .pitch{position:relative;aspect-ratio:1/.9;background:var(--pitch);border-radius:10px;overflow:hidden}
@@ -484,6 +483,9 @@ function attendees(){const a=S.att[S.draft.date]||{};const mem=S.players.filter(
 // 쿼터 규칙: 참석자 이름을 눌러 쿼터마다 꼭 뜀(i)·쉼(o)·자동을 정함. {i:[...],o:[...]} 없으면 null
 const ruleOf=n=>{const r=S.draft.rules&&S.draft.rules[n];return r&&((r.i||[]).length||(r.o||[]).length)?{i:r.i||[],o:r.o||[]}:null};
 const qLab=r=>r.map(x=>x+1).join('·')+'Q';
+// 사이트 글씨체 (캔버스로 그리는 이미지도 같은 글씨체). 글자 범위별로 나뉜 글꼴이라 그릴 글자가 든 조각을 먼저 받음
+const FF='"Wanted Sans Variable","Wanted Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const fontsFor=async txt=>{try{await Promise.race([document.fonts.load('700 20px "Wanted Sans Variable"',String(txt||'가')),new Promise(r=>setTimeout(r,3000))])}catch(e){}};
 const ruleBadge=n=>{const r=ruleOf(n);return r?`${r.i.length?`<small class="rq" title="이 쿼터는 꼭 뛰어요">${qLab(r.i)}</small>`:''}${r.o.length?`<small class="rq off" title="이 쿼터는 쉬어요">${qLab(r.o)} 쉼</small>`:''}`:''};
 
 /* ---------- 자동 배치 ---------- */
@@ -539,9 +541,10 @@ function tryAssign(field,gk,st,prev,sd,forms){
    mercs.forEach(n=>{rem-=atLeast(n)-quota[n];quota[n]=atLeast(n)});rem=spread(mems,rem);rem=spread(mercs,rem)}
   else{rem=spread(mems.concat(mercs).sort((a,b)=>isMerc(a)-isMerc(b)),rem)}
  }
- const perm=[0,1,2,3].sort(()=>rand()-.5),canQ=(n,q)=>AL[n].includes(q)&&!RI[n].includes(q);
+ // 반쿼터 짝은 가급적 2~4쿼터에: 섞은 2·3·4쿼터를 돌아가며 넣고, 1쿼터는 맨 끝(다른 쿼터에 못 넣을 때만)
+ const perm=[1,2,3].sort(()=>rand()-.5),canQ=(n,q)=>AL[n].includes(q)&&!RI[n].includes(q);
  // 몫대로 쿼터에 넣기: '꼭 뜀'을 먼저 넣고, 반쿼터 둘은 짝을 지어 한 자리를 나누고, 나머지는 쿼터마다 필요한 만큼씩
- const schedule=()=>{
+ const schedule=q1=>{
   const full={},half=[];field.forEach(n=>{full[n]=Math.floor(quota[n]/2);if(quota[n]%2)half.push(n)});
   half.sort((a,b)=>(PGRP[posOf(a,st)]||'Z').localeCompare(PGRP[posOf(b,st)]||'Z')||key[a]-key[b]);
   const pairs=[],left=[...half];while(left.length>1){const x=left.shift(),j=left.findIndex(y=>[0,1,2,3].some(q=>canQ(x,q)&&canQ(y,q)));if(j>=0)pairs.push([x,left.splice(j,1)[0]])}
@@ -552,7 +555,7 @@ function tryAssign(field,gk,st,prev,sd,forms){
    pairs.forEach((pr,i)=>{const c=[0,1,2,3].filter(q=>capQ[q]>0&&pr.every(n=>canQ(n,q)));const q=pick(i,c);if(q==null){ok=false;pq.push(-1);return}pq.push(q);capQ[q]--});
    inPair={};pairs.forEach((pr,i)=>pr.forEach(n=>inPair[n]=pq[i]));return ok};
   const okQ=(n,q)=>canQ(n,q)&&inPair[n]!==q;
-  const placed=place((i,c)=>{for(let t=0;t<4;t++){const q=perm[(i+t)%4];if(c.includes(q))return q}return null});
+  const placed=place((i,c)=>{for(let t=0;t<3;t++){const q=perm[(i+t)%3];if(c.includes(q))return q}return q1&&c.includes(0)?0:null});
   const need={...need0},play=[[],[],[],[]];
   for(let q=0;q<4;q++){
    play[q].push(...reqIn[q]);if(!placed)continue;
@@ -563,16 +566,23 @@ function tryAssign(field,gk,st,prev,sd,forms){
   }
   // 순서대로 넣다가 막히면(쿼터마다 빈자리·쉬는 사람이 다를 때) 짝 쿼터를 바꿔 가며 쿼터별 빈자리에 정확히 맞게 다시 짬
   if(!placed||Object.values(need).some(v=>v>0)){let fp=placed?flowSched(field,need0,okQ,capQ):null;
-   for(let t=0;!fp&&t<16;t++){if(!place((i,c)=>c.length?c[Math.floor(rand()*c.length)]:null))continue;fp=flowSched(field,need0,okQ,capQ)}
+   for(let t=0;!fp&&t<16;t++){if(!place((i,c)=>{const d=q1?c:c.filter(q=>q);return d.length?d[Math.floor(rand()*d.length)]:null}))continue;fp=flowSched(field,need0,okQ,capQ)}
    if(!fp)return null;for(let q=0;q<4;q++)play[q]=[...reqIn[q],...fp[q]]}
   return{play,pairs,pq}};
  // 그래도 안 들어가면(예: 2Q 빈자리는 6개인데 4쿼터를 다 뛸 사람이 7명) 가장 많이 받은 사람의 몫을 가장 적게 받은 사람에게 조금씩 옮김
- let sch=schedule();
+ // 1) 반쿼터 짝을 2~4쿼터에만 넣어서 맞춰 봄
+ let sch=schedule(false);
+ // 2) 안 되면(쿼터마다 자리가 딱 맞아 짝이 1쿼터에 꼭 들어가야 할 때) 반쿼터 짝 하나를 풀어 우선순위 높은 사람 +0.5, 낮은 사람 -0.5 (용병이 먼저 덜 뜀)
+ const q0={...quota};
+ for(let k=0;!sch&&k<2;k++){const hs=order(field.filter(n=>quota[n]%2));if(hs.length<2)break;
+  const up=hs.find(n=>quota[n]+1<=capN[n]),dn=[...hs].reverse().find(n=>n!==up&&quota[n]-1>=floor[n]);if(!up||!dn)break;quota[up]++;quota[dn]--;sch=schedule(false)}
+ // 3) 그래도 안 되면 원래 몫으로 1쿼터에도 짝을 허용
+ if(!sch){Object.assign(quota,q0);sch=schedule(true)}
  // (처음 몇 번은 회원 먼저, 그래도 안 되면 같은 몫인 사람 중 아무나 — 같은 두 상태를 오가며 맴돌지 않게)
  for(let t=0;!sch&&t<24;t++){const cand=field.filter(n=>quota[n]-U>=floor[n]);if(!cand.length)break;const top=Math.max(...cand.map(n=>quota[n])),hi=order(cand.filter(n=>quota[n]===top)).pop();
   const low=field.filter(n=>n!==hi&&quota[n]+U<=capN[n]);if(!low.length)break;const mn=Math.min(...low.map(n=>quota[n])),lg=order(low.filter(n=>quota[n]===mn));
   const lo=t<6?lg[0]:lg[Math.floor(rand()*lg.length)];
-  if(!hi||!lo||quota[hi]-quota[lo]<U)break;quota[hi]-=U;quota[lo]+=U;sch=schedule()}
+  if(!hi||!lo||quota[hi]-quota[lo]<U)break;quota[hi]-=U;quota[lo]+=U;sch=schedule(true)}
  if(!sch)return null;
  const{play,pairs,pq}=sch;
  const lu=forms.map(f=>({f,s:FORM[f].slots.map(()=>[])}));let cost=0;
@@ -947,7 +957,7 @@ function vSquad(){
   ${sortN.map(n=>{const a=q[n]||[0,0,0,0],t=sum(a),tg=n===D.gk?4:D.quota?.[n];const pv=prev.q[n];const pri=pv!=null&&pv<3;const bad=n!==D.gk&&((isMerc(n)&&t<2.5)||(pri&&t<3)||t===0);
    return `<tr><td>${esc(n)}${n===D.gk?'<span class="tag">GK</span>':''}${isMerc(n)?'<span class="tag m">용병</span>':''}${pri?'<span class="tag">우선</span>':''}</td><td class="num">${pv!=null?fq(pv):'-'}</td><td class="num">${tg!=null?fq(tg):'-'}</td>${a.map(v=>`<td class="q">${v?fq(v):'<span class="mute">·</span>'}</td>`).join('')}<td class="num ${bad?'bad':''}"><b>${fq(t)}</b></td></tr>`}).join('')}
   </tbody></table></div>
-  <p class="mute small">자동 배치 규칙: 10자리 × 4쿼터 = 40자리를 나눠요. 참석자 이름을 눌러 쿼터마다 '꼭 뜀'·'쉼'을 정한 사람은 그걸 먼저 지키고(예: 늦게 오면 1Q 쉼), 남는 자리를 아래처럼 나눠요. 용병은 정한 최소 쿼터만큼만 주고 남는 시간은 회원에게 먼저 줘요(지난 경기 3쿼터 미만 → 시즌 평균 출전이 적은 순). 회원이 모두 4쿼터를 채우면 그때 용병에게 더 주고, 사람이 많아 최소를 못 채우면 모두 똑같이 나누되 용병이 회원보다 많이 뛰지 않게 해요. '반쿼터 없이'를 켜면 모두 2·3·4쿼터처럼 딱 나눠떨어지게 주고(용병 최소 2.5는 3으로), 끄면 반쿼터는 두 명이 한 자리를 나눠 뛰어요. 포지션은 등록한 1~5순위 포지션을 순서대로 우선해서 맞추고(미등록이면 지난 스쿼드 기록), 여러 조합 중 포지션이 가장 잘 맞는 걸 골라요. 자리를 누르면 직접 바꿀 수 있어요.</p></div>
+  <p class="mute small">자동 배치 규칙: 10자리 × 4쿼터 = 40자리를 나눠요. 참석자 이름을 눌러 쿼터마다 '꼭 뜀'·'쉼'을 정한 사람은 그걸 먼저 지키고(예: 늦게 오면 1Q 쉼), 남는 자리를 아래처럼 나눠요. 용병은 정한 최소 쿼터만큼만 주고 남는 시간은 회원에게 먼저 줘요(지난 경기 3쿼터 미만 → 시즌 평균 출전이 적은 순). 회원이 모두 4쿼터를 채우면 그때 용병에게 더 주고, 사람이 많아 최소를 못 채우면 모두 똑같이 나누되 용병이 회원보다 많이 뛰지 않게 해요. '반쿼터 없이'를 켜면 모두 2·3·4쿼터처럼 딱 나눠떨어지게 주고(용병 최소 2.5는 3으로), 끄면 반쿼터는 두 명이 한 자리를 나눠 뛰고, 반쿼터 짝은 가급적 1쿼터를 빼고 2~4쿼터에 넣어요. 포지션은 등록한 1~5순위 포지션을 순서대로 우선해서 맞추고(미등록이면 지난 스쿼드 기록), 여러 조합 중 포지션이 가장 잘 맞는 걸 골라요. 자리를 누르면 직접 바꿀 수 있어요.</p></div>
  </section>`;
 }
 function ruleSheet(n){const r=ruleOf(n)||{i:[],o:[]},st=i=>r.i.includes(i)?'in':r.o.includes(i)?'out':'';
@@ -1010,7 +1020,7 @@ function kakaoText(){
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 async function makeImage(){
  try{await document.fonts.ready}catch(e){}
- const D=S.draft,att=attendees(),q=qOf(D.lineup),F='"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+ const D=S.draft,att=attendees(),q=qOf(D.lineup),F=FF;await fontsFor(JSON.stringify(D)+att.join('')+TEAM.name+'쿼터벤치촬영레프리물담당골키퍼용병0123456789·:');
  const EX=DUTY&&D.duties.some(x=>x.cam||x.ref)?28:0,W=1200,PW=570,PH=500,HD=112,GP=20,names=Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0]));
  const rowsT=Math.ceil(names.length/5),H=HD+GP+2*(PH+56+EX)+40+rowsT*32+24;
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -1467,11 +1477,12 @@ function tacText(t){const L=[`[${TEAM.name} 전술] ${t.name} · ${(TSTYLE.find(
  if(t.cards.length)L.push('작전 카드: '+t.cards.map(c=>c.name+(cardChanges(t,c).length?` (${cardChanges(t,c).join(', ')})`:'')).join(' / '));
  if(t.memo)L.push(t.memo);return L.join('\n')}
 async function tacImage(t){
- const W=1200,PW=540,PH=Math.round(PW*105/68),HD=130,F='"Pretendard","Noto Sans KR",sans-serif';
+ const W=1200,PW=540,PH=Math.round(PW*105/68),HD=130,F=FF;
  const chL=TI.map(G=>({t:G.t,ch:G.items.filter(it=>tiv(t,it[0])!==it[3]).map(it=>`${it[1]}: ${it[2][tiv(t,it[0])]}`)})).filter(g=>g.ch.length);
  const lines=chL.reduce((a,g)=>a+1+g.ch.length,0)+(t.pats.length?1+t.pats.length:0)+(t.cards.length?1+t.cards.length:0);
  const H=HD+40+PH+60+Math.max(1,Math.ceil(lines/2))*34+80;
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ await fontsFor(JSON.stringify(t)+JSON.stringify(TI)+TEAM.name+JSON.stringify(TSTYLE)+TMENT.join(''));
  try{await document.fonts.ready}catch(e){}
  x.fillStyle='#0f1924';x.fillRect(0,0,W,H);x.fillStyle=HEADC;x.fillRect(0,0,W,HD);
  x.fillStyle='#fff';x.font=`700 46px ${F}`;x.fillText(`${TEAM.name} · ${t.name}`,40,64);x.font=`500 24px ${F}`;x.fillText(`${(TSTYLE.find(s=>s[0]===t.style)||TSTYLE[0])[1]}  ·  멘탈리티 ${TMENT[t.ment]}`,40,104);
