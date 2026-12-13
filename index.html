@@ -444,7 +444,9 @@ const CFG=window.FC_CONFIG||{},API=String(CFG.api||'').trim();
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const ID=String(CFG.id||'fc-korea'),TEAM=Object.assign({name:'FC 꼬레아'},CFG.team||{}),EXTRA=!!CFG.extra,ACC=(CFG.theme&&CFG.theme.light&&CFG.theme.light.accent)||'#d4182c',HEADC=(CFG.theme&&CFG.theme.light&&CFG.theme.light.head)||'#d4182c';
-const CACHE=ID+'-cache-v1',KEYK=ID+'-key',THK=ID+'-theme';
+const CACHE=ID+'-cache-v1',KEYK=ID+'-key',THK=ID+'-theme',GUESTK=ID+'-guest';
+// 처음 들어올 때 '운영진이세요?'를 물음 (운영진 → 코드 입력, 운영진 아님 → 코드 없이 보기). config.js의 ask로 켜고 끔, 꼬레아는 기본으로 켬
+const ASK=CFG.ask??(ID==='fc-korea');
 const TACT=CFG.tactics!=null?!!CFG.tactics:ID==='fc-korea';
 let BASE=null,mergeTry=0,failTry=0,lastErr='',PATCH_OK=true;
 let KEY=lsGet(KEYK)||'',REV=null,canEdit=!API,dirty=0,saved=0,saving=false,timer=null,lastAt=null;
@@ -730,7 +732,7 @@ async function load(quiet){
  if(!quiet)setSt('busy','시트에서 불러오는 중…');
  try{
   const r=await api({action:'load',key:KEY});
-  if(!r.ok){if(r.error==='auth'){const had=!!KEY;KEY='';lsSet(KEYK,null);canEdit=false;render();setSt('err','이 사이트는 코드가 있어야 볼 수 있어요');return codeSheet(had?'코드가 맞지 않아요':'')}throw new Error(r.error)}
+  if(!r.ok){if(r.error==='auth'){const had=!!KEY;KEY='';lsSet(KEYK,null);canEdit=false;render();setSt('err','이 사이트는 코드가 있어야 볼 수 있어요');return codeSheet(had?'코드가 맞지 않아요':'지금은 보는 데도 코드가 필요해요')}throw new Error(r.error)}
   if(dirty>saved||saving)return;
   S=norm(r.state);BASE=JSON.parse(JSON.stringify(S));REV=r.rev;canEdit=!!r.canEdit;lastAt=new Date();save();render();showSt();
  }catch(e){setSt('err','불러오기 실패 — 인터넷 연결이나 config.js 주소를 확인하고 새로고침을 눌러 주세요')}
@@ -760,6 +762,10 @@ async function push(){
   failTry=0;return setSt('err',`저장 실패 — 새로고침을 누르면 다시 저장해요 (${lastErr})`)}
  saving=false;showSt();if(dirty>saved){clearTimeout(timer);timer=setTimeout(push,300)}
 }
+function welcomeSheet(){
+ openSheet(`<h3>${esc(TEAM.name)}</h3><p style="margin:6px 0 0">운영진이세요?</p>
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-a="iamStaff">운영진 — 코드 입력</button><button class="btn" data-a="iamGuest">운영진 아님 — 그냥 볼게요</button></div>
+  <p class="mute small foot">운영진이 아니면 코드 없이 경기 기록·출석·스쿼드를 볼 수 있어요. 나중에 위쪽 '운영진 코드 입력'으로 언제든 코드를 넣을 수 있어요.</p>`,false,true)}
 function codeSheet(msg){
  openSheet(`<h3>운영진 코드</h3>${msg?`<p style="color:var(--l)">${esc(msg)}</p>`:''}<input id="k_in" type="password" autocomplete="current-password" placeholder="운영진 코드" aria-label="운영진 코드"><div class="row" style="margin-top:12px"><button class="btn pri" data-a="setKey">확인</button>${KEY?'<button class="btn" data-a="logout">이 기기에서 코드 지우기</button>':''}<button class="btn ghost" data-a="close">닫기</button></div><p class="mute small foot">보기는 코드 없이 되고, 운영진 코드를 넣으면 수정까지 할 수 있어요. 코드는 이 기기에만 기억돼요.</p>`);
  $('#k_in').addEventListener('keydown',e=>{if(e.key==='Enter')A.setKey()});
@@ -1175,7 +1181,9 @@ const A={
  theme:()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;lsSet(THK,dark?'light':'dark');applyTheme()},
  code:()=>API?codeSheet():toast('config.js에 Apps Script 주소를 넣으면 시트와 연결돼요'),
  setKey:()=>{const v=$('#k_in').value.trim();if(!v)return;KEY=v;lsSet(KEYK,v);closeSheet();load()},
- logout:()=>{KEY='';lsSet(KEYK,null);canEdit=false;REV=null;closeSheet();render();load()},
+ logout:()=>{KEY='';lsSet(KEYK,null);lsSet(GUESTK,'1');canEdit=false;REV=null;closeSheet();render();load()},
+ iamStaff:()=>codeSheet(''),
+ iamGuest:()=>{lsSet(GUESTK,'1');closeSheet()},
  reload:()=>{if(dirty>saved&&!saving)push();else load()},
  vRefresh:async()=>{if(vBusy)return;vBusy=true;render();const ids=new Set(Object.values(videoMap()).flat().map(v=>v.id));
   const r=await sheetVids('now');vBusy=false;render();
@@ -1612,7 +1620,7 @@ function applyTheme(){const t=lsGet(THK);if(t)document.documentElement.dataset.t
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 $('#tname').textContent=TEAM.name;document.title=TEAM.title||TEAM.name+' 매니저';
 if(CFG.logo){const lg=$('#tlogo');lg.src=CFG.logo;lg.hidden=false;document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]').forEach(l=>{l.removeAttribute('type');l.removeAttribute('sizes');l.href=CFG.icon||CFG.logo})}
-applyTheme();render();showSt();if(API)load();
+applyTheme();render();showSt();if(API){if(ASK&&!KEY&&!lsGet(GUESTK))welcomeSheet();load()}
 }
 </script>
 </body>
