@@ -1238,9 +1238,21 @@ const A={
  kakao:()=>copyText(kakaoText()),
  img:()=>imgSheet(),
  saveImg:()=>{if(!imgSheet.blob){toast('잠시 후 다시 눌러 주세요');return}saveFile(`스쿼드 ${S.draft.date}.png`,imgSheet.blob)},
- toMatch:()=>{const D=S.draft;let m=S.matches.find(x=>x.date===D.date&&(!D.opp||!x.opp||x.opp===D.opp));const lu=JSON.parse(JSON.stringify(D.lineup));
+ // 경기 기록에 저장: 먼저 확인을 받고, 저장한 뒤 스쿼드를 비우고 날짜를 1주일 뒤로
+ toMatch:()=>{const D=S.draft,nx=pd(D.date);nx.setDate(nx.getDate()+7);
+  openSheet(`<h3>경기 기록에 저장할까요?</h3>
+   <p style="margin:8px 0 0"><b>${esc(fd(D.date))}${D.opp?` vs ${esc(D.opp)}`:''}</b>${D.venue?` · ${esc(D.venue)}`:''} — 쿼터별 스쿼드와 출석(뛴 사람 O, 나머지 X)을 경기 기록에 넣어요.</p>
+   <p style="margin:8px 0 0;color:var(--l)"><b>저장하면 스쿼드가 초기화돼요.</b> 자리 배치·용병·쿼터 규칙·담당이 비워지고, 날짜는 1주일 뒤 <b>${esc(fd(ymd(nx)))}</b>로 바뀌어요 (상대·구장·시간도 비워요).</p>
+   <div class="row" style="margin-top:14px"><button class="btn pri" data-a="toMatchGo">저장하고 초기화</button><button class="btn" data-a="close">취소</button></div>`,false,true)},
+ toMatchGo:()=>{closeSheet();const D=S.draft;let m=S.matches.find(x=>x.date===D.date&&(!D.opp||!x.opp||x.opp===D.opp));const lu=JSON.parse(JSON.stringify(D.lineup));
   if(m)Object.assign(m,{lineup:lu,time:D.time||m.time,venue:D.venue||m.venue,opp:D.opp||m.opp});else S.matches.push({id:uid(),date:D.date,time:D.time,venue:D.venue,opp:D.opp,gf:null,ga:null,goals:{},assists:{},lineup:lu});
-  if(D.opp&&!S.teams[D.opp])S.teams[D.opp]={age:'',kit:'',memo:''};syncAtt(D.date);commit();toast('경기 탭에 저장하고 출석도 스쿼드에 맞췄어요 — 경기 후 스코어만 넣으면 돼요')},
+  if(D.opp&&!S.teams[D.opp])S.teams[D.opp]={age:'',kit:'',memo:''};syncAtt(D.date);
+  // 스쿼드 초기화 (포메이션·유니폼·용병 최소 같은 설정과 전술은 그대로)
+  const nx=pd(D.date);nx.setDate(nx.getDate()+7);
+  Object.assign(D,{date:ymd(nx),opp:'',venue:'',time:'',mercs:[],quota:{},rules:{},water:'',sample:false});
+  if(D.gk&&isMerc(D.gk))D.gk='';
+  D.lineup=D.lineup.map(x=>({f:x.f,s:FORM[x.f].slots.map(()=>[])}));(D.duties||[]).forEach(x=>{x.cam='';x.ref=''});undo=[];
+  commit();toast(`경기 기록에 저장했어요 — 스쿼드는 ${fd(D.date)}로 새로 시작해요`)},
  sort:t=>{const k=t.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=['name','type','pos'].includes(k)?1:-1}render()},
  pf:t=>{pFilter=t.dataset.k;render()},
  viewP:t=>{const n=t.dataset.n,p=P(n);if(!p)return;const s=pstats()[n]||{};
@@ -1600,7 +1612,7 @@ document.addEventListener('pointerup',dragEnd);document.addEventListener('pointe
 window.addEventListener('click',e=>{if(tDragJust){tDragJust=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('click',e=>{const svg=e.target.closest&&e.target.closest('#patSvg.ed');if(svg&&!e.target.closest('[data-a]'))patClick(e,svg)});
 
-const EDIT_ACTS=new Set('ruleP ruleQ ruleClr editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate ackI ackAll unackAll addDate addMem rmAtt newMerc auto shuffle undo clearL dutyFill mercMin pick choose clearSlot addHalf toMatch editP saveP delP delPY posTog imp patchY loadL'.split(' '));
+const EDIT_ACTS=new Set('toMatch toMatchGo ruleP ruleQ ruleClr editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate ackI ackAll unackAll addDate addMem rmAtt newMerc auto shuffle undo clearL dutyFill mercMin pick choose clearSlot addHalf toMatch editP saveP delP delPY posTog imp patchY loadL'.split(' '));
 const roMsg=()=>toast(API&&REV==null?'시트에서 불러온 뒤에 고칠 수 있어요':'보기 전용이에요 — 운영진 코드를 넣으면 고칠 수 있어요');
 document.addEventListener('click',e=>{if(!e.target.closest('#cm,[data-a=cyc]'))closeMenu();const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(!canEdit&&EDIT_ACTS.has(t.dataset.a)){e.preventDefault();return roMsg()}const f=A[t.dataset.a];if(f){e.preventDefault();f(t,e)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.a==='showAck'){showAck=t.checked;render();return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}if(f==='since'){S.draft.since=t.value||'';commit();return}const D=S.draft;
