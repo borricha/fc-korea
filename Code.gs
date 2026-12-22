@@ -6,6 +6,7 @@
  *    (보통은 바뀐 줄·칸만 고치는 부분 저장(patch), 가져오기처럼 큰 변경은 전체 저장(save))
  *  - 보기는 링크만 있으면 누구나, 수정은 운영진 코드(EDIT_KEY)가 있어야 함
  *    (보기에도 코드를 걸고 싶으면 스크립트 속성에 VIEW_KEY를 추가)
+ *  - 경기 단체사진은 구글 드라이브의 '<시트 이름> 단체사진' 폴더에 저장 (올리기·지우기는 운영진 코드가 있어야 함)
  *  - 시트를 직접 고치면 버전(rev)이 올라가서, 사이트가 오래된 데이터로 덮어쓰지 못하게 막음
  *
  * 설치 순서는 README.md 참고. 요약:
@@ -61,7 +62,11 @@ function doPost(e) {
   try {
     if (p.action === 'load') {
       if (!canView) return json_({ ok: false, error: 'auth' });
-      return json_({ ok: true, canEdit: canEdit, rev: getRev_(), state: readState_() });
+      return json_({ ok: true, canEdit: canEdit, rev: getRev_(), state: readState_(), photos: photoIndex_() });
+    }
+    if (p.action === 'photo') {
+      if (!canView) return json_({ ok: false, error: 'auth' });
+      return json_(photoAction_(p, canEdit));
     }
     if (p.action === 'videos') {
       if (!canView) return json_({ ok: false, error: 'auth' });
@@ -226,6 +231,110 @@ function readVideos_() {
 function authorizeVideos() {
   const r = UrlFetchApp.fetch('https://www.youtube.com/feeds/videos.xml?channel_id=UCvEGqI2lj6TGLcyIFcg-tyw', { muteHttpExceptions: true });
   Logger.log('유튜브 읽기 확인: 응답 ' + r.getResponseCode() + ' (200이면 정상)');
+}
+
+/* ------------------------------------------------------------------ 경기 단체사진 (구글 드라이브) */
+// 운영진이 사이트에서 올린 사진을 드라이브 폴더에 저장하고, '사진' 탭에 어느 경기 사진인지 적어 둠.
+// 파일은 드라이브에서 비공개로 남고, 사이트가 이 스크립트를 통해서만 읽어 감.
+// 처음 쓸 때는 함수 목록에서 authorizePhotos를 한 번 실행해서 드라이브 권한을 승인한 뒤 다시 배포해 주세요.
+const PHOTO_TAB = '사진';
+const PHOTO_HEAD = ['경기ID', '사진 파일', '사람 분리 파일', '사람 위치', '올린 시각'];
+
+function photoRows_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(PHOTO_TAB);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 5).getDisplayValues().map(function (r, i) {
+    return { row: i + 2, id: String(r[0]).trim(), jpg: String(r[1]).trim(), mask: String(r[2]).trim(), box: String(r[3]).trim(), at: String(r[4]).trim() };
+  }).filter(function (r) { return r.id !== ''; });
+}
+
+/** 사진이 있는 경기 목록: { 경기ID: 올린 시각 } */
+function photoIndex_() {
+  const o = {};
+  try { photoRows_().forEach(function (r) { if (r.jpg) o[r.id] = r.at || '1'; }); } catch (e) {}
+  return o;
+}
+
+function photoFolder_() {
+  const id = getMeta_()['사진 폴더'];
+  if (id) {
+    try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {}
+  }
+  const f = DriveApp.createFolder(SpreadsheetApp.getActive().getName() + ' 단체사진');
+  setMeta_('사진 폴더', f.getId());
+  return f;
+}
+
+function trashFile_(id) {
+  if (!id) return;
+  try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {}
+}
+
+function photoAction_(p, canEdit) {
+  const id = String(p.id || '').trim(), op = String(p.op || 'get');
+  if (!id || id.length > 80) return { ok: false, error: 'bad_id' };
+  if (op === 'get') {
+    const r = photoRows_().filter(function (x) { return x.id === id; })[0];
+    if (!r || !r.jpg) return { ok: true, photo: null };
+    const read = function (f) { return Utilities.base64Encode(DriveApp.getFileById(f).getBlob().getBytes()); };
+    let jpg = '', mask = '';
+    try { const f = DriveApp.getFileById(r.jpg); if (f.isTrashed()) return { ok: true, photo: null }; } catch (e) {
+      if (/권한|permission|authori/i.test(String(e))) throw e;
+      return { ok: true, photo: null };     // 드라이브에서 직접 지운 경우
+    }
+    jpg = read(r.jpg);
+    if (r.mask) { try { mask = read(r.mask); } catch (e) {} }
+    let box = null;
+    try { box = JSON.parse(r.box); } catch (e) {}
+    return { ok: true, photo: { jpg: jpg, mask: box ? mask : '', box: box, at: r.at } };
+  }
+  if (!canEdit) return { ok: false, error: 'auth' };
+  if (op !== 'put' && op !== 'del') return { ok: false, error: 'bad_op' };
+
+  let jb = null, mb = null, box = '';
+  if (op === 'put') {
+    const j = String(p.jpg || ''), k = String(p.mask || '');
+    if (!j || j.length > 4000000 || k.length > 1000000) return { ok: false, error: 'photo_size' };
+    jb = Utilities.base64Decode(j);
+    if ((jb[0] & 255) !== 255 || (jb[1] & 255) !== 216) return { ok: false, error: 'photo_type' };   // JPEG만
+    if (k && Array.isArray(p.box) && p.box.length === 4 && p.box.every(function (v) { return typeof v === 'number' && isFinite(v); })) {
+      mb = Utilities.base64Decode(k);
+      if ((mb[0] & 255) !== 255 || (mb[1] & 255) !== 216) mb = null; else box = JSON.stringify(p.box);
+    }
+    if (readState_().matches.every(function (m) { return String(m.id) !== id; })) return { ok: false, error: 'no_match' };
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const old = photoRows_().filter(function (x) { return x.id === id; });
+    const sh = sheet_(PHOTO_TAB);
+    if (op === 'put') {
+      const name = (String(p.name || '').replace(/[\\\/:*?"<>|\r\n]/g, ' ').trim() || id).slice(0, 80);
+      const dir = photoFolder_();
+      const f = dir.createFile(Utilities.newBlob(jb, 'image/jpeg', name + '.jpg'));
+      const g = mb ? dir.createFile(Utilities.newBlob(mb, 'image/jpeg', name + ' (사람 분리).jpg')) : null;
+      const row = [id, f.getId(), g ? g.getId() : '', box, new Date().toISOString()];
+      if (sh.getLastRow() === 0) {
+        sh.getRange(1, 1, 1, PHOTO_HEAD.length).setValues([PHOTO_HEAD]).setFontWeight('bold');
+        sh.setFrozenRows(1);
+      }
+      if (old.length) sh.getRange(old[0].row, 1, 1, 5).setNumberFormat('@').setValues([row]);
+      else { sh.insertRowsAfter(1, 1); sh.getRange(2, 1, 1, 5).setNumberFormat('@').setValues([row]); }
+    } else {
+      old.slice().sort(function (a, b) { return b.row - a.row; }).forEach(function (r) { sh.deleteRow(r.row); });
+    }
+    // 바뀐 예전 파일은 드라이브 휴지통으로 (잘못 지웠으면 거기서 되살릴 수 있음)
+    old.forEach(function (r) { trashFile_(r.jpg); trashFile_(r.mask); });
+    return { ok: true, photos: photoIndex_() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** 단체사진 기능을 처음 쓸 때 한 번 실행: 드라이브 권한 승인 + 폴더 만들기 */
+function authorizePhotos() {
+  const f = photoFolder_();
+  Logger.log('준비됐어요. 사진은 드라이브의 "' + f.getName() + '" 폴더에 저장돼요. 이제 배포 관리에서 새 버전으로 다시 배포해 주세요.');
 }
 
 function randomCode_(n) {

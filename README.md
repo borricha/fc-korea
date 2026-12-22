@@ -86,4 +86,11 @@ GitHub Pages (index.html, config.js)  ──POST──▶  Apps Script 웹 앱  
 
 ## 결과 이미지의 사람 분리 모델
 
-`u2netp.onnx`는 [U-2-Net](https://github.com/xuebinqin/U-2-Net)의 작은 모델이에요(Apache-2.0, `u2netp-LICENSE.txt`). 사진을 고르면 그 기기 안에서만 쓰고, 사진은 어디로도 보내지 않아요.
+`u2netp.onnx`는 [U-2-Net](https://github.com/xuebinqin/U-2-Net)의 작은 모델이에요(Apache-2.0, `u2netp-LICENSE.txt`). 사람 분리는 사진을 올리는 운영진의 기기 안에서 해요.
+
+## 경기 단체사진
+
+- 운영진만 올리고 바꾸고 지울 수 있어요. 회원은 올라온 사진으로 이미지만 만들어요.
+- 사진은 시트 주인의 구글 드라이브 `<시트 이름> 단체사진` 폴더에 비공개로 저장되고, 어느 경기 사진인지는 시트의 `사진` 탭에 적혀요. 바꾸거나 지운 사진은 드라이브 휴지통으로 가요.
+- 사이트를 볼 수 있는 사람은 단체사진도 볼 수 있어요.
+- 처음 한 번은 Apps Script에서 `authorizePhotos`를 실행해 드라이브 권한을 승인한 다음, 새 버전으로 다시 배포해야 해요.

@@ -126,7 +126,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .cell.S{background:var(--warnbg);color:var(--warn);border-color:transparent;font-weight:500;font-size:10px;letter-spacing:-.02em}
 .att tfoot td{font-weight:700;border-bottom:0}
 .xcol{display:block;margin:2px auto 0;border:0;background:none;color:var(--l);font-size:10px;cursor:pointer;padding:2px 4px;text-decoration:underline}
-.ropt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.rpos{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:13px}.rpos input{width:min(56vw,260px);min-height:32px;padding:0;border:0;background:none;accent-color:var(--red)}.rchip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rchip button{font:inherit;font-size:13px;padding:5px 11px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.rchip button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}.rprev{text-align:center;min-height:120px}.rprev img{transition:opacity .15s}.rprev img.old{opacity:.45}#r_msg{min-height:1.4em;margin:6px 0 0;text-align:center}.prev.rprev img{max-height:58vh;width:auto;height:auto;max-width:100%}
+.ropt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.rpos{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:13px}.rpos input{width:min(56vw,260px);min-height:32px;padding:0;border:0;background:none;accent-color:var(--red)}.rchip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rchip button{font:inherit;font-size:13px;padding:5px 11px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.rchip button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}.rfont button{display:inline-flex;align-items:center;gap:6px}.rprev{text-align:center;min-height:120px}.rprev img{transition:opacity .15s}.rprev img.old{opacity:.45}#r_msg{min-height:1.4em;margin:6px 0 0;text-align:center}.prev.rprev img{max-height:58vh;width:auto;height:auto;max-width:100%}
 .tagv{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);margin-left:6px;white-space:nowrap}
 .yvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .yv{position:relative;display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#111;text-decoration:none}
@@ -450,6 +450,7 @@ const CACHE=ID+'-cache-v1',KEYK=ID+'-key',THK=ID+'-theme',GUESTK=ID+'-guest';
 const ASK=CFG.ask??(ID==='fc-korea');
 const TACT=CFG.tactics!=null?!!CFG.tactics:ID==='fc-korea';
 let BASE=null,mergeTry=0,failTry=0,lastErr='',PATCH_OK=true;
+let PHOTOS=null; // {경기ID: 올린 시각}. null이면 Apps Script가 아직 사진 저장을 모르는 버전
 let KEY=lsGet(KEYK)||'',REV=null,canEdit=!API,dirty=0,saved=0,saving=false,timer=null,lastAt=null;
 let S=blank();try{const c=JSON.parse(lsGet(CACHE)||'null');if(c&&c.state)S=norm(c.state);else if(!API&&CFG.seed)S=norm(CFG.seed)}catch(e){}
 function save(){lsSet(CACHE,JSON.stringify({state:S}))}
@@ -735,7 +736,7 @@ async function load(quiet){
   const r=await api({action:'load',key:KEY});
   if(!r.ok){if(r.error==='auth'){const had=!!KEY;KEY='';lsSet(KEYK,null);canEdit=false;render();setSt('err','이 사이트는 코드가 있어야 볼 수 있어요');return codeSheet(had?'코드가 맞지 않아요':'지금은 보는 데도 코드가 필요해요')}throw new Error(r.error)}
   if(dirty>saved||saving)return;
-  S=norm(r.state);BASE=JSON.parse(JSON.stringify(S));REV=r.rev;canEdit=!!r.canEdit;lastAt=new Date();save();render();showSt();
+  S=norm(r.state);BASE=JSON.parse(JSON.stringify(S));REV=r.rev;PHOTOS=r.photos||null;canEdit=!!r.canEdit;lastAt=new Date();save();render();showSt();
  }catch(e){setSt('err','불러오기 실패 — 인터넷 연결이나 config.js 주소를 확인하고 새로고침을 눌러 주세요')}
 }
 function queueSave(){save();if(!API)return;dirty++;showSt();clearTimeout(timer);timer=setTimeout(push,1200)}
@@ -1058,7 +1059,7 @@ async function imgSheet(){
 /* ---------- 경기 결과 이미지 (인스타용) ----------
  * 외부 서비스 없이 이 기기의 캔버스로 그림. 고른 사진도 기기 밖으로 나가지 않음.
  * 디자인 목록은 RTPL: photo(단체사진 넣기) / score(스코어만) */
-const RS={id:'',mode:'score',tpl:'clean',last:{photo:'behind',score:'clean'},size:'45',fit:'fill',pos:50,zoom:100,lum:50,col:'team',photo:null,mask:null,seg:'',blob:null,url:'',n:0};
+const RS={id:'',mode:'score',tpl:'clean',last:{photo:'behind',score:'clean'},size:'45',fit:'fill',pos:50,zoom:100,lum:50,col:'team',photo:null,mask:null,seg:'',ph:'',up:'',note:'',delc:false,font:'def',blob:null,url:'',n:0};
 const RSIZE={45:[1080,1350],11:[1080,1080],916:[1080,1920]};
 const rgbOf=h=>{const x=String(h).replace('#','');return[0,2,4].map(i=>parseInt(x.slice(i,i+2),16))};
 const mixC=(a,b,t)=>{const p=rgbOf(a),q=rgbOf(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')};
@@ -1091,7 +1092,7 @@ const rWord=m=>({승:'WIN',무:'DRAW',패:'LOSS'})[+m.gf>+m.ga?'승':+m.gf<+m.ga
 function balls(x,l,cy,n,r,ink,txt){if(n<=5){for(let i=0;i<n;i++)ball(x,l+r+i*r*2.5,cy,r,ink);return}ball(x,l+r,cy,r,ink);x.textAlign='left';x.fillStyle=txt||ink;x.font=RF(800,r*1.7);x.fillText('× '+n,l+r*2.7,cy)}
 const ballsW=(x,n,r)=>n<=5?n*r*2.5-r*.5:r*2.7+(x.font=RF(800,r*1.7),x.measureText('× '+n).width);
 function cover(x,im,l,t,w,h,pos){const iw=im.width,ih=im.height,s=Math.max(w/iw,h/ih),p=pos/100;x.save();x.beginPath();x.rect(l,t,w,h);x.clip();x.drawImage(im,l+(w-iw*s)*p,t+(h-ih*s)*p,iw*s,ih*s);x.restore()}
-function noPhoto(x,l,t,w,h){const g=x.createLinearGradient(l,t,l+w,t+h);g.addColorStop(0,mixC(ACC,'#0b111c',.45));g.addColorStop(1,mixC(ACC,'#0b111c',.8));x.fillStyle=g;x.fillRect(l,t,w,h);x.fillStyle='rgba(255,255,255,.75)';x.textAlign='center';x.textBaseline='middle';x.font=RF(700,38);x.fillText('단체사진을 골라 주세요',l+w/2,t+h/2)}
+function noPhoto(x,l,t,w,h){const g=x.createLinearGradient(l,t,l+w,t+h);g.addColorStop(0,mixC(ACC,'#0b111c',.45));g.addColorStop(1,mixC(ACC,'#0b111c',.8));x.fillStyle=g;x.fillRect(l,t,w,h);x.fillStyle='rgba(255,255,255,.75)';x.textAlign='center';x.textBaseline='middle';x.font=RF(700,38);x.fillText(RS.ph==='load'?'사진을 불러오는 중…':canEdit?'단체사진을 올려 주세요':'아직 단체사진이 없어요',l+w/2,t+h/2)}
 // 이름 목록을 폭에 맞게 여러 줄로
 function wrapL(x,parts,w){const out=[];let c='';parts.forEach(p=>{const n=c?c+'  ·  '+p:p;if(c&&x.measureText(n).width>w){out.push(c);c=p}else c=n});if(c)out.push(c);return out}
 
@@ -1190,12 +1191,16 @@ async function segment(P,prog){
  if(a1<0)return null;x.putImageData(out,0,0);return{c,box:[a0/W,b0/H,(a1+1)/W,(b1+1)/H]}}
 
 /* ---- 결과 이미지: 글꼴·공통 도구 ---- */
-const FS=NPM+'@fontsource/',RFONT={cas:['libre-caslon-text@5.3.1/latin-400.css','libre-caslon-text@5.3.1/latin-400-italic.css'],ant:['anton@5.3.1/latin-400.css'],bar:['barlow-condensed@5.3.1/latin-600.css','barlow-condensed@5.3.1/latin-700.css'],bh:['black-han-sans@5.3.1/400.css']};
-const RFACE={cas:['400 40px "Libre Caslon Text"','italic 400 40px "Libre Caslon Text"'],ant:['400 40px Anton'],bar:['600 40px "Barlow Condensed"','700 40px "Barlow Condensed"'],bh:['400 40px "Black Han Sans"']};
+const FS=NPM+'@fontsource/',RFONT={cas:['libre-caslon-text@5.3.1/latin-400.css','libre-caslon-text@5.3.1/latin-400-italic.css'],ant:['anton@5.3.1/latin-400.css'],bar:['barlow-condensed@5.3.1/latin-600.css','barlow-condensed@5.3.1/latin-700.css'],bh:['black-han-sans@5.3.1/400.css'],ita:['barlow-condensed@5.3.1/latin-800-italic.css'],abr:['abril-fatface@5.3.1/latin-400.css'],gra:['graduate@5.3.1/latin-400.css']};
+const RFACE={cas:['400 40px "Libre Caslon Text"','italic 400 40px "Libre Caslon Text"'],ant:['400 40px Anton'],bar:['600 40px "Barlow Condensed"','700 40px "Barlow Condensed"'],bh:['400 40px "Black Han Sans"'],ita:['italic 800 40px "Barlow Condensed"'],abr:['400 40px "Abril Fatface"'],gra:['400 40px Graduate']};
 const cssOnce={};
 const loadCss=u=>cssOnce[u]||(cssOnce[u]=new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href=u;l.onload=()=>r();l.onerror=()=>{delete cssOnce[u];l.remove();r()};document.head.append(l)}));
 async function rFonts(ks,txt){const go=async()=>{await Promise.all(ks.flatMap(k=>RFONT[k].map(f=>loadCss(FS+f))));await Promise.all(ks.flatMap(k=>RFACE[k].map(f=>document.fonts.load(f,txt))).concat([500,600,800,900].map(w=>document.fonts.load(RF(w,40),txt))))};try{await Promise.race([go(),new Promise(r=>setTimeout(r,6000))])}catch(e){}}
 const CI=s=>`italic 400 ${s}px "Libre Caslon Text",Georgia,serif`,CS=s=>`400 ${s}px "Libre Caslon Text",Georgia,serif`,AN=s=>`400 ${s}px Anton,Impact,${FF}`,BH=s=>`400 ${s}px "Black Han Sans",${FF}`,BC=(s,w=600)=>`${w} ${s}px "Barlow Condensed",${FF}`;
+// 제목(FULL TIME)과 점수에 쓰는 글씨체. [이름, 글꼴 묶음, 만들기, 기울임]. def는 디자인마다 정해 둔 글씨체
+const RF_OPT={def:['기본',null,null],sans:['고딕','',s=>RF(800,s)],cond:['좁은 고딕','ant',s=>AN(s)],ital:['스포츠','ita',s=>`italic 800 ${s}px "Barlow Condensed",${FF}`,1],cas:['세리프','cas',s=>CI(s),1],abr:['굵은 세리프','abr',s=>`400 ${s}px "Abril Fatface",Georgia,serif`],gra:['유니폼 글씨','gra',s=>`400 ${s}px Graduate,Georgia,serif`]};
+const rFont=()=>RT_NOFONT[RS.tpl]?RF_OPT.def:RF_OPT[RS.font]||RF_OPT.def,RT_NOFONT={frame:1,card:1,poster:1};
+const HF=def=>rFont()[2]||def;
 function mkc(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return[c,c.getContext('2d',{willReadFrequently:true})]}
 const rPick=(W,H,a,b,c)=>H>1500?c:H<1200?b:a; // 피드 4:5 · 정사각 · 스토리
 const rNames=o=>cntL(o).map(([n,c])=>+c>1?`${n} ${c}`:n);
@@ -1218,13 +1223,13 @@ function recL(x,m,w){const o=[];[['득점',m.goals],['도움',m.assists]].forEac
 function recT(x,m,al,ax,by,w,max,fs,col,lab){let L;for(;;){x.font=RF(500,fs);L=recL(x,m,w-(al==='left'?fs*2.5:fs*2.3));if(L.length*fs*1.42<=max||fs<=16)break;fs-=1}const lh=fs*1.42;x.textBaseline='alphabetic';let y=by-(L.length-1)*lh;const top=y-fs;
  L.forEach(([t,v],i)=>{const yy=y+i*lh;if(al==='left'){x.textAlign='left';x.fillStyle=lab;x.fillText(t,ax,yy);x.fillStyle=col;x.fillText(v,ax+fs*2.5,yy)}else{const vw=x.measureText(v).width,tw=t?x.measureText(t).width+fs*.55:0,l=al==='right'?ax-vw:ax-(vw-tw)/2;x.textAlign='left';x.fillStyle=col;x.fillText(v,l,yy);if(t){x.fillStyle=lab;x.fillText(t,l-tw,yy)}}});return L.length?top:by+fs}
 // 기울임 세리프 스코어. 줄표는 글자보다 짧게 직접 그림
-function rScore(x,a,b,cap,maxW,col,al,ax,by){a=String(a);b=String(b);x.textAlign='left';x.textBaseline='alphabetic';let s=100;x.font=CI(100);s=cap/x.measureText('3').actualBoundingBoxAscent*100;
- const M=()=>{x.font=CI(s);const A=x.measureText(a),B=x.measureText(b),wa=A.actualBoundingBoxLeft+A.actualBoundingBoxRight,wb=B.actualBoundingBoxLeft+B.actualBoundingBoxRight,d=s*.3,g=s*.1;return{A,B,wa,wb,d,g,w:wa+wb+d+g*2}};let q=M();if(q.w>maxW){s*=maxW/q.w;q=M()}
+function rScore(x,a,b,cap,maxW,col,al,ax,by){a=String(a);b=String(b);x.textAlign='left';x.textBaseline='alphabetic';const F=HF(CI),it=!rFont()[2]||rFont()[3];let s=100;x.font=F(100);s=cap/x.measureText('3').actualBoundingBoxAscent*100;
+ const M=()=>{x.font=F(s);const A=x.measureText(a),B=x.measureText(b),wa=A.actualBoundingBoxLeft+A.actualBoundingBoxRight,wb=B.actualBoundingBoxLeft+B.actualBoundingBoxRight,d=s*.3,g=s*.1;return{A,B,wa,wb,d,g,w:wa+wb+d+g*2}};let q=M();if(q.w>maxW){s*=maxW/q.w;q=M()}
  let l=al==='right'?ax-q.w:al==='center'?ax-q.w/2:ax;x.fillStyle=col;x.fillText(a,l+q.A.actualBoundingBoxLeft,by);l+=q.wa+q.g;
- const h=s*.052,y=by-q.A.actualBoundingBoxAscent*.42,k=h*.32;x.beginPath();x.moveTo(l+k,y-h/2);x.lineTo(l+q.d+k,y-h/2);x.lineTo(l+q.d-k,y+h/2);x.lineTo(l-k,y+h/2);x.fill();l+=q.d+q.g;x.fillText(b,l+q.B.actualBoundingBoxLeft,by);return{w:q.w,h:q.A.actualBoundingBoxAscent}}
-function smallCaps(x,cx,y,big,col,al='center'){const P=[['F',1],['ULL',.78],['T',1],['IME',.78]].map(([t,k])=>{x.font=CS(big*k);return[t,k,x.measureText(t).width]}),g=big*.3,w=P.reduce((a,p)=>a+p[2],g);let l=al==='center'?cx-w/2:cx;x.fillStyle=col;x.textAlign='left';x.textBaseline='alphabetic';P.forEach(([t,k,d],i)=>{x.font=CS(big*k);x.fillText(t,l,y);l+=d+(i===1?g:0)});return w}
+ const h=cap*(rFont()[2]&&!/^italic 400/.test(F(9))?.13:.075)*(q.A.actualBoundingBoxAscent/cap),y=by-q.A.actualBoundingBoxAscent*.42,k=it?h*.32:0;x.beginPath();x.moveTo(l+k,y-h/2);x.lineTo(l+q.d+k,y-h/2);x.lineTo(l+q.d-k,y+h/2);x.lineTo(l-k,y+h/2);x.fill();l+=q.d+q.g;x.fillText(b,l+q.B.actualBoundingBoxLeft,by);return{w:q.w,h:q.A.actualBoundingBoxAscent}}
+function smallCaps(x,cx,y,big,col,al='center'){if(rFont()[2]){x.font=HF(CS)(big*.8);x.fillStyle=col;x.textBaseline='alphabetic';x.textAlign=al==='center'?'center':'left';x.fillText('FULL TIME',cx,y);x.textAlign='left';return}const P=[['F',1],['ULL',.78],['T',1],['IME',.78]].map(([t,k])=>{x.font=CS(big*k);return[t,k,x.measureText(t).width]}),g=big*.3,w=P.reduce((a,p)=>a+p[2],g);let l=al==='center'?cx-w/2:cx;x.fillStyle=col;x.textAlign='left';x.textBaseline='alphabetic';P.forEach(([t,k,d],i)=>{x.font=CS(big*k);x.fillText(t,l,y);l+=d+(i===1?g:0)});return w}
 // 글자를 폭에 꽉 채움
-function wideT(x,t,l,y,w,wt,mode){let s=100;x.textAlign='left';x.textBaseline='alphabetic';x.font=RF(wt,s);let m=x.measureText(t);s*=w/(m.actualBoundingBoxRight+m.actualBoundingBoxLeft);x.font=RF(wt,s);m=x.measureText(t);const a=l+m.actualBoundingBoxLeft;mode==='line'?x.strokeText(t,a,y):x.fillText(t,a,y);return m.actualBoundingBoxAscent}
+function wideT(x,t,l,y,w,wt,mode,mh){const F=HF(z=>RF(wt,z));let s=100;x.textAlign='left';x.textBaseline='alphabetic';x.font=F(s);let m=x.measureText(t);s*=w/(m.actualBoundingBoxRight+m.actualBoundingBoxLeft);x.font=F(s);m=x.measureText(t);if(mh&&m.actualBoundingBoxAscent>mh){s*=mh/m.actualBoundingBoxAscent;x.font=F(s);m=x.measureText(t)}const a=l+m.actualBoundingBoxLeft;mode==='line'?x.strokeText(t,a,y):x.fillText(t,a,y);return m.actualBoundingBoxAscent}
 
 /* ---- 단체사진을 쓰는 디자인 ---- */
 // 사람 범위에 맞춰 사진을 앉히고, 모자라는 위아래는 하늘·잔디를 이어 채운다
@@ -1287,7 +1292,7 @@ function pBoard(x,W,H,m,em){
  const P=(a,b,c)=>rPick(W,H,a,b,c),ac=RS.col==='team'?(ID==='arvo-fc'?'#8fd0ff':'#ff5a64'):teamCol(),o=P(0,-258,330),cy=1062+o;
  if(!needPhoto(x,W,H)){const S=grade(stage(W,H,P(400,232,700),P(.94,.74,.94)),.94);x.drawImage(S.c,0,0);shade(x,W,0,300,'4,9,20',.26,0);shade(x,W,Math.min(S.feet-170,cy-240),H,'4,8,16',0,.82);under(x,W,H,S,cy-120)}
  x.textBaseline='middle';x.textAlign='center';x.font=RF(700,24);spaced(x,7);x.fillStyle=ac;x.fillText('FULL TIME',W/2+3,948+o);spaced(x,0);
- const a=String(m.gf),b=String(m.ga),g=46;x.fillStyle='#fff';x.font=RF(800,176);const wa=x.measureText(a).width,wb=x.measureText(b).width;x.textAlign='right';capText(x,a,W/2-g,cy);x.textAlign='left';capText(x,b,W/2+g,cy);x.fillStyle=ac;x.fillRect(W/2-17,cy-5,34,10);
+ const a=String(m.gf),b=String(m.ga),g=46;x.fillStyle='#fff';x.textBaseline='alphabetic';{const F=HF(z=>RF(800,z));x.font=F(100);x.font=F(100*128/x.measureText('0').actualBoundingBoxAscent)}const wa=x.measureText(a).width,wb=x.measureText(b).width;x.textAlign='right';capText(x,a,W/2-g,cy);x.textAlign='left';capText(x,b,W/2+g,cy);x.fillStyle=ac;x.fillRect(W/2-17,cy-5,34,10);
  const lx=(W/2-g-Math.max(wa,wb))/2+12,side=(t,cx,e)=>{x.textAlign='center';x.fillStyle='#fff';const w=lx*2-50;if(e){x.drawImage(tint(em,'#fff'),cx-50,cy-78,100,100);fitT(x,t,w,800,30);x.fillText(t,cx,cy+48)}else{const p=t.split(/\s+/),L=p.length>1&&t.length>6?[p.slice(0,-1).join(' '),p[p.length-1]]:[t],z=Math.min(...L.map(q=>fitT(x,q,w,800,42)));x.font=RF(800,z);L.forEach((q,i)=>x.fillText(q,cx,cy+(i-(L.length-1)/2)*z*1.2))}};
  side(TEAM.name,lx,!!em);side(rOpp(m),W-lx,false);x.fillStyle='rgba(255,255,255,.22)';x.fillRect(64,1176+o,W-128,1.5);
  x.fillStyle='rgba(255,255,255,.62)';x.textAlign='center';x.textBaseline='alphabetic';x.font=RF(500,22);x.fillText(rSub(m),W/2,1318+o);x.font=RF(500,27);const n=recL(x,m,W-190).length;recT(x,m,'center',W/2,n<=2?1262+o:1280+o,W-128,88,27,'#fff','rgba(255,255,255,.62)')}
@@ -1296,46 +1301,42 @@ function pBoard(x,W,H,m,em){
 function infoRow(x,W,m,y,pad,col,sub,w=560,max=150){x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=col;fitT(x,'vs '+rOpp(m),W-pad*2-w,800,40);x.fillText('vs '+rOpp(m),pad,y);recT(x,m,'right',W-pad,y,w,max,26,col,sub)}
 // 클린: 팀 색 한 가지 + 큰 로고 무늬
 function sClean(x,W,H,m,em){
- const P=(a,b,c)=>rPick(W,H,a,b,c),br=brand(),col=RS.col==='yellow'?'#ffe45c':'#ffffff',pad=56,g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,mixC(br,'#ffffff',.06));g.addColorStop(1,mixC(br,'#04122c',.16));x.fillStyle=g;x.fillRect(0,0,W,H);
+ const P=(a,b,c)=>rPick(W,H,a,b,c),br=brand(),col=RS.col==='yellow'?'#ffe45c':'#ffffff',pad=56;x.fillStyle=br;x.fillRect(0,0,W,H);
  x.save();x.globalAlpha=.09;if(em){const z=W*1.5;x.drawImage(tint(em,'#ffffff'),W*.62-z/2,H*.56-z/2,z,z)}else{x.strokeStyle='#fff';x.lineWidth=W*.05;x.beginPath();x.arc(W*.78,H*.62,W*.52,0,7);x.stroke();x.beginPath();x.arc(W*.78,H*.62,W*.09,0,7);x.fillStyle='#fff';x.fill();x.fillRect(W*.78-W*.025,-9,W*.05,H+18)}x.restore();
  const ty=P(86,66,290);x.fillStyle=col;const o=rMark(x,em,pad-8,ty,70,col);x.font=RF(800,30);x.fillText(TEAM.name,pad+o,ty);x.textAlign='right';fitT(x,rSub(m),500,600,25);x.fillText(rSub(m),W-pad,ty);
- x.fillStyle=col;wideT(x,'FULL TIME',pad,P(372,300,600),W-pad*2,800);rScore(x,m.gf,m.ga,P(520,390,560),W-pad*2-10,col,'center',W/2,P(1010,800,1300));
+ x.fillStyle=col;wideT(x,'FULL TIME',pad,P(372,300,600),W-pad*2,800,'',P(372,300,600)-ty-54);rScore(x,m.gf,m.ga,P(520,390,560),W-pad*2-10,col,'center',W/2,P(1010,800,1300));
  const y=P(H-62,H-50,H-300);x.fillStyle=col;x.globalAlpha=.5;x.fillRect(pad,P(1094,868,1420),W-pad*2,2);x.globalAlpha=1;infoRow(x,W,m,y,pad,col,'rgba(255,255,255,.72)',580,P(150,110,150))}
-// 나이트: 조명 켜진 밤 경기장
+// 나이트: 어두운 바탕에 로고와 점수만
 function sNight(x,W,H,m,em){
  const P=(a,b,c)=>rPick(W,H,a,b,c),col=RS.col==='yellow'?'#ffe45c':'#ffffff',bg=mixC(ACC,'#04070f',.86);x.fillStyle=bg;x.fillRect(0,0,W,H);
- let g=x.createRadialGradient(W/2,H*.42,0,W/2,H*.42,W*.95);g.addColorStop(0,`rgba(${rgbOf(mixC(ACC,'#1a3a70',ID==='arvo-fc'?.3:0)).join()},.55)`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
- x.save();x.globalCompositeOperation='lighter';[[W*.04,1],[W*.96,-1]].forEach(([lx,d])=>{[[.5,.9],[.75,.5],[.28,.35]].forEach(([k,a])=>{const L=H*.95,an=Math.PI/2-d*k,q=x.createRadialGradient(lx,-30,0,lx,-30,L);q.addColorStop(0,`rgba(190,215,255,${.17*a})`);q.addColorStop(1,'rgba(190,215,255,0)');x.fillStyle=q;x.beginPath();x.moveTo(lx,-30);x.arc(lx,-30,L,an-.13,an+.13);x.fill()});const q=x.createRadialGradient(lx,-10,0,lx,-10,260);q.addColorStop(0,'rgba(235,244,255,.6)');q.addColorStop(.25,'rgba(200,222,255,.2)');q.addColorStop(1,'rgba(180,210,255,0)');x.fillStyle=q;x.fillRect(lx-260,-10,520,270)});x.restore();
- // 원근감 있는 센터서클
- const py=P(H-150,H-120,H-380);x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=3;x.beginPath();x.ellipse(W/2,py,W*.47,W*.115,0,0,7);x.stroke();x.beginPath();x.moveTo(0,py);x.lineTo(W,py);x.stroke();shade(x,W,py-W*.13,H,bg==='x'?'0,0,0':rgbOf(bg).join(),0,.75);
  const c=P(610,480,860);if(em)x.drawImage(tint(em,col),W/2-58,c-P(400,330,400),116,116);smallCaps(x,W/2,c-P(180,136,180),P(92,78,92),col);rScore(x,m.gf,m.ga,P(300,240,320),W-200,col,'center',W/2,c+P(180,150,200));
  x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fff';const t=`${TEAM.name}   vs   ${rOpp(m)}`,ny=c+P(276,226,300);fitT(x,t,W-160,800,38);x.fillText(t,W/2,ny);x.fillStyle='rgba(255,255,255,.66)';x.font=RF(500,25);x.fillText(rSub(m),W/2,ny+46);
- recT(x,m,'center',W/2,P(H-70,H-54,H-300),W-150,P(210,130,240),29,'#fff','rgba(255,255,255,.6)');grain(x,W,H,.12)}
+ recT(x,m,'center',W/2,P(H-70,H-54,H-300),W-150,P(210,130,240),29,'#fff','rgba(255,255,255,.6)')}
 // 반복 타이포
 function sRepeat(x,W,H,m,em){
  const P=(a,b,c)=>rPick(W,H,a,b,c),bg=ID==='arvo-fc'?mixC(ACC,'#06122a',.3):ACC,col=teamCol()==='#ffffff'||RS.col==='team'?'#ffffff':'#ffe45c',pad=48,w=W-pad*2;x.fillStyle=bg;x.fillRect(0,0,W,H);
- const top=P(70,54,270),n=P(3,2,4),gap=22;let s=100;x.font=RF(900,100);const mt=x.measureText('FULL TIME'),ch=mt.actualBoundingBoxAscent*w/(mt.actualBoundingBoxRight+mt.actualBoundingBoxLeft);let y=top;
+ const top=P(70,54,270),gap=22;let n=P(3,2,4);let s=100;x.font=HF(z=>RF(900,z))(100);const mt=x.measureText('FULL TIME'),ch=mt.actualBoundingBoxAscent*w/(mt.actualBoundingBoxRight+mt.actualBoundingBoxLeft);while(n>1&&top+(n+1)*(ch+gap)+P(330,262,380)+gap+32>P(H-60,H-46,H-290)-P(110,84,130))n--;let y=top;
  const row=(a,fill)=>{y+=ch;x.globalAlpha=a;x.fillStyle=col;x.strokeStyle=col;x.lineWidth=2.5;x.lineJoin='round';wideT(x,'FULL TIME',pad,y,w,900,fill?'':'line');x.globalAlpha=1;y+=gap};
  for(let i=0;i<n;i++)row(i===n-1?1:.35+.3*i/Math.max(1,n-1),i===n-1);
- const sh=P(330,262,380);y+=16;x.fillStyle=col;x.fillRect(pad,y,w,sh);x.fillStyle=bg;const a=String(m.gf),b=String(m.ga);let z=sh*.98;x.font=RF(900,z);while(x.measureText(a+b).width>w-250&&z>60){z-=6;x.font=RF(900,z)}x.textAlign='center';x.textBaseline='alphabetic';const wa=x.measureText(a).width,wb=x.measureText(b).width,gp=Math.min(230,(w-wa-wb)/3+70),L0=W/2-(wa+wb+gp)/2;capText(x,a,L0+wa/2,y+sh/2);capText(x,b,L0+wa+gp+wb/2,y+sh/2);x.fillRect(L0+wa+gp/2-34,y+sh/2-9,68,18);y+=sh+gap+16;
+ const sh=P(330,262,380);y+=16;x.fillStyle=col;x.fillRect(pad,y,w,sh);x.fillStyle=bg;const a=String(m.gf),b=String(m.ga);const NF=HF(q=>RF(900,q));x.font=NF(100);let z=100*sh*.7/x.measureText('0').actualBoundingBoxAscent;x.font=NF(z);while(x.measureText(a+b).width>w-250&&z>60){z-=6;x.font=NF(z)}x.textAlign='center';x.textBaseline='alphabetic';const wa=x.measureText(a).width,wb=x.measureText(b).width,gp=Math.min(230,(w-wa-wb)/3+70),L0=W/2-(wa+wb+gp)/2;capText(x,a,L0+wa/2,y+sh/2);capText(x,b,L0+wa+gp+wb/2,y+sh/2);x.fillRect(L0+wa+gp/2-34,y+sh/2-9,68,18);y+=sh+gap+16;
  row(.5,false);const by=P(H-60,H-46,H-290);infoRow(x,W,m,by,pad,'#fff','rgba(255,255,255,.7)',590,Math.max(70,by-y-6));if(by-y>120){x.textAlign='left';x.fillStyle='rgba(255,255,255,.85)';x.font=RF(600,25);x.fillText(rSub(m),pad,by-54)}}
 // 리포트: 흰 배경에 표처럼
 function sReport(x,W,H,m,em){
  const P=(a,b,c)=>rPick(W,H,a,b,c),ink=mixC(ACC,'#0b1020',.86),ac=ID==='arvo-fc'?ACC:ACC,pad=64,w=W-pad*2;x.fillStyle='#f7f7f4';x.fillRect(0,0,W,H);
  const ty=P(92,70,290);const o=rMark(x,em,pad-8,ty,72,ac);x.fillStyle=ink;x.font=RF(800,30);x.fillText(TEAM.name,pad+o,ty);x.textAlign='right';x.fillStyle=mixC(ink,'#ffffff',.35);fitT(x,rSub(m),500,500,25);x.fillText(rSub(m),W-pad,ty);
- x.fillStyle=ac;const fy=P(344,254,560);wideT(x,'FULL TIME',pad,fy,P(w,w*.74,w),900);let y=fy+P(56,40,60);const rh=P(226,170,240);x.fillStyle=ink;x.fillRect(pad,y,w,6);
- [[TEAM.name,m.gf,1],[rOpp(m),m.ga,0]].forEach(([t,n,me],i)=>{const cy=y+6+rh*(i+.5);x.fillStyle=me?ac:ink;x.textAlign='left';x.textBaseline='middle';fitT(x,t,w-330,800,P(76,62,78));x.fillText(t,pad,cy);x.textBaseline='alphabetic';x.font=CI(100);const cap=rh*.64,k=cap/x.measureText('3').actualBoundingBoxAscent*100;x.font=CI(k);x.textBaseline='alphabetic';const q=x.measureText(String(n)),nw=q.actualBoundingBoxRight+q.actualBoundingBoxLeft;if(nw>300)x.font=CI(k*300/nw);const q2=x.measureText(String(n));x.fillText(String(n),W-pad-q2.actualBoundingBoxRight,cy+q2.actualBoundingBoxAscent/2);x.fillStyle=i?ink:mixC(ink,'#ffffff',.78);x.fillRect(pad,y+6+rh*(i+1),w,i?6:2)});
+ x.fillStyle=ac;const fy=P(344,254,560);wideT(x,'FULL TIME',pad,fy,P(w,w*.74,w),900,'',fy-ty-56);let y=fy+P(56,40,60);const rh=P(226,170,240);x.fillStyle=ink;x.fillRect(pad,y,w,6);
+ [[TEAM.name,m.gf,1],[rOpp(m),m.ga,0]].forEach(([t,n,me],i)=>{const cy=y+6+rh*(i+.5);x.fillStyle=me?ac:ink;x.textAlign='left';x.textBaseline='middle';fitT(x,t,w-330,800,P(76,62,78));x.fillText(t,pad,cy);x.textBaseline='alphabetic';const NF=HF(CI);x.font=NF(100);const cap=rh*.64,k=cap/x.measureText('3').actualBoundingBoxAscent*100;x.font=NF(k);x.textBaseline='alphabetic';const q=x.measureText(String(n)),nw=q.actualBoundingBoxRight+q.actualBoundingBoxLeft;if(nw>300)x.font=NF(k*300/nw);const q2=x.measureText(String(n));x.fillText(String(n),W-pad-q2.actualBoundingBoxRight,cy+q2.actualBoundingBoxAscent/2);x.fillStyle=i?ink:mixC(ink,'#ffffff',.78);x.fillRect(pad,y+6+rh*(i+1),w,i?6:2)});
  y+=12+rh*2+P(64,48,70);const bot=P(H-60,H-46,H-290),cw=(w-50)/2;(cntL(m.goals).length+cntL(m.assists).length?[['득점',m.goals],['도움',m.assists]]:[]).forEach(([t,g],i)=>{const l=pad+i*(cw+50),n=cntL(g);x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=ac;x.font=RF(800,27);x.fillText(t,l,y);const lh=Math.min(50,(bot-y)/Math.max(1,n.length)),f=Math.min(33,lh*.72);n.forEach(([a,c],j)=>{const yy=y+lh*(j+1);x.textAlign='left';x.fillStyle=ink;x.font=RF(600,f);x.fillText(a,l,yy);x.textAlign='right';x.fillStyle=mixC(ink,'#ffffff',.3);x.fillText(c,l+cw,yy)});if(!n.length){x.fillStyle=mixC(ink,'#ffffff',.45);x.font=RF(500,28);x.fillText('-',l,y+48)}})}
 // 빅 넘버
 function sBig(x,W,H,m,em){
  const br=brand(),dk=mixC(ACC,'#060a14',.86),h2=Math.round(H*rPick(W,H,.56,.57,.54)),pad=64,pv=rPick(W,H,64,50,260);x.fillStyle=br;x.fillRect(0,0,W,h2);x.fillStyle='#f3f1ea';x.fillRect(0,h2,W,H-h2);
- const num=(n,t,b,col)=>{x.fillStyle=col;x.textAlign='right';x.textBaseline='alphabetic';x.font=AN(100);const s=100*(b-t)/x.measureText(n).actualBoundingBoxAscent;x.font=AN(s);const w=x.measureText(n).width,mx=620;x.save();x.translate(W-pad+6,b);if(w>mx)x.scale(mx/w,1);x.fillText(n,0,0);x.restore()};
+ const num=(n,t,b,col)=>{x.fillStyle=col;x.textAlign='right';x.textBaseline='alphabetic';const NF=HF(AN);x.font=NF(100);const s=100*(b-t)/x.measureText(n).actualBoundingBoxAscent;x.font=NF(s);const w=x.measureText(n).width,mx=620;x.save();x.translate(W-pad+6,b);if(w>mx)x.scale(mx/w,1);x.fillText(n,0,0);x.restore()};
  num(String(m.gf),pv,h2-28,'#fff');num(String(m.ga),h2+28,H-pv,dk);
  let y=pv+40;x.textBaseline='middle';x.textAlign='left';if(em){x.drawImage(tint(em,'#fff'),pad-8,pv-6,92,92);y+=90}x.fillStyle='#fff';fitT(x,TEAM.name,330,900,56);x.fillText(TEAM.name,pad,y);
  x.textBaseline='alphabetic';const G=cntL(m.goals),A=cntL(m.assists),un=G.length+A.length+(G.length?1:0)+(A.length?1.5:0),lh=Math.min(50,(h2-44-(y+50))/Math.max(1,un));let u=h2-44-lh*un+lh*.75;
  if(lh<34){const mw=String(m.gf).length>1?320:400;let f=27,Q;for(;;){x.font=RF(700,f);Q=[['GOALS',m.goals],['ASSISTS',m.assists]].map(([t,o])=>[t,wrapL(x,rNames(o),mw)]).filter(q=>q[1].length);const n=Q.reduce((a,q)=>a+q[1].length+1.3,0);if(n*f*1.4<h2-44-(y+50)||f<=17)break;f--}const L=f*1.4;let v=h2-44;[...Q].reverse().forEach(([t,ls])=>{x.fillStyle='#fff';x.font=RF(700,f);[...ls].reverse().forEach(q=>{x.fillText(q,pad,v);v-=L});x.fillStyle='rgba(255,255,255,.75)';x.font=BC(f*.85,700);spaced(x,3);x.fillText(t,pad,v);spaced(x,0);v-=L*1.3})}
  else [['GOALS',G,'#fff'],['ASSISTS',A,'rgba(255,255,255,.82)']].forEach(([t,n,col],k)=>{if(!n.length)return;if(k&&G.length)u+=lh*.5;x.fillStyle=col;x.font=BC(lh*.6,700);spaced(x,4);x.fillText(t,pad,u);spaced(x,0);u+=lh;x.font=RF(800,lh*.76);n.forEach(([a,c])=>{x.fillText(+c>1?`${a} ×${c}`:a,pad,u);u+=lh})});
- x.fillStyle=dk;x.textBaseline='top';const ow=rOpp(m).split(/\s+/),ol=ow.length>1&&rOpp(m).length>6?[ow.slice(0,-1).join(' '),ow[ow.length-1]]:[rOpp(m)],oz=Math.min(...ol.map(t=>fitT(x,t,390,900,56)));x.font=RF(900,oz);ol.forEach((t,i)=>x.fillText(t,pad,h2+54+i*oz*1.2));x.textBaseline='alphabetic';x.font=AN(54);x.fillText('FULL TIME',pad,H-pv-84);x.font=RF(600,28);x.fillText(fd(m.date),pad,H-pv-38);fitT(x,m.venue||'',390,600,28);x.fillText(m.venue||'',pad,H-pv);grain(x,W,H,.12)}
+ x.fillStyle=dk;x.textBaseline='top';const ow=rOpp(m).split(/\s+/),ol=ow.length>1&&rOpp(m).length>6?[ow.slice(0,-1).join(' '),ow[ow.length-1]]:[rOpp(m)],oz=Math.min(...ol.map(t=>fitT(x,t,390,900,56)));x.font=RF(900,oz);ol.forEach((t,i)=>x.fillText(t,pad,h2+54+i*oz*1.2));x.textBaseline='alphabetic';x.font=AN(54);x.fillText('FULL TIME',pad,H-pv-84);x.font=RF(600,28);x.fillText(fd(m.date),pad,H-pv-38);fitT(x,m.venue||'',390,600,28);x.fillText(m.venue||'',pad,H-pv)}
 // 일러스트: 우리가 넣은 골 수만큼 골망에 공
 function sPoster(x,W,H,m,em){
  if(H>1500){x.fillStyle='#f2e9d6';x.fillRect(0,0,W,H);grain(x,W,H,.3);x.save();x.translate(0,(H-1350)/2);x.beginPath();x.rect(0,0,W,1350);x.clip();sPoster(x,W,1350,m,em);x.restore();return}
@@ -1363,42 +1364,102 @@ function sShirt(x,W,H,m,em){
  x.setLineDash([10,7]);x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=2.5;[-1,1].forEach(s=>{x.beginPath();x.moveTo(C+s*250,20+oy*.4);x.quadraticCurveTo(C+s*400,95+oy*.4,C+s*(W/2+20),120+oy*.4);x.stroke()});x.setLineDash([]);
  if(em)x.drawImage(tint(em,'#fff'),C-38,150+oy,76,76);const print=f=>{x.save();x.shadowColor='rgba(0,10,30,.35)';x.shadowBlur=5;x.shadowOffsetY=3;f();x.restore()};
  print(()=>{x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';spaced(x,0);fitF(x,TEAM.name,600,q=>/[가-힣]/.test(TEAM.name)?BH(q):AN(q),118);spaced(x,10);capText(x,TEAM.name,C+5,322+oy);spaced(x,0)});
- const sc=`${m.gf}-${m.ga}`;print(()=>{x.textBaseline='alphabetic';x.textAlign='center';fitF(x,sc,840,AN,520);const by=650+oy+x.measureText(sc).actualBoundingBoxAscent/2;x.lineJoin='round';x.lineWidth=30;x.strokeStyle=dk;x.strokeText(sc,C,by);x.fillStyle='#fff';x.fillText(sc,C,by)});
+ const sc=`${m.gf}-${m.ga}`;print(()=>{x.textBaseline='alphabetic';x.textAlign='center';fitF(x,sc,840,HF(AN),520);const by=650+oy+x.measureText(sc).actualBoundingBoxAscent/2;x.lineJoin='round';x.lineWidth=30;x.strokeStyle=dk;x.strokeText(sc,C,by);x.fillStyle='#fff';x.fillText(sc,C,by)});
  print(()=>{x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='center';fitT(x,'vs '+rOpp(m),700,900,58);x.fillText('vs '+rOpp(m),C,960+oy);fitT(x,rSub(m),700,600,30);x.fillText(rSub(m),C,1016+oy)});
  const lw=820,ll=(W-lw)/2,L=rLines(x,m,lw-84,32),n=L.g.length+L.a.length,lh=n*48+44,lt=1280+oy*1.3-lh;if(n){x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=12;x.shadowOffsetY=5;x.fillStyle='#fbfaf6';x.fillRect(ll,lt,lw,lh);x.restore();x.setLineDash([9,6]);x.strokeStyle=mixC(br,'#ffffff',.4);x.lineWidth=2;x.strokeRect(ll+10,lt+10,lw-20,lh-20);x.setLineDash([]);rStat(x,m,ll+42,lt+46,lw-84,32,dk,ACC)}}
 
+// 와이드: 왼쪽 위 두 줄 제목, 오른쪽 아래 넓은 숫자
+const wideF=(x,t,l,y,s,k,al)=>{if(rFont()[2])k=Math.min(k,1.02);x.save();x.translate(l,y);x.scale(k,1);x.textAlign=al||'left';x.textBaseline='alphabetic';x.font=HF(z=>RF(900,z))(s);x.fillText(t,0,0);const w=x.measureText(t).width*k;x.restore();return w};
+function pWide(x,W,H,m,em){
+ const P=(a,b,c)=>rPick(W,H,a,b,c),col=teamCol(),pad=52,ty=P(118,100,330),by=P(H-58,H-48,H-292);
+ if(!needPhoto(x,W,H)){const S=grade(stage(W,H,P(420,300,730),P(.94,.72,.94)),.94);x.drawImage(S.c,0,0);shade(x,W,0,P(400,300,620),'4,9,20',.42,0);shade(x,W,Math.min(S.feet-150,by-250),H,'4,9,18',0,.74);under(x,W,H,S,by-190)}
+ x.fillStyle=col;const z=P(92,80,96);wideF(x,'FULL',pad-4,ty,z,1.3);x.font=HF(q=>RF(900,q))(z);x.textBaseline='alphabetic';wideF(x,'-TIME',pad+z*.62,ty+Math.max(z*.86,x.measureText('T').actualBoundingBoxAscent*1.2),z,1.3);if(em)x.drawImage(tint(em,'#fff'),W-pad-84,ty-76,88,88);
+ x.fillStyle=col;const t=`${m.gf}-${m.ga}`,F9=HF(z=>RF(900,z)),cp=P(166,137,173);x.textBaseline='alphabetic';x.font=F9(100);const sz=100*cp/x.measureText('0').actualBoundingBoxAscent*(rFont()[2]?1.12:1);x.font=F9(sz);const k=Math.min(1.24,620/x.measureText(t).width),sw=wideF(x,t,W-pad+6,by,sz,k,'right');
+ const rw=W-pad*2-sw-36;let y=rRecT(x,m,by,rw,pad,cp*1.38);x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';fitT(x,'vs '+rOpp(m),rw,900,40);x.fillText('vs '+rOpp(m),pad,y-18);fitT(x,rSub(m),rw,500,23);x.fillStyle='rgba(255,255,255,.78)';x.fillText(rSub(m),pad,y-66)}
+const rRecT=(x,m,by,rw,pad,sz)=>recT(x,m,'left',pad,by,rw,sz*.62,23,'rgba(255,255,255,.94)','rgba(255,255,255,.62)');
+// 세로 띠: 왼쪽 팀 색 띠에 세운 FULL TIME
+function pStrip(x,W,H,m,em){
+ const P=(a,b,c)=>rPick(W,H,a,b,c),sw=P(184,160,184),br=brand(),tc=RS.col==='yellow'?'#ffe45c':'#ffffff',R=W-sw,by=P(H-56,H-46,H-292),top=P(56,46,262);
+ const[c,y]=mkc(R,H);if(!needPhoto(y,R,H)){const S=grade(stage(R,H,P(500,380,820),P(.93,.8,.93)),.94);y.drawImage(S.c,0,0);shade(y,R,0,260,'4,9,20',.3,0);shade(y,R,Math.min(S.feet-140,by-300),H,'4,9,18',0,.76);under(y,R,H,S,by-230)}x.drawImage(c,sw,0);
+ x.fillStyle=br;x.fillRect(0,0,sw,H);x.save();x.beginPath();x.rect(0,0,sw,H);x.clip();x.translate(sw/2,(top+by)/2);x.rotate(-Math.PI/2);const SF=HF(AN),sk=!rFont()[2]||SF===RF_OPT.cond[2];if(sk)x.transform(1,0,-.16,1,0,0);x.font=SF(100);let mt=x.measureText('FULL TIME');let s=100*(by-top)/mt.width;const cap=mt.actualBoundingBoxAscent/100;s=Math.min(s,sw*.74/cap);x.font=SF(s);x.fillStyle=tc;x.textAlign='center';x.textBaseline='alphabetic';{const L=by-top,k=Math.min(1.5,L/x.measureText('FULL TIME').width),sp=Math.max(0,(L/k-x.measureText('FULL TIME').width)/9);x.scale(k,1);spaced(x,sp);x.fillText('FULL TIME',sp/2,s*cap/2);spaced(x,0)}x.restore();
+ const l=sw+44,r=W-46;x.fillStyle='#fff';const o=rMark(x,em,l-6,top+30,62,'#fff');x.font=RF(800,28);x.fillText(TEAM.name,l+o,top+30);x.textAlign='right';x.font=BC(30,600);x.fillText(String(m.date||'').slice(2).replace(/-/g,'.'),r,top+30);
+ const t=`${m.gf}-${m.ga}`;x.textAlign='left';x.textBaseline='alphabetic';const z=P(300,240,310);fitF(x,t,520,SF,z);x.save();if(sk)x.transform(1,0,-.1,1,0,0);const tw=x.measureText(t).width;x.fillStyle=tc;x.fillText(t,r-tw+(sk?by*.1:0),by);x.restore();
+ const rw=r-l-tw-50,yy=recT(x,m,'left',l,by,rw,P(190,150,200),23,'rgba(255,255,255,.94)','rgba(255,255,255,.62)');x.fillStyle='#fff';x.textAlign='left';fitT(x,'vs '+rOpp(m),rw,800,36);x.fillText('vs '+rOpp(m),l,yy-18)}
+// 세리프 단색: 팀 색 바탕에 숫자 하나로
+function sSerif(x,W,H,m,em){
+ const P=(a,b,c)=>rPick(W,H,a,b,c),br=ID==='arvo-fc'?mixC(ACC,'#0d3f8f',.35):ACC,col=RS.col==='yellow'?'#ffe45c':'#ffffff';x.fillStyle=br;x.fillRect(0,0,W,H);
+ const cy=P(620,480,880),cap=P(330,270,350),t=[String(m.gf),String(m.ga)];x.fillStyle=col;x.textBaseline='alphabetic';x.textAlign='left';const NF=HF(CS);x.font=NF(100);let s=100*cap/x.measureText('0').actualBoundingBoxAscent;x.font=NF(s);const gp=()=>s*.42;let w=()=>x.measureText(t[0]).width+x.measureText(t[1]).width+gp();if(w()>W-150){s*=(W-150)/w();x.font=NF(s)}const w0=w(),l=(W-w0)/2,by=cy+cap/2;x.fillText(t[0],l,by);const a=x.measureText(t[0]).width;x.fillText(t[1],l+a+gp(),by);x.fillRect(l+a+gp()*.22,cy-3+cap*.02,gp()*.56,Math.max(5,rFont()[2]?cap*.07:s*.016));
+ x.font=RF(600,26);spaced(x,8);x.textAlign='center';x.fillText('FULL TIME',W/2+4,by-cap-58);x.font=RF(500,22);spaced(x,7);x.fillText(TEAM.name.toUpperCase(),W/2+3,by+74);spaced(x,0);if(em)x.drawImage(tint(em,col),W/2-42,P(76,56,280),84,84);
+ fitT(x,'vs '+rOpp(m),W-160,800,42);x.fillText('vs '+rOpp(m),W/2,by+P(172,146,190));x.globalAlpha=.78;fitT(x,rSub(m),W-160,500,25);x.fillText(rSub(m),W/2,by+P(216,188,234));x.globalAlpha=1;recT(x,m,'center',W/2,P(H-76,H-54,H-310),W-160,P(170,110,190),28,col,'rgba(255,255,255,.68)')}
+// 세로 스코어: 얇은 선과 위아래로 쌓은 숫자
+function sStack(x,W,H,m,em){
+ const P=(a,b,c)=>rPick(W,H,a,b,c),bg=mixC(ACC,'#070b13',.88),hi=RS.col==='yellow'?'#ffe45c':'#ffffff',lo=RS.col==='yellow'?'#ffb52e':mixC(brand(),'#ffffff',ID==='arvo-fc'?.25:.12),pad=56,ty=P(64,50,280),bot=P(H-64,H-48,H-300);x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const ln=(a,b,c,d)=>{x.strokeStyle='rgba(255,255,255,.24)';x.lineWidth=1.5;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()};
+ x.textBaseline='middle';x.fillStyle='rgba(255,255,255,.8)';x.font=RF(600,21);const q=[fd(m.date),m.venue||'',TEAM.name].filter(Boolean);q.forEach((t,i)=>{x.textAlign=i===0?'left':i===q.length-1?'right':'center';x.fillText(t,pad+(W-pad*2)*i/Math.max(1,q.length-1),ty)});
+ const top=ty+P(74,56,90),mid=(top+bot)/2,gap=P(58,48,64),cap=(bot-top)/2-gap-P(78,66,86),num=(n,by)=>{x.textAlign='left';x.textBaseline='alphabetic';const NF=HF(z=>RF(800,z));x.font=NF(100);const s=100*cap/x.measureText('0').actualBoundingBoxAscent;x.font=NF(s);const w=x.measureText(n).width,k=Math.min(1,430/w),G=hi;x.save();x.translate(pad-cap*.04,by);x.scale(k,1);x.fillStyle=G;x.fillText(n,0,0);x.restore()};
+ const nm=(t,y,e)=>{x.textBaseline='middle';x.fillStyle='#fff';let o=0;if(e)o=rMark(x,em,pad-6,y,58,'#fff');x.textAlign='left';fitT(x,t,430-o,800,34);x.fillText(t,pad+o,y)};
+ nm(TEAM.name,top+22,!!em);num(String(m.gf),top+P(78,66,86)+cap);ln(pad,mid,W-pad,mid);x.fillStyle=bg;x.fillRect(pad-12,mid-22,214,44);x.fillStyle='#fff';x.font=RF(800,25);spaced(x,3);x.textAlign='left';x.textBaseline='middle';x.fillText('FULL TIME',pad,mid);spaced(x,0);num(String(m.ga),bot-P(78,66,86));nm(rOpp(m),bot-18,false);
+ const rx=W*.56,rw=W-pad-rx;[['득점',m.goals,top,mid-gap],['도움',m.assists,mid+gap*.8,bot]].forEach(([t,o,y0,y1])=>{const n=cntL(o);x.textAlign='left';x.textBaseline='middle';x.fillStyle=lo;x.font=RF(700,25);x.fillText(t,rx,y0+22);const lh=Math.min(P(60,48,66),(y1-y0-62)/Math.max(1,n.length)),f=Math.min(38,lh*.68);n.forEach(([a,c],i)=>{const y=y0+66+lh*(i+.5);x.fillStyle='#fff';x.textAlign='left';x.font=RF(700,f);x.fillText(a,rx,y);x.textAlign='right';x.fillStyle='rgba(255,255,255,.62)';x.fillText(c,W-pad,y);ln(rx,y+lh/2,W-pad,y+lh/2)});if(!n.length){x.fillStyle='rgba(255,255,255,.45)';x.font=RF(500,28);x.fillText('-',rx,y0+80)}})}
+
 // 디자인 목록: [이름, 그리기, 글꼴, 글자색 고르기, 사람 분리 사용]
-const RTPL={photo:{behind:['글자 뒤로',pBehind,['cas'],1,1],sky:['하늘 스코어',pSky,['cas'],1,1],serif:['세리프',pSerif,['cas'],1,1],board:['스코어보드',pBoard,[],1,1],frame:['액자',rFrame,[],0,0]},
- score:{clean:['클린',sClean,['cas'],1,0],night:['나이트',sNight,['cas'],1,0],repeat:['반복 글자',sRepeat,[],1,0],report:['리포트',sReport,['cas'],0,0],big:['빅 넘버',sBig,['ant','bar'],0,0],poster:['일러스트',sPoster,['ant','bar','bh'],0,0],shirt:['유니폼',sShirt,['ant','bh'],0,0],card:['풀타임 카드',rCard,[],0,0]}};
+const RTPL={photo:{behind:['글자 뒤로',pBehind,['cas'],1,1],sky:['하늘 스코어',pSky,['cas'],1,1],serif:['세리프',pSerif,['cas'],1,1],board:['스코어보드',pBoard,[],1,1],wide:['와이드',pWide,[],1,1],strip:['세로 띠',pStrip,['ant','bar'],1,1],frame:['액자',rFrame,[],0,0]},
+ score:{clean:['클린',sClean,['cas'],1,0],night:['나이트',sNight,['cas'],1,0],serif2:['단색',sSerif,['cas'],1,0],stack:['세로 스코어',sStack,[],1,0],repeat:['반복 글자',sRepeat,[],1,0],report:['리포트',sReport,['cas'],0,0],big:['빅 넘버',sBig,['ant','bar'],0,0],poster:['일러스트',sPoster,['ant','bar','bh'],0,0],shirt:['유니폼',sShirt,['ant','bh'],0,0],card:['풀타임 카드',rCard,[],0,0]}};
 
 const rT=()=>RTPL[RS.mode][RS.tpl];
 async function resultImage(m){
  const[W,H]=RSIZE[RS.size],[c,x]=mkc(W,H),t=rT();x.imageSmoothingQuality='high';
- await rFonts(t[2],TEAM.name+JSON.stringify(m)+'FULLTIMEWINDRAWLOSSGOALSASSISTSvs도움득점기록없음무실점상대단체사진을골라주세요월일화수목금토0123456789:-–×·().');
+ await rFonts([...new Set([...t[2],rFont()[1]].filter(Boolean))],TEAM.name+JSON.stringify(m)+'FULLTIMEWINDRAWLOSSGOALSASSISTSvs도움득점기록없음무실점상대단체사진을올려주세요아직이없불러오는중…월일화수목금토0123456789:-–×·().');
  const em=await emblem();t[1](x,W,H,m,em);return c}
 const rBtns=(k,o)=>`<div class="segs2" role="group">${o.map(([v,t])=>`<button class="${RS[k]===v?'on':''}" data-a="rSet" data-k="${k}" data-v="${v}" aria-pressed="${RS[k]===v}">${t}</button>`).join('')}</div>`;
+const hasPhoto=()=>!!(PHOTOS&&PHOTOS[RS.id]);
 function rOptions(){const ph=RS.mode==='photo',t=rT(),el=$('#r_top');if(!el)return;
- el.innerHTML=`${rBtns('mode',[['score','스코어만'],['photo','단체사진 넣기']])}<div class="rchip" role="group" aria-label="디자인">${Object.entries(RTPL[RS.mode]).map(([v,d])=>`<button class="${RS.tpl===v?'on':''}" data-a="rSet" data-k="tpl" data-v="${v}" aria-pressed="${RS.tpl===v}">${d[0]}</button>`).join('')}</div>${ph?`<div class="ropt"><label class="btn ${RS.photo?'':'pri'}">${RS.photo?'사진 바꾸기':'단체사진 고르기'}<input type="file" id="r_photo" accept="image/*" hidden></label>${RS.photo&&!t[4]?rBtns('fit',[['fill','꽉 채우기'],['all','사진 전체 보이기']]):''}</div>`:''}`;
- $('#r_bot').innerHTML=`<div class="ropt">${rBtns('size',[['45','피드 4:5'],['11','정사각'],['916','스토리']])}${t[3]?rBtns('col',ph?[['team','팀 색'],['white','흰색'],['yellow','노랑']]:[['team','흰색'],['yellow','노랑']]):''}</div>${ph&&RS.photo?`<div class="ropt"><label class="rpos">위아래 <input type="range" id="r_pos" min="0" max="100" value="${RS.pos}"></label>${t[4]?`<label class="rpos">크기 <input type="range" id="r_zoom" min="70" max="150" value="${RS.zoom}"></label>`:''}<label class="rpos">밝기 <input type="range" id="r_lum" min="0" max="100" value="${RS.lum}"></label></div>`:''}`}
+ const up=canEdit?`<label class="btn ${RS.photo||RS.ph==='load'?'':'pri'}">${RS.photo?'사진 바꾸기':'단체사진 올리기'}<input type="file" id="r_photo" accept="image/*" hidden></label>${hasPhoto()&&RS.up!=='run'?`<button class="btn ghost" data-a="rDel">${RS.delc?'한 번 더 누르면 지워요':'사진 지우기'}</button>`:''}`:'';
+ const note=RS.note||(RS.ph==='load'?'올려 둔 단체사진을 불러오는 중…':RS.ph==='err'?'사진을 불러오지 못했어요. 잠시 후 다시 열어 주세요':!canEdit&&!hasPhoto()?'아직 올라온 단체사진이 없어요. 운영진이 올리면 여기서 바로 만들 수 있어요.':canEdit&&PHOTOS&&!RS.photo?'올린 사진은 저장돼서 회원들도 이 사진으로 이미지를 만들 수 있어요.':'');
+ el.innerHTML=`${rBtns('mode',[['score','스코어만'],['photo','단체사진 넣기']])}<div class="rchip" role="group" aria-label="디자인">${Object.entries(RTPL[RS.mode]).map(([v,d])=>`<button class="${RS.tpl===v?'on':''}" data-a="rSet" data-k="tpl" data-v="${v}" aria-pressed="${RS.tpl===v}">${d[0]}</button>`).join('')}</div>${ph&&(up||(RS.photo&&!t[4]))?`<div class="ropt">${up}${RS.photo&&!t[4]?rBtns('fit',[['fill','꽉 채우기'],['all','사진 전체 보이기']]):''}</div>`:''}${ph?`<p class="mute small" id="r_note" aria-live="polite" style="margin:0 0 8px">${note}</p>`:''}`;
+ $('#r_bot').innerHTML=`${RT_NOFONT[RS.tpl]?'':`<div class="rchip rfont" role="group" aria-label="글씨체">${Object.entries(RF_OPT).map(([v,f])=>`<button class="${RS.font===v?'on':''}" data-a="rSet" data-k="font" data-v="${v}" aria-pressed="${RS.font===v}">${f[2]?`<span aria-hidden="true" style='font:${f[2](19)};line-height:1'>3-2</span> `:''}${f[0]}</button>`).join('')}</div>`}<div class="ropt">${rBtns('size',[['45','피드 4:5'],['11','정사각'],['916','스토리']])}${t[3]?rBtns('col',ph?[['team','팀 색'],['white','흰색'],['yellow','노랑']]:[['team','흰색'],['yellow','노랑']]):''}</div>${ph&&RS.photo?`<div class="ropt"><label class="rpos">위아래 <input type="range" id="r_pos" min="0" max="100" value="${RS.pos}"></label>${t[4]?`<label class="rpos">크기 <input type="range" id="r_zoom" min="70" max="150" value="${RS.zoom}"></label>`:''}<label class="rpos">밝기 <input type="range" id="r_lum" min="0" max="100" value="${RS.lum}"></label></div>`:''}`}
 function resultSheet(){
+ Object.values(RF_OPT).forEach(f=>f[1]&&RFONT[f[1]].forEach(u=>loadCss(FS+u)));
  openSheet(`<h3>경기 결과 이미지</h3><div id="r_top" style="margin-top:10px"></div>
   <div class="prev rprev"><p class="mute small" id="r_wait"${RS.url?' hidden':''}>만드는 중…</p><img id="r_img" alt="경기 결과 이미지 미리보기"${RS.url?` src="${RS.url}"`:' hidden'}></div><p class="mute small" id="r_msg" aria-live="polite"></p><div id="r_bot"></div>
   <div class="row"><button class="btn pri" data-a="rShare">공유하기</button><button class="btn" data-a="rSave">이미지 저장</button><button class="btn" data-a="close">닫기</button></div>
-  <p class="mute small foot">폰에서 공유하기를 누르고 인스타그램을 고르면 바로 올릴 수 있어요. 이미지를 길게 눌러 저장해도 돼요. 고른 사진은 이 기기에서만 쓰고 어디에도 올리지 않아요.</p>`,true,true);rOptions();return drawResult()}
-async function drawResult(){const n=++RS.n,m=S.matches.find(z=>z.id===RS.id);if(!m)return;RS.blob=null;$('#r_img')?.classList.add('old');needMask();
+  <p class="mute small foot">폰에서 공유하기를 누르고 인스타그램을 고르면 바로 올릴 수 있어요. 이미지를 길게 눌러 저장해도 돼요. 단체사진은 운영진이 경기마다 한 장씩 올려요.</p>`,true,true);rOptions();return drawResult()}
+async function drawResult(){const n=++RS.n,m=S.matches.find(z=>z.id===RS.id);if(!m)return;RS.blob=null;$('#r_img')?.classList.add('old');getPhoto();needMask();
  try{const c=await resultImage(m);if(n!==RS.n)return;const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));if(n!==RS.n)return;RS.blob=b;RS.url=c.toDataURL('image/jpeg',.93);const im=$('#r_img');if(im){im.src=RS.url;im.hidden=false;im.classList.remove('old');$('#r_wait').hidden=true}}
  catch(e){if(n===RS.n){$('#r_img')?.classList.remove('old');rMsg('이미지를 만들지 못했어요. 다른 디자인을 골라 보세요')}throw e}}
 const rMsg=t=>{const e=$('#r_msg');if(e)e.textContent=t};
 // 사람 분리는 사진마다 한 번만. 안 되는 기기에서는 글자를 사람 위쪽에 놓고 그대로 진행
 async function needMask(){
- if(RS.mode!=='photo'||!rT()[4]||!RS.photo){rMsg('');return}
+ if(!RS.photo||((RS.mode!=='photo'||!rT()[4])&&RS.up!=='wait')){rMsg('');return}
  if(RS.seg==='ok'){rMsg('');return}if(RS.seg==='fail'){rMsg('사람을 분리하지 못해 글자를 사람 위쪽에 놓았어요');return}if(RS.seg==='run')return;
  const P=RS.photo;RS.seg='run';rMsg('사람을 분리하는 중… 처음 한 번은 조금 걸려요');
  try{const k=await Promise.race([segment(P,(a,b)=>{if(RS.photo===P&&RS.mode==='photo')rMsg(`사람을 분리하는 중… ${a}/${b}`)}),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),120000))]);if(RS.photo!==P)return;RS.mask=k;RS.seg=k?'ok':'fail'}
  catch(e){console.warn('segment',e);if(RS.photo!==P)return;RS.seg='fail'}
  if($('#r_img')&&RS.mode==='photo')drawResult()}
-async function pickPhoto(f){if(!f)return;const u=URL.createObjectURL(f),im=await loadImg(u);if(!im){URL.revokeObjectURL(u);toast('이 사진은 열 수 없어요. JPG나 PNG로 골라 주세요');return}
- const s=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);Object.assign(RS,{photo:c,mask:null,seg:'',pos:50,zoom:100,lum:50,fit:c.width>c.height*.95?'all':'fill'});rOptions();return drawResult()}
+async function pickPhoto(f){if(!f)return;if(!canEdit){roMsg();return}const u=URL.createObjectURL(f),im=await loadImg(u);if(!im){URL.revokeObjectURL(u);toast('이 사진은 열 수 없어요. JPG나 PNG로 골라 주세요');return}
+ const s=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),[c,x]=mkc(im.naturalWidth*s,im.naturalHeight*s);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+ Object.assign(RS,{photo:c,mask:null,seg:'',ph:'',delc:false,pos:50,zoom:100,lum:50,fit:c.width>c.height*.95?'all':'fill',up:API&&PHOTOS?'wait':'',note:!API?'':PHOTOS?'사람을 분리한 뒤 저장할게요…':'지금은 이 기기에서만 쓸 수 있어요. 회원도 쓰게 하려면 Apps Script를 새 코드로 바꿔 다시 배포해 주세요.'});rOptions();const id=RS.id,d=drawResult();
+ if(RS.up){while(RS.photo===c&&RS.seg!=='ok'&&RS.seg!=='fail')await new Promise(r=>setTimeout(r,250));if(RS.photo===c)await putPhoto(id,c,RS.mask)}return d}
+const b64=(c,q)=>c.toDataURL('image/jpeg',q).split(',')[1];
+const photoErr=e=>/권한|permission|authori/i.test(e)?'드라이브 권한이 필요해요. Apps Script에서 authorizePhotos를 한 번 실행하고 다시 배포해 주세요.':e==='auth'?'운영진 코드가 있어야 올릴 수 있어요.':e==='no_match'?'이 경기가 아직 시트에 저장되지 않았어요. 잠시 후 다시 올려 주세요.':'사진을 저장하지 못했어요. 잠시 후 다시 해 주세요.';
+async function putPhoto(id,c,mask){
+ const mine=()=>RS.id===id&&RS.photo===c,say=t=>{if(mine()){RS.note=t;rOptions()}};RS.up='run';say('사진을 저장하는 중…');
+ try{for(let i=0;i<40&&(saving||saved<dirty);i++)await new Promise(r=>setTimeout(r,250)); // 방금 만든 경기면 시트 저장이 끝나길 기다림
+  const m=S.matches.find(z=>z.id===id)||{},s=Math.min(1,1800/Math.max(c.width,c.height)),[o,x]=mkc(c.width*s,c.height*s);x.imageSmoothingQuality='high';x.drawImage(c,0,0,o.width,o.height);let q=.82,jpg=b64(o,q);while(jpg.length>2e6&&q>.5){q-=.08;jpg=b64(o,q)}
+  const r=await api({action:'photo',op:'put',key:KEY,id,name:`${m.date||''} ${m.opp||''}`.trim(),jpg,mask:mask?b64(mask.c,.75):'',box:mask?mask.box.map(v=>Math.round(v*1e4)/1e4):null});
+  if(!r.ok)throw Error(r.error||'');PHOTOS=r.photos||{};PCACHE[id]={at:PHOTOS[id],photo:c,mask};RS.up='';say('저장했어요. 이제 회원들도 이 사진으로 만들 수 있어요.')}
+ catch(e){console.warn('photo',e);RS.up='';say(photoErr(String((e&&e.message)||e))+' (이 기기에서는 그대로 만들 수 있어요)')}}
+// 올려 둔 사진 불러오기. 한 번 받은 사진은 창을 닫기 전까지 다시 받지 않음
+const PCACHE={};
+async function getPhoto(){
+ if(RS.mode!=='photo'||RS.photo||RS.ph||!API||!hasPhoto())return;const id=RS.id,at=PHOTOS[id],use=v=>{if(RS.id!==id||RS.photo)return;Object.assign(RS,{photo:v.photo,mask:v.mask,seg:v.mask?'ok':'',ph:'',fit:v.photo.width>v.photo.height*.95?'all':'fill'});rOptions();drawResult()};
+ if(PCACHE[id]&&PCACHE[id].at===at)return use(PCACHE[id]);
+ RS.ph='load';rOptions();
+ try{const r=await api({action:'photo',op:'get',key:KEY,id});if(!r.ok)throw Error(r.error||'');
+  if(!r.photo){delete PHOTOS[id];if(RS.id===id){RS.ph='';rOptions()}return}
+  const cv=async b=>{const im=await loadImg('data:image/jpeg;base64,'+b);if(!im)throw Error('image');const[c,x]=mkc(im.naturalWidth,im.naturalHeight);x.drawImage(im,0,0);return c},photo=await cv(r.photo.jpg),mask=r.photo.mask&&r.photo.box?{c:await cv(r.photo.mask),box:r.photo.box}:null;
+  PCACHE[id]={at,photo,mask};use(PCACHE[id])}
+ catch(e){console.warn('photo',e);if(RS.id===id&&!RS.photo){RS.ph='err';if(canEdit&&/권한|permission|authori/i.test(String(e)))RS.note=photoErr(String(e));rOptions()}}}
+const rReset=()=>Object.assign(RS,{photo:null,mask:null,seg:'',ph:'',up:'',note:'',delc:false,pos:50,zoom:100,lum:50,url:''});
 
 const rName=()=>{const m=S.matches.find(z=>z.id===RS.id)||{};return`경기결과 ${m.date||''}.jpg`};
 document.addEventListener('change',e=>{if(e.target.id==='r_photo')pickPhoto(e.target.files[0])});
@@ -1556,7 +1617,8 @@ const A={
   if(o.opp&&!S.teams[o.opp])S.teams[o.opp]={age:'',kit:'',memo:''};closeSheet();toast('저장했어요');commit();
   // 스코어까지 저장했으면 인스타용 결과 이미지를 만들지 물어봄
   if(o.gf!=null&&o.ga!=null)openSheet(`<h3>경기 결과 이미지를 만들까요?</h3><p style="margin:8px 0 0"><b>${esc(TEAM.name)} ${o.gf} : ${o.ga} ${esc(o.opp||'상대')}</b></p><p class="mute" style="margin:6px 0 0">스코어와 득점·도움을 넣은 인스타용 이미지를 바로 만들어요. 단체사진도 넣을 수 있어요.</p><div class="row" style="margin-top:14px"><button class="btn pri" data-a="rOpen" data-id="${esc(id)}">만들기</button><button class="btn" data-a="close">나중에</button></div>`,false,true)},
- rOpen:t=>{RS.id=t.dataset.id;RS.url='';resultSheet()},
+ rOpen:t=>{if(RS.id!==t.dataset.id||!RS.photo)rReset();RS.id=t.dataset.id;RS.url='';resultSheet()},
+ rDel:async()=>{if(!RS.delc){RS.delc=true;rOptions();return}RS.delc=false;const id=RS.id;RS.note='지우는 중…';rOptions();try{const r=await api({action:'photo',op:'del',key:KEY,id});if(!r.ok)throw Error(r.error||'');PHOTOS=r.photos||{};delete PCACHE[id];if(RS.id===id){rReset();RS.note='사진을 지웠어요.';rOptions();drawResult()}}catch(e){RS.note='사진을 지우지 못했어요. 잠시 후 다시 해 주세요.';rOptions()}},
  rSet:t=>{const{k,v}=t.dataset;if(k==='mode'){RS.mode=v;RS.tpl=RS.last[v];if(v==='score'&&RS.col==='white')RS.col='team'}else{RS[k]=v;if(k==='tpl')RS.last[RS.mode]=v}rOptions();drawResult()},
  rSave:()=>{if(!RS.blob){toast('잠시 후 다시 눌러 주세요');return}saveFile(rName(),RS.blob)},
  rShare:()=>{if(!RS.blob){toast('잠시 후 다시 눌러 주세요');return}const f=new File([RS.blob],rName(),{type:'image/jpeg'});
@@ -1969,7 +2031,7 @@ document.addEventListener('pointerup',dragEnd);document.addEventListener('pointe
 window.addEventListener('click',e=>{if(tDragJust){tDragJust=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('click',e=>{const svg=e.target.closest&&e.target.closest('#patSvg.ed');if(svg&&!e.target.closest('[data-a]'))patClick(e,svg)});
 
-const EDIT_ACTS=new Set('toMatch toMatchGo ruleP ruleQ ruleClr editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate ackI ackAll unackAll addDate addMem rmAtt newMerc auto shuffle undo clearL dutyFill mercMin pick choose clearSlot addHalf toMatch editP saveP delP delPY posTog imp patchY loadL'.split(' '));
+const EDIT_ACTS=new Set('toMatch toMatchGo ruleP ruleQ ruleClr editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate ackI ackAll unackAll addDate addMem rmAtt newMerc auto shuffle undo clearL dutyFill mercMin pick choose clearSlot addHalf toMatch editP saveP delP delPY posTog imp patchY loadL rDel'.split(' '));
 const roMsg=()=>toast(API&&REV==null?'시트에서 불러온 뒤에 고칠 수 있어요':'보기 전용이에요 — 운영진 코드를 넣으면 고칠 수 있어요');
 document.addEventListener('click',e=>{if(!e.target.closest('#cm,[data-a=cyc]'))closeMenu();const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(!canEdit&&EDIT_ACTS.has(t.dataset.a)){e.preventDefault();return roMsg()}const f=A[t.dataset.a];if(f){e.preventDefault();f(t,e)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.a==='showAck'){showAck=t.checked;render();return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}if(f==='since'){S.draft.since=t.value||'';commit();return}const D=S.draft;
