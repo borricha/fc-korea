@@ -452,7 +452,9 @@ const TACT=CFG.tactics!=null?!!CFG.tactics:ID==='fc-korea';
 let BASE=null,mergeTry=0,failTry=0,lastErr='',PATCH_OK=true;
 // 출생연도는 두 자리로 (1996 → 96, 0 → 00). 없으면 빈칸
 function bornKey(v){const d=String(v??'').replace(/\D/g,'');return d===''?'':('0'+d).slice(-2)}
-const bornT=p=>p&&p.born?` <span class="mute" style="font-weight:400">(${esc(p.born)})</span>`:'';
+// 시트에 적힌 값이 먼저, 없으면 config.js의 born
+const bornOf=p=>p?p.born||bornKey((CFG.born||{})[p.name]):'';
+const bornT=p=>{const b=bornOf(p);return b?` <span class="mute" style="font-weight:400">(${esc(b)})</span>`:''};
 let GSVER=0; // Apps Script 코드 버전 (2부터 출생연도를 저장할 수 있음)
 const bornOK=()=>!API||GSVER>=2,BORN_OLD='출생연도를 저장하려면 Apps Script를 새 코드로 바꿔 다시 배포해 주세요';
 let PHOTOS=null; // {경기ID: 올린 시각}. null이면 Apps Script가 아직 사진 저장을 모르는 버전
@@ -1474,7 +1476,7 @@ document.addEventListener('input',e=>{if(/^r_(pos|zoom|lum)$/.test(e.target.id))
 let sortK='q',sortDir=-1,pFilter='member',plOrder=[],posSel=[];
 const posChips=()=>POS.map(k=>{const i=posSel.indexOf(k);return `<button class="pchip ${i===0?'main':i>0?'sub':''}" data-a="posTog" data-k="${k}" aria-pressed="${i>=0}"><b>${k}</b><small>${i>=0?(i+1)+'순위':PN[k]}</small></button>`}).join('');
 function vPlayers(){
- const st=pstats();let rows=S.players.filter(p=>pFilter==='all'||(pFilter==='staff'?p.type==='member'&&isStaff(p.name):p.type===pFilter)).map(p=>{const s=st[p.name];const h=topPos(s);return{...s,born:p.born||'',num:p.num||'',numS:p.num&&!isNaN(+p.num)?+p.num:999,type:p.type,pos:p.pos?POSORD.indexOf(p.pos):h?100+POSORD.indexOf(h):999,pt:posTxt(p),hist:h,rate:s.O+s.X?s.O/(s.O+s.X):-1,per:s.lapps?s.q/s.lapps:0}});
+ const st=pstats();let rows=S.players.filter(p=>pFilter==='all'||(pFilter==='staff'?p.type==='member'&&isStaff(p.name):p.type===pFilter)).map(p=>{const s=st[p.name];const h=topPos(s);return{...s,born:bornOf(p),num:p.num||'',numS:p.num&&!isNaN(+p.num)?+p.num:999,type:p.type,pos:p.pos?POSORD.indexOf(p.pos):h?100+POSORD.indexOf(h):999,pt:posTxt(p),hist:h,rate:s.O+s.X?s.O/(s.O+s.X):-1,per:s.lapps?s.q/s.lapps:0}});
  rows.sort((a,b)=>{const va=a[sortK],vb=b[sortK];return(typeof va==='string'?va.localeCompare(vb):va-vb)*sortDir||a.name.localeCompare(b.name)});
  plOrder=rows.map(r=>r.name);const hasNum=S.players.some(p=>p.num);
  const H=(k,l,n)=>`<th class="${n?'num':''}" data-a="sort" data-k="${k}">${l}${sortK===k?(sortDir<0?' ↓':' ↑'):''}</th>`;
@@ -1509,7 +1511,7 @@ const SETL={date:'날짜',time:'시간',venue:'구장',opp:'상대',gf:'득점',
 function applyPatch(T,o){
  const log=[],has=n=>T.players.some(p=>p.name===n);
  (o.players||[]).forEach(p=>{if(p&&p.name&&!has(p.name)){T.players.push({name:String(p.name),type:p.type==='merc'?'merc':'member',pos:PN[p.pos]?p.pos:'',subs:[],memo:p.memo||''});log.push(`선수 추가: ${p.name}${p.type==='merc'?' (용병)':''}`)}});
- if(o.born){const ok=[],no=[],same=[];Object.entries(o.born).forEach(([n,v])=>{const p=T.players.find(p=>p.name===n),b=bornKey(v);if(!b)return;if(!p)no.push(n);else if(p.born===b)same.push(n);else{p.born=b;ok.push(`${n} (${b})`)}});if(ok.length)log.push(`출생연도 ${ok.length}명: ${ok.join(', ')}`);if(same.length)log.push(`이미 들어 있음: ${same.join(', ')}`);if(no.length)log.push(`선수 명단에 없어서 건너뜀: ${no.join(', ')}`)}
+ if(o.born){const ok=[],no=[],same=[];Object.entries(o.born).forEach(([n,v])=>{const p=T.players.find(p=>p.name===n),b=bornKey(v);if(!b)return;if(!p)no.push(n);else if(bornOf(p)===b)same.push(n);else{p.born=b;ok.push(`${n} (${b})`)}});if(ok.length)log.push(`출생연도 ${ok.length}명: ${ok.join(', ')}`);if(same.length)log.push(`이미 들어 있음: ${same.join(', ')}`);if(no.length)log.push(`선수 명단에 없어서 건너뜀: ${no.join(', ')}`)}
  (o.matches||[]).forEach(x=>{const k=x.match||{};const m=T.matches.find(m=>k.id&&m.id===k.id&&(!k.opp||m.opp===k.opp))||T.matches.find(m=>m.date===k.date&&(!k.opp||m.opp===k.opp));
   if(!m)return log.push(`못 찾은 경기: ${fds(k.date)} ${k.opp||''} (건너뜀)`);
   const set=x.set||{},before=fd(m.date);Object.keys(SETL).forEach(f=>{if(f in set)m[f]=set[f]});
@@ -1685,13 +1687,13 @@ const A={
    if(!qt&&!g&&!a&&at!=='O')return'';
    return `<tr><td style="white-space:nowrap">${esc(fds(m.date))}</td><td>${esc(m.opp)}</td><td style="white-space:nowrap">${chip(res(m))} <span class="mute small">${m.gf}:${m.ga}</span></td><td class="num">${qt?fq(qt):'-'}</td><td class="num">${g||'-'}</td><td class="num">${a||'-'}</td>${EXTRA?`<td class="num">${g+a||'-'}</td>`:''}</tr>`}).join('');
   const kp=[['경기',s.apps||0],['쿼터',fq(s.q||0)],['골',s.goals||0],['어시',s.ast||0]].concat(EXTRA?[['공격P',s.ap||0]]:[]).concat(p.type==='member'?[['출석률',s.O+s.X?Math.round(s.O/(s.O+s.X)*100)+'%':'-']]:[]);
-  openSheet(`<h3>${p.num?`<span class="mute">${esc(p.num)}</span> `:''}${esc(n)} <span class="mute small">${typeKo(p)}${posTxt(p)?' · '+esc(posTxt(p)):''}</span></h3>
+  openSheet(`<h3>${p.num?`<span class="mute">${esc(p.num)}</span> `:''}${esc(n)}${bornT(p)} <span class="mute small">${typeKo(p)}${posTxt(p)?' · '+esc(posTxt(p)):''}</span></h3>
   <div class="pkp">${kp.map(([l,v])=>`<div><b>${esc(String(v))}</b><span>${l}</span></div>`).join('')}</div>
   ${rows?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>일자</th><th>상대</th><th>결과</th><th class="num">쿼터</th><th class="num">골</th><th class="num">어시</th>${EXTRA?'<th class="num">공격P</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="mute">아직 경기 기록이 없어요.</p>'}
   ${p.memo?`<p class="small mute">메모: ${esc(p.memo)}</p>`:''}
   <div class="row" style="margin-top:12px"><button class="btn pri edit-only" data-a="editP" data-n="${esc(n)}">수정</button><button class="btn ghost" data-a="close">닫기</button></div>`,true,true)},
  editP:t=>{const p=P(t.dataset.n);if(!p)return;posSel=[p.pos,...(p.subs||[])].filter(Boolean);const h=topPos(pstats()[p.name]);const nx=t.dataset.sq?null:plOrder[plOrder.indexOf(p.name)+1];
-  openSheet(`<h3>${esc(p.name)}${bornT(p)}</h3><div class="fields">${EXTRA?`<label>등번호<input id="p_num" inputmode="numeric" value="${esc(p.num||'')}" placeholder="예: 7"></label>`:''}<label>출생연도<input id="p_born" inputmode="numeric" maxlength="4" value="${esc(p.born||'')}" placeholder="예: 00"></label><label>구분<select id="p_type"><option value="member" ${p.type==='member'&&!isStaff(p.name)?'selected':''}>회원</option><option value="staff" ${p.type==='member'&&isStaff(p.name)?'selected':''}>운영진</option><option value="merc" ${p.type==='merc'?'selected':''}>용병</option></select></label></div>
+  openSheet(`<h3>${esc(p.name)}${bornT(p)}</h3><div class="fields">${EXTRA?`<label>등번호<input id="p_num" inputmode="numeric" value="${esc(p.num||'')}" placeholder="예: 7"></label>`:''}<label>출생연도<input id="p_born" inputmode="numeric" maxlength="4" value="${esc(bornOf(p))}" placeholder="예: 00"></label><label>구분<select id="p_type"><option value="member" ${p.type==='member'&&!isStaff(p.name)?'selected':''}>회원</option><option value="staff" ${p.type==='member'&&isStaff(p.name)?'selected':''}>운영진</option><option value="merc" ${p.type==='merc'?'selected':''}>용병</option></select></label></div>
   
   <p class="small" style="margin:14px 0 6px"><b>포지션</b></p><div class="poss" id="p_poss">${posChips()}</div><p class="small mute" style="margin:6px 0 0">누른 순서대로 1순위부터 5순위까지예요. 다시 누르면 빠져요. 자동 배치는 순위가 높은 자리부터 맞춰요.${h?` 지난 스쿼드에서는 주로 ${esc(h)}에서 뛰었어요.`:''}</p>
   <label class="mute small" style="display:block;margin-top:12px">메모<textarea id="p_memo" rows="2" style="min-height:64px">${esc(p.memo||'')}</textarea></label>
@@ -1699,11 +1701,11 @@ const A={
  posTog:t=>{const k=t.dataset.k,i=posSel.indexOf(k);if(i>=0)posSel.splice(i,1);else if(posSel.length<5)posSel.push(k);else return toast('5순위까지 고를 수 있어요');$('#p_poss').innerHTML=posChips()},
  delP:t=>{const n=t.dataset.n,p=P(n);if(!p)return;const s=pstats()[n]||{},nAtt=Object.values(S.att).filter(a=>a[n]).length;
   const rec=[s.apps?`출전 ${s.apps}경기`:'',s.goals?`골 ${s.goals}`:'',s.ast?`어시 ${s.ast}`:'',nAtt?`출석표 ${nAtt}칸`:''].filter(Boolean).join(' · ');
-  openSheet(`<h3>${esc(n)}${bornT(p)} 삭제</h3><p>선수 목록과 출석표에서 빠져요.${rec?` <span class="mute">(${esc(rec)})</span>`:''}</p><p class="mute small">지난 경기의 득점·어시·스쿼드 기록에 적힌 이름은 그대로 남아요. 같은 이름으로 다시 추가하면 그 기록이 다시 이어져요.</p><div class="row"><button class="btn pri" data-a="delPY" data-n="${esc(n)}">삭제</button><button class="btn" data-a="editP" data-n="${esc(n)}">취소</button></div>`)},
+  openSheet(`<h3>${esc(n)} 삭제</h3><p>선수 목록과 출석표에서 빠져요.${rec?` <span class="mute">(${esc(rec)})</span>`:''}</p><p class="mute small">지난 경기의 득점·어시·스쿼드 기록에 적힌 이름은 그대로 남아요. 같은 이름으로 다시 추가하면 그 기록이 다시 이어져요.</p><div class="row"><button class="btn pri" data-a="delPY" data-n="${esc(n)}">삭제</button><button class="btn" data-a="editP" data-n="${esc(n)}">취소</button></div>`)},
  delPY:t=>{const n=t.dataset.n,D=S.draft;S.players=S.players.filter(p=>p.name!==n);Object.values(S.att).forEach(a=>{delete a[n]});
   D.mercs=D.mercs.filter(x=>x!==n);if(isStaff(n))D.staff=[...STAFF()].filter(x=>x!==n);if(D.gk===n)D.gk='';if(D.water===n)D.water='';D.duties.forEach(x=>{if(x.cam===n)x.cam='';if(x.ref===n)x.ref=''});if(D.quota)delete D.quota[n];D.lineup.forEach(Qr=>{Qr.s=Qr.s.map(sl=>sl.filter(x=>x!==n))});
   closeSheet();commit();toast(`${n} 삭제했어요`)},
- saveP:t=>{const p=P(t.dataset.n),bn=bornKey($('#p_born').value);if(bn!==(p.born||'')&&!bornOK())return toast(BORN_OLD);const tv=$('#p_type').value,sf=STAFF();if(tv==='staff')sf.add(p.name);else sf.delete(p.name);if(sf.size!==STAFF().size||Array.isArray(S.draft.staff))S.draft.staff=[...sf];Object.assign(p,{born:bn,num:EXTRA?$('#p_num').value.trim():p.num,type:tv==='merc'?'merc':'member',pos:posSel[0]||'',subs:posSel.slice(1,5),memo:$('#p_memo').value.trim()});closeSheet();commit();if(t.dataset.next)A.editP({dataset:{n:t.dataset.next}})},
+ saveP:t=>{const p=P(t.dataset.n),bn=bornKey($('#p_born').value);if(bn!==bornOf(p)&&!bornOK())return toast(BORN_OLD);const tv=$('#p_type').value,sf=STAFF();if(tv==='staff')sf.add(p.name);else sf.delete(p.name);if(sf.size!==STAFF().size||Array.isArray(S.draft.staff))S.draft.staff=[...sf];Object.assign(p,{born:bn===bornOf(p)?p.born||'':bn,num:EXTRA?$('#p_num').value.trim():p.num,type:tv==='merc'?'merc':'member',pos:posSel[0]||'',subs:posSel.slice(1,5),memo:$('#p_memo').value.trim()});closeSheet();commit();if(t.dataset.next)A.editP({dataset:{n:t.dataset.next}})},
  patchY:()=>{if(!pendingPatch)return;S=pendingPatch;pendingPatch=null;undo=[];closeSheet();commit();toast('업데이트를 적용했어요')},
  expJ:()=>saveFile(`${ID}-${today()}.json`,JSON.stringify(S,null,1)),
  cpJ:()=>{try{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('복사했어요')).catch(()=>showText(JSON.stringify(S)))}catch(e){showText(JSON.stringify(S))}},
