@@ -62,7 +62,7 @@ function doPost(e) {
   try {
     if (p.action === 'load') {
       if (!canView) return json_({ ok: false, error: 'auth' });
-      return json_({ ok: true, canEdit: canEdit, rev: getRev_(), state: readState_(), photos: photoIndex_() });
+      return json_({ ok: true, canEdit: canEdit, rev: getRev_(), state: readState_(), photos: photoIndex_(), ver: 2 });   // ver 2: 출생연도 열을 앎
     }
     if (p.action === 'photo') {
       if (!canView) return json_({ ok: false, error: 'auth' });
@@ -660,7 +660,7 @@ function tablesToState(t) {
 
   const players = body(t.players).map(function (r) {
     const pos = posKey_(r[2]);
-    return { name: str_(r[0]), type: str_(r[1]) === '용병' ? 'merc' : 'member', pos: pos, subs: subsKey_(r[4], pos), memo: str_(r[3]), num: str_(r[5]) };
+    return { name: str_(r[0]), type: str_(r[1]) === '용병' ? 'merc' : 'member', pos: pos, subs: subsKey_(r[4], pos), memo: str_(r[3]), num: str_(r[5]), born: bornKey_(r[6]) };
   }).filter(function (p) { return p.name; });
 
   const matches = [];
@@ -735,7 +735,7 @@ function tablesToState(t) {
   players.forEach(function (p) { known[p.name] = 1; });
   Object.keys(att).sort().forEach(function (d) {
     Object.keys(att[d]).forEach(function (n) {
-      if (!known[n]) { known[n] = 1; players.push({ name: n, type: 'member', pos: '', subs: [], memo: '', num: '' }); }
+      if (!known[n]) { known[n] = 1; players.push({ name: n, type: 'member', pos: '', subs: [], memo: '', num: '', born: '' }); }
     });
   });
 
@@ -743,16 +743,21 @@ function tablesToState(t) {
 }
 
 const HEAD = {
-  players: ['이름', '구분', '주포지션', '메모', '부포지션', '등번호'],
+  players: ['이름', '구분', '주포지션', '메모', '부포지션', '등번호', '출생연도'],
   matches: ['ID', '일자', '시간', '구장', '상대', '득점', '실점', '결과', '득점자', '어시스트'],
   lineups: ['경기ID', '일자', '상대', '쿼터', '포메이션', '자리', '선수'],
   teams: ['팀', '연령대', '유니폼', '연락처', '메모']
 };
 // 날짜·시간·포메이션처럼 구글 시트가 날짜로 바꿔 버릴 수 있는 열 (1부터)
-const TEXT_COLS = { players: [6], matches: [2, 3], lineups: [2, 5], teams: [4] };
+const TEXT_COLS = { players: [6, 7], matches: [2, 3], lineups: [2, 5], teams: [4] };
 
 function playerRow_(p) {
-  return [p.name, TYPE_KO[p.type] || '회원', p.pos || '', p.memo || '', (p.subs || []).join(', '), p.num == null ? '' : String(p.num)];
+  return [p.name, TYPE_KO[p.type] || '회원', p.pos || '', p.memo || '', (p.subs || []).join(', '), p.num == null ? '' : String(p.num), bornKey_(p.born)];
+}
+/** 출생연도는 두 자리로: 1996 → 96, 0 → 00 */
+function bornKey_(v) {
+  const d = str_(v).replace(/[^0-9]/g, '');
+  return d === '' ? '' : ('0' + d).slice(-2);
 }
 function matchRow_(m) {
   return [m.id, m.date, String(m.time || ''), m.venue || '', m.opp || '',
