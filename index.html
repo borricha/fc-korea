@@ -126,6 +126,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .cell.S{background:var(--warnbg);color:var(--warn);border-color:transparent;font-weight:500;font-size:10px;letter-spacing:-.02em}
 .att tfoot td{font-weight:700;border-bottom:0}
 .xcol{display:block;margin:2px auto 0;border:0;background:none;color:var(--l);font-size:10px;cursor:pointer;padding:2px 4px;text-decoration:underline}
+.ropt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.rpos{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:14px}.rprev{text-align:center}.rprev img{max-height:58vh;width:auto;max-width:100%}
 .tagv{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);margin-left:6px;white-space:nowrap}
 .yvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .yv{position:relative;display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#111;text-decoration:none}
@@ -820,6 +821,7 @@ function vMatches(){
    <div><b>출전 쿼터</b><br>${q?esc(Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', ')):'<span class="mute">스쿼드 기록 없음</span>'}</div></div>
    ${m.lineup?`<div class="minis">${m.lineup.map(miniBoard).join('')}</div>`:''}
    ${vm[m.id]?`<div class="vin"><b>경기 영상</b>${vthumbs(vm[m.id])}</div>`:''}
+   ${played(m)?`<div class="row" style="margin-top:10px"><button class="btn" data-a="rOpen" data-id="${esc(m.id)}">결과 이미지 만들기</button></div>`:''}
    <div class="row edit-only" style="margin-top:10px"><button class="btn" data-a="editM" data-id="${esc(m.id)}">수정</button>${m.lineup?`<button class="btn" data-a="loadL" data-id="${esc(m.id)}">스쿼드 불러오기</button>`:''}<button class="btn" data-a="skipM" data-id="${esc(m.id)}">${skp?'출석·점검에 다시 넣기':'출석·점검에서 빼기'}</button><button class="btn ghost" data-a="delM" data-id="${esc(m.id)}">삭제</button></div></td></tr>`:''}`}).join('');
  return `<section class="band">
   <div class="row sp"><h2>경기 기록</h2><button class="btn pri edit-only" data-a="editM">+ 경기 추가</button></div>
@@ -1054,6 +1056,129 @@ async function imgSheet(){
  openSheet(`<h3>스쿼드 이미지</h3><div class="prev"><img src="${url}" alt="쿼터별 스쿼드 이미지"></div><p class="mute small">폰에서는 이미지를 길게 눌러 저장할 수도 있어요.</p><div class="row"><button class="btn pri" data-a="saveImg">PNG 저장</button><button class="btn" data-a="close">닫기</button></div>`,true);
 }
 
+/* ---------- 경기 결과 이미지 (인스타용) ----------
+ * 외부 서비스 없이 이 기기의 캔버스로 그림. 고른 사진도 기기 밖으로 나가지 않음.
+ * 템플릿: card(풀타임 카드) · photo(사진 + 기록) · frame(사진 + 흰 액자) */
+const RS={id:'',tpl:'card',size:'45',fit:'fill',pos:50,photo:null,blob:null,n:0};
+const RSIZE={45:[1080,1350],11:[1080,1080],916:[1080,1920]};
+const rgbOf=h=>{const x=String(h).replace('#','');return[0,2,4].map(i=>parseInt(x.slice(i,i+2),16))};
+const mixC=(a,b,t)=>{const p=rgbOf(a),q=rgbOf(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+// 로고의 흰 엠블럼만 따서 원하는 색으로 칠함 (투명 배경 로고는 모양 그대로)
+async function emblem(){
+ if(emblem.c!==undefined)return emblem.c;if(!CFG.logo)return emblem.c=null;
+ const im=await loadImg(CFG.logo);if(!im)return null;
+ const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+ try{const d=x.getImageData(0,0,c.width,c.height),p=d.data;if(p[3]>250)for(let i=0;i<p.length;i+=4)p[i+3]=Math.max(0,Math.min(255,(Math.min(p[i],p[i+1],p[i+2])-165)*3.4));x.putImageData(d,0,0)}catch(e){return null}
+ return emblem.c=c}
+function tint(src,col){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c}
+const RF=(w,s)=>`${w} ${s}px ${FF}`;
+function fitT(x,t,w,wt,max,min=16){let s=max;x.font=RF(wt,s);while(s>min&&x.measureText(t).width>w){s-=2;x.font=RF(wt,s)}return s}
+function rmark(x,em,cx,cy,s,col,name=true){ // 엠블럼 + 팀 이름 (로고가 없으면 이름만)
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;
+ if(em){x.drawImage(tint(em,col),cx-s/2,cy-s/2-(name?s*.12:0),s,s);if(name){fitT(x,TEAM.name,s*1.25,800,s*.21);x.fillText(TEAM.name,cx,cy+s*.5)}}
+ else{fitT(x,TEAM.name,s*1.25,900,s*.36);x.fillText(TEAM.name,cx,cy)}}
+function ball(x,cx,cy,r,ink='#17202e'){
+ x.save();x.translate(cx,cy);x.beginPath();x.arc(0,0,r,0,7);x.fillStyle='#fff';x.fill();x.clip();x.fillStyle=ink;x.strokeStyle=ink;x.lineWidth=r*.09;
+ const pent=(px,py,s,rot)=>{x.beginPath();for(let i=0;i<5;i++){const a=rot+i*Math.PI*.4;x.lineTo(px+Math.cos(a)*s,py+Math.sin(a)*s)}x.closePath();x.fill()};
+ pent(0,0,r*.38,-Math.PI/2);for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*.4,co=Math.cos(a),si=Math.sin(a);x.beginPath();x.moveTo(co*r*.36,si*r*.36);x.lineTo(co*r*.7,si*r*.7);x.stroke();pent(co*r*.98,si*r*.98,r*.36,a+Math.PI)}
+ x.restore();x.beginPath();x.arc(cx,cy,r,0,7);x.strokeStyle=ink;x.lineWidth=r*.1;x.stroke()}
+function boot(x,l,cy,w,col){
+ x.save();x.translate(l,cy-w*.28);x.scale(w/100,w/100);x.rotate(-.14);x.fillStyle=col;x.beginPath();x.moveTo(3,20);x.quadraticCurveTo(5,8,14,8);x.quadraticCurveTo(22,17,35,12);x.lineTo(62,27);x.quadraticCurveTo(90,31,97,42);x.quadraticCurveTo(99,49,90,49);x.lineTo(10,49);x.quadraticCurveTo(2,46,3,20);x.fill();
+ [12,26,62,76].forEach(p=>x.fillRect(p,51,7,8));x.restore()}
+const cntL=o=>Object.entries(o||{}).filter(e=>+e[1]>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+const rSub=m=>[fd(m.date),m.venue].filter(Boolean).join(' · ');
+const rWord=m=>({승:'WIN',무:'DRAW',패:'LOSS'})[+m.gf>+m.ga?'승':+m.gf<+m.ga?'패':'무'];
+function balls(x,l,cy,n,r,ink,txt){if(n<=5){for(let i=0;i<n;i++)ball(x,l+r+i*r*2.5,cy,r,ink);return}ball(x,l+r,cy,r,ink);x.textAlign='left';x.fillStyle=txt||ink;x.font=RF(800,r*1.7);x.fillText('× '+n,l+r*2.7,cy)}
+const ballsW=(x,n,r)=>n<=5?n*r*2.5-r*.5:r*2.7+(x.font=RF(800,r*1.7),x.measureText('× '+n).width);
+function cover(x,im,l,t,w,h,pos){const iw=im.width,ih=im.height,s=Math.max(w/iw,h/ih),p=pos/100;x.save();x.beginPath();x.rect(l,t,w,h);x.clip();x.drawImage(im,l+(w-iw*s)*p,t+(h-ih*s)*p,iw*s,ih*s);x.restore()}
+// 흐린 배경: 작게 줄였다가 키움 (사파리는 캔버스 filter를 못 쓰는 버전이 있음)
+function blurBg(x,im,l,t,w,h,dim){let c=null;[[90,1],[28,1]].forEach(([n])=>{const d=document.createElement('canvas');d.width=n;d.height=Math.max(2,Math.round(n*h/w));const y=d.getContext('2d');y.imageSmoothingQuality='high';if(c)y.drawImage(c,0,0,d.width,d.height);else cover(y,im,0,0,d.width,d.height,50);c=d});
+ x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.beginPath();x.rect(l,t,w,h);x.clip();x.drawImage(c,l-w*.03,t-h*.03,w*1.06,h*1.06);if(dim){x.fillStyle=`rgba(5,10,18,${dim})`;x.fillRect(l,t,w,h)}x.restore()}
+function noPhoto(x,l,t,w,h){const g=x.createLinearGradient(l,t,l+w,t+h);g.addColorStop(0,mixC(ACC,'#0b111c',.45));g.addColorStop(1,mixC(ACC,'#0b111c',.8));x.fillStyle=g;x.fillRect(l,t,w,h);x.fillStyle='rgba(255,255,255,.75)';x.textAlign='center';x.textBaseline='middle';x.font=RF(700,38);x.fillText('단체사진을 골라 주세요',l+w/2,t+h/2)}
+// 이름 목록을 폭에 맞게 여러 줄로
+function wrapL(x,parts,w){const out=[];let c='';parts.forEach(p=>{const n=c?c+'  ·  '+p:p;if(c&&x.measureText(n).width>w){out.push(c);c=p}else c=n});if(c)out.push(c);return out}
+
+function rCard(x,W,H,m,em){
+ const story=H>1500,sq=H<1200,rnd=rng([...String(m.id)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0),dk=mixC(ACC,'#0a1020',.72),br=mixC(ACC,'#4aa8ff',ID==='arvo-fc'?.45:0);
+ x.fillStyle=mixC(br,'#ffffff',.93);x.fillRect(0,0,W,H);
+ const D=Math.hypot(W,H),stroke=(cx,cy,len,th,col,al)=>{x.save();x.translate(cx,cy);x.rotate(-.76);x.globalAlpha=al;x.fillStyle=col;x.beginPath();const N=Math.max(24,Math.round(len/9)),nz=Math.min(th*.2,9),e=[];for(let i=0;i<=N;i++)e.push([-len/2+len*i/N,(rnd()-.5)*nz]);e.forEach(([a,b],i)=>i?x.lineTo(a,-th/2+b):x.moveTo(a,-th/2+b));e.reverse().forEach(([a])=>x.lineTo(a,th/2+(rnd()-.5)*nz));x.fill();x.restore()};
+ for(let i=0;i<26;i++)stroke(rnd()*W,rnd()*H,D*(.3+rnd()*.5),8+rnd()*46,br,.035+rnd()*.05);
+ [[0,0,1],[W,H,-1]].forEach(([ox,oy,s])=>{const off=(d)=>[ox+s*d*.69,oy+s*d*.725];
+  let[a,b]=off(W*.07);stroke(a,b,D*.95,W*.36,br,.95);[a,b]=off(W*.02);stroke(a,b,D*.9,W*.16,mixC(br,'#ffffff',.25),.6);
+  for(let i=0;i<20;i++){[a,b]=off(W*(.17+rnd()*.17));stroke(a+(rnd()-.5)*W*.5,b-(rnd()-.5)*W*.5,W*(.2+rnd()*.7),2+rnd()*11,br,.5+rnd()*.5)}
+  for(let i=0;i<16;i++){[a,b]=off(W*(.04+rnd()*.2));stroke(a+(rnd()-.5)*W*.6,b-(rnd()-.5)*W*.6,W*(.2+rnd()*.5),1+rnd()*4,'#ffffff',.55)}});
+ // 글자가 놓이는 가운데는 붓자국을 옅게
+ x.save();x.translate(W/2,H/2);x.scale(1,H/W);const wg=x.createRadialGradient(0,0,W*.2,0,0,W*.52),bc=rgbOf(mixC(br,'#ffffff',.94)).join();wg.addColorStop(0,`rgba(${bc},.94)`);wg.addColorStop(.62,`rgba(${bc},.86)`);wg.addColorStop(1,`rgba(${bc},0)`);x.fillStyle=wg;x.fillRect(-W/2,-W/2,W,W);x.restore();
+ // 양옆 세로 팀 이름
+ const side=(t,cx,cy)=>{x.save();x.translate(cx,cy);x.rotate(Math.PI/2);x.textAlign='center';x.textBaseline='middle';fitT(x,t,H*.42,900,88);x.lineWidth=6;x.lineJoin='round';x.strokeStyle=br;x.fillStyle=mixC(br,'#ffffff',.93);x.strokeText(t,0,0);x.fillText(t,0,0);x.restore()};
+ side(TEAM.name,48,H*.7);side(m.opp||'상대',W-48,H*.24);
+ const gs=cntL(m.goals),as=cntL(m.assists),rows=Math.max(gs.length,2),aj=as.length>2;x.font=RF(700,30);const al=aj?wrapL(x,as.map(([n,c])=>`${n} ${c}`),W-500):[],an=aj?al.length:Math.ceil(as.length/2);
+ // 기록이 많으면 제목을 줄여 아래 자리를 넓힌다
+ const cmp=!story&&rows+an>4,k0=sq?.8:1,k=cmp?k0*.68:k0,oy=story?H*.13:0;let y=oy+(cmp?(sq?90:138):sq?118:185);
+ // FULL TIME
+ x.textAlign='center';x.textBaseline='middle';x.save();x.translate(W/2,y);x.transform(1,-.07,-.2,1,0,0);x.fillStyle=br;x.font=RF(1000,190*k);x.fillText('FULL',-12*k,0);x.fillText('TIME',12*k,162*k);
+ x.beginPath();x.moveTo(-230*k,278*k);x.quadraticCurveTo(40*k,240*k,285*k,244*k);x.quadraticCurveTo(60*k,256*k,-230*k,278*k);x.fill();x.restore();
+ // 점수 상자
+ y+=cmp?(sq?195:240):sq?275:365;const bh=(sq?250:330),bw=540,bx=(W-bw)/2,sh=bh*.52,sw=170,sy=y+(bh-sh)/2,g=x.createLinearGradient(0,y,0,y+bh);g.addColorStop(0,mixC(br,'#ffffff',.08));g.addColorStop(1,mixC(br,ACC,.5));
+ x.save();x.shadowColor='rgba(10,30,60,.22)';x.shadowBlur=26;x.shadowOffsetY=8;x.fillStyle=mixC(br,ACC,.75);x.fillRect(bx-sw,sy,sw+4,sh);x.fillRect(bx+bw-4,sy,sw+4,sh);x.fillStyle=g;x.fillRect(bx,y,bw,bh);x.restore();
+ rmark(x,em,bx-sw/2,sy+sh/2,112*k0,'#fff');
+ x.fillStyle='#fff';x.textAlign='center';const on=m.opp||'상대',ow=on.split(/\s+/),ol=ow.length>1&&on.length>6?[ow.slice(0,-1).join(' '),ow[ow.length-1]]:[on];const os=Math.min(...ol.map(t=>fitT(x,t,sw-22,900,42)));x.font=RF(900,os);ol.forEach((t,i)=>x.fillText(t,bx+bw+sw/2,sy+sh/2+(i-(ol.length-1)/2)*os*1.15));
+ const sc=`${m.gf}-${m.ga}`;fitT(x,sc,bw-50,900,bh*.98);x.fillText(sc,W/2,y+bh/2+bh*.02);
+ y+=bh+(sq?30:40);x.fillStyle=dk;x.font=RF(700,26);x.fillText(rSub(m),W/2,y);y+=(sq?28:38);
+ // 득점 | 상대
+ const foot=story?H*.87:H-(sq?74:104),left=foot-(sq?50:76)-y,lh=Math.max(18,Math.min(56,(left-(as.length?34:0))/(rows+an))),fs=lh*.68,r=fs*.42,top=y;
+ gs.forEach(([n,c],i)=>{const cy=top+lh*(i+.5);x.textAlign='left';x.fillStyle=dk;const nw=300-ballsW(x,+c,r)-14;fitT(x,n,Math.max(90,nw),800,fs);const w=x.measureText(n).width;x.fillText(n,212,cy);balls(x,212+w+16,cy,+c,r,dk)});
+ if(!gs.length){x.textAlign='center';x.fillStyle=dk;x.font=RF(600,fs);x.fillText(+m.gf?'득점 기록 없음':'무득점',360,top+lh)}
+ x.fillStyle=dk;x.globalAlpha=.5;x.fillRect(W/2-1,top+6,2,lh*rows-12);x.globalAlpha=1;x.textAlign='center';fitT(x,on,300,800,fs);x.fillText(on,725,top+lh*.5);
+ if(+m.ga){const w=ballsW(x,+m.ga,r);balls(x,725-w/2,top+lh*1.5,+m.ga,r,dk)}else{x.font=RF(600,fs*.85);x.fillText('무실점',725,top+lh*1.5)}
+ y=top+lh*rows+14;
+ if(as.length){x.globalAlpha=.4;x.fillRect(220,y,W-440,2);x.globalAlpha=1;y+=16;if(aj)al.forEach((t,i)=>{const cy=y+lh*(i+.5);if(!i)boot(x,212,cy,fs*1.35,br);x.textAlign='left';x.fillStyle=dk;x.font=RF(700,Math.min(30,fs*.92));x.fillText(t,212+fs*1.65,cy)});else as.forEach(([n,c],i)=>{const l=i%2?W/2+30:212,cy=y+lh*(Math.floor(i/2)+.5);boot(x,l,cy,fs*1.35,i%2?dk:br);x.textAlign='left';x.fillStyle=dk;const t=`${n} 도움 ${c}`;fitT(x,t,W/2-212-fs*1.6-20+30,700,fs*.92);x.fillText(t,l+fs*1.65,cy)})}
+ rmark(x,em,W/2,foot,sq?84:116,mixC(br,ACC,.4))}
+
+function rLines(x,m,w,fs){x.font=RF(700,fs);const f=o=>cntL(o).map(([n,c])=>+c>1?`${n} ${c}`:n);return{g:wrapL(x,f(m.goals),w),a:wrapL(x,f(m.assists),w)}}
+function rStat(x,m,l,y,w,fs,col,ico){const L=rLines(x,m,w-fs*1.9,fs);x.textBaseline='middle';[['g',L.g],['a',L.a]].forEach(([k,v])=>v.forEach((t,i)=>{if(!i)k==='g'?ball(x,l+fs*.5,y,fs*.46):boot(x,l-fs*.1,y,fs*1.3,ico);x.textAlign='left';x.fillStyle=col;x.font=RF(700,fs);x.fillText(t,l+fs*1.9,y);y+=fs*1.5}));return y}
+const rStatH=(x,m,w,fs)=>{const L=rLines(x,m,w-fs*1.9,fs);return(L.g.length+L.a.length)*fs*1.5};
+function rPhoto(x,W,H,m,em){
+ const P=RS.photo,pad=64,story=H>1500,fs=36,sth=rStatH(x,m,W-pad*2,fs),bot=H-(story?190:64);
+ if(!P)noPhoto(x,0,0,W,H);else if(RS.fit==='all'){blurBg(x,P,0,0,W,H,.4);const h=Math.min(H,W*P.height/P.width),w=h*P.width/P.height;const oc=document.createElement('canvas');oc.width=w;oc.height=h;const ox=oc.getContext('2d');ox.drawImage(P,0,0,w,h);if(h<H-4){const fg=ox.createLinearGradient(0,0,0,h),f=Math.min(.12,70/h);fg.addColorStop(0,'rgba(0,0,0,0)');fg.addColorStop(f,'#000');fg.addColorStop(1-f,'#000');fg.addColorStop(1,'rgba(0,0,0,0)');ox.globalCompositeOperation='destination-in';ox.fillStyle=fg;ox.fillRect(0,0,w,h)}
+  x.drawImage(oc,(W-w)/2,(H-h)*RS.pos/100*.7)}else cover(x,P,0,0,W,H,RS.pos);
+ const st=bot-sth-430;let g=x.createLinearGradient(0,st-120,0,H);g.addColorStop(0,'rgba(5,10,18,0)');g.addColorStop(.45,'rgba(5,10,18,.62)');g.addColorStop(1,'rgba(5,10,18,.9)');x.fillStyle=g;x.fillRect(0,st-120,W,H-st+120);
+ g=x.createLinearGradient(0,0,0,260);g.addColorStop(0,'rgba(5,10,18,.6)');g.addColorStop(1,'rgba(5,10,18,0)');x.fillStyle=g;x.fillRect(0,0,W,260);
+ const ty=story?170:92;x.textBaseline='middle';x.textAlign='left';x.fillStyle='#fff';let lx=pad;if(em){x.drawImage(tint(em,'#fff'),pad-8,ty-40,80,80);lx+=86}x.font=RF(800,36);x.fillText(TEAM.name,lx,ty);x.textAlign='right';x.font=RF(600,28);x.fillText(fd(m.date),W-pad,ty);
+ let y=bot-sth-(sth?24:0)-52;x.textAlign='left';x.fillStyle='rgba(255,255,255,.88)';const sub=`vs ${m.opp||'상대'}${m.venue?' · '+m.venue:''}`;fitT(x,sub,W-pad*2,600,36);x.fillText(sub,pad,y+16);
+ y-=128;x.fillStyle='#fff';const sc=`${m.gf} : ${m.ga}`;fitT(x,sc,W-pad*2-230,900,230);x.fillText(sc,pad-8,y);
+ const wd=rWord(m);x.font=RF(900,40);const tw=x.measureText(wd).width+44;x.fillStyle=wd==='LOSS'?'#5f6673':ACC;rr(x,W-pad-tw,y+18,tw,66,12);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(wd,W-pad-tw/2,y+53);
+ x.textAlign='left';x.font=RF(900,38);x.save();x.translate(pad,y-142);x.transform(1,0,-.18,1,0,0);x.fillText('FULL TIME',6,0);x.restore();
+ if(sth)rStat(x,m,pad,bot-sth+fs*.6,W-pad*2,fs,'#fff','#fff')}
+function rFrame(x,W,H,m,em){
+ const pad=52,story=H>1500,fs=32,sth=rStatH(x,m,W-pad*2,fs),foot=story?120:0,ph=Math.max(H*.36,H-pad*2-250-sth-foot-(sth?26:0)),dk='#15171a';
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);const pw=W-pad*2;
+ if(!RS.photo)noPhoto(x,pad,pad,pw,ph);else if(RS.fit==='all'&&RS.photo.width/RS.photo.height>pw/ph*1.02){blurBg(x,RS.photo,pad,pad,pw,ph,.15);const P=RS.photo,s=Math.min(pw/P.width,ph/P.height);x.drawImage(P,pad+(pw-P.width*s)/2,pad+(ph-P.height*s)/2,P.width*s,P.height*s)}else cover(x,RS.photo,pad,pad,pw,ph,RS.pos);
+ let y=pad+ph+112;x.textBaseline='middle';x.textAlign='left';x.fillStyle=ACC;const sc=`${m.gf} : ${m.ga}`;fitT(x,sc,430,900,160);x.fillText(sc,pad-4,y);const l=pad+x.measureText(sc).width+38;
+ const rw=W-pad-l-(em?120:0);x.fillStyle=dk;const o=`vs ${m.opp||'상대'}`;fitT(x,o,rw,800,42);x.fillText(o,l,y-26);x.fillStyle='#666d76';const s2=rSub(m);fitT(x,s2,rw,500,28);x.fillText(s2,l,y+28);
+ if(em)x.drawImage(tint(em,ACC),W-pad-100,y-50,100,100);else{x.textAlign='right';x.fillStyle=ACC;x.font=RF(800,26);x.fillText(TEAM.name,W-pad,y+72)}
+ y+=100;x.fillStyle='#dfe3e8';x.fillRect(pad,y,pw,2);if(sth)rStat(x,m,pad,y+26+fs*.6,pw,fs,dk,ACC)}
+
+async function resultImage(m){
+ const[W,H]=RSIZE[RS.size],c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ await fontsFor(TEAM.name+JSON.stringify(m)+'FULLTIMEWINDRAWLOSSvs도움득점기록없음무실점상대단체사진을골라주세요월일화수목금토0123456789:-×·()');
+ const em=await emblem();({card:rCard,photo:rPhoto,frame:rFrame})[RS.tpl](x,W,H,m,em);return c}
+const rBtns=(k,o)=>`<div class="segs2" role="group">${o.map(([v,t])=>`<button class="${RS[k]===v?'on':''}" data-a="rSet" data-k="${k}" data-v="${v}" aria-pressed="${RS[k]===v}">${t}</button>`).join('')}</div>`;
+function resultSheet(){const ph=RS.tpl!=='card';
+ openSheet(`<h3>경기 결과 이미지</h3><div class="ropt">${rBtns('tpl',[['card','풀타임 카드'],['photo','사진 + 기록'],['frame','사진 + 액자']])}${rBtns('size',[['45','피드 4:5'],['11','정사각'],['916','스토리']])}</div>
+  ${ph?`<div class="ropt"><label class="btn ${RS.photo?'':'pri'}">${RS.photo?'사진 바꾸기':'단체사진 고르기'}<input type="file" id="r_photo" accept="image/*" hidden></label>${RS.photo?rBtns('fit',[['fill','꽉 채우기'],['all','사진 전체 보이기']])+`<label class="rpos">위치 <input type="range" id="r_pos" min="0" max="100" value="${RS.pos}"></label>`:''}</div>`:''}
+  <div class="prev rprev"><p class="mute small" id="r_wait">만드는 중…</p><img id="r_img" alt="경기 결과 이미지 미리보기" hidden></div>
+  <div class="row"><button class="btn pri" data-a="rShare">공유하기</button><button class="btn" data-a="rSave">이미지 저장</button><button class="btn" data-a="close">닫기</button></div>
+  <p class="mute small foot">폰에서 공유하기를 누르고 인스타그램을 고르면 바로 올릴 수 있어요. 이미지를 길게 눌러 저장해도 돼요.${ph?' 고른 사진은 이 기기에서만 쓰고 어디에도 올리지 않아요.':''}</p>`,true,true);return drawResult()}
+async function drawResult(){const n=++RS.n,m=S.matches.find(z=>z.id===RS.id);if(!m)return;RS.blob=null;const c=await resultImage(m);if(n!==RS.n)return;
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));if(n!==RS.n)return;RS.blob=b;const im=$('#r_img');if(im){im.src=c.toDataURL('image/jpeg',.93);im.hidden=false;$('#r_wait').hidden=true}}
+async function pickPhoto(f){if(!f)return;const u=URL.createObjectURL(f),im=await loadImg(u);if(!im){URL.revokeObjectURL(u);toast('이 사진은 열 수 없어요. JPG나 PNG로 골라 주세요');return}
+ const s=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);RS.photo=c;RS.pos=50;RS.fit=c.width>c.height*.95?'all':'fill';resultSheet()}
+const rName=()=>{const m=S.matches.find(z=>z.id===RS.id)||{};return`경기결과 ${m.date||''}.jpg`};
+document.addEventListener('change',e=>{if(e.target.id==='r_photo')pickPhoto(e.target.files[0])});
+document.addEventListener('input',e=>{if(e.target.id==='r_pos'){RS.pos=+e.target.value;clearTimeout(RS.t);RS.t=setTimeout(drawResult,60)}});
+
 /* ---------- 선수 ---------- */
 let sortK='q',sortDir=-1,pFilter='member',plOrder=[],posSel=[];
 const posChips=()=>POS.map(k=>{const i=posSel.indexOf(k);return `<button class="pchip ${i===0?'main':i>0?'sub':''}" data-a="posTog" data-k="${k}" aria-pressed="${i>=0}"><b>${k}</b><small>${i>=0?(i+1)+'순위':PN[k]}</small></button>`}).join('');
@@ -1202,8 +1327,15 @@ const A={
   const gs=sum(Object.values(r.goals));$('#f_parse').innerHTML=`<div class="parse">${r.score?`스코어 ${r.score[0]}:${r.score[1]} · `:''}득점 ${gs}골 · 어시 ${sum(Object.values(r.ast))}개 찾음${r.score&&gs!==r.score[0]?` <b style="color:var(--l)">(스코어와 득점 합계가 달라요)</b>`:''}${r.notes.length?'<br>'+[...new Set(r.notes)].map(esc).join('<br>'):''}</div>`},
  saveM:t=>{const v=id=>$(id).value.trim();const date=v('#f_date');if(!date){toast('날짜를 넣어 주세요');return}
   const gf=v('#f_gf'),ga=v('#f_ga');const o={date,time:v('#f_time'),venue:v('#f_venue'),opp:v('#f_opp'),gf:gf===''?null:+gf,ga:ga===''?null:+ga,goals:txtObj(v('#f_goals')),assists:txtObj(v('#f_ast'))};
-  const id=t.dataset.id;if(id)Object.assign(S.matches.find(m=>m.id===id),o);else S.matches.push({id:uid(),lineup:null,...o});
-  if(o.opp&&!S.teams[o.opp])S.teams[o.opp]={age:'',kit:'',memo:''};closeSheet();toast('저장했어요');commit()},
+  let id=t.dataset.id;if(id)Object.assign(S.matches.find(m=>m.id===id),o);else{id=uid();S.matches.push({id,lineup:null,...o})}
+  if(o.opp&&!S.teams[o.opp])S.teams[o.opp]={age:'',kit:'',memo:''};closeSheet();toast('저장했어요');commit();
+  // 스코어까지 저장했으면 인스타용 결과 이미지를 만들지 물어봄
+  if(o.gf!=null&&o.ga!=null)openSheet(`<h3>경기 결과 이미지를 만들까요?</h3><p style="margin:8px 0 0"><b>${esc(TEAM.name)} ${o.gf} : ${o.ga} ${esc(o.opp||'상대')}</b></p><p class="mute" style="margin:6px 0 0">스코어와 득점·도움을 넣은 인스타용 이미지를 바로 만들어요. 단체사진도 넣을 수 있어요.</p><div class="row" style="margin-top:14px"><button class="btn pri" data-a="rOpen" data-id="${esc(id)}">만들기</button><button class="btn" data-a="close">나중에</button></div>`,false,true)},
+ rOpen:t=>{RS.id=t.dataset.id;resultSheet()},
+ rSet:t=>{RS[t.dataset.k]=t.dataset.v;resultSheet()},
+ rSave:()=>{if(!RS.blob){toast('잠시 후 다시 눌러 주세요');return}saveFile(rName(),RS.blob)},
+ rShare:()=>{if(!RS.blob){toast('잠시 후 다시 눌러 주세요');return}const f=new File([RS.blob],rName(),{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e&&e.name!=='AbortError')toast('공유가 안 돼요. 이미지 저장을 눌러 주세요')});else saveFile(rName(),RS.blob)},
  editT:t=>{const n=t.dataset.t,x=S.teams[n]||{};openSheet(`<h3>${esc(n)}</h3><div class="fields"><label>연령대<input id="t_age" value="${esc(x.age||'')}"></label><label>유니폼<input id="t_kit" value="${esc(x.kit||'')}"></label><label>연락처<input id="t_ph" value="${esc(x.phone||'')}" inputmode="tel"></label></div><label class="mute small" style="display:block;margin-top:10px">메모<textarea id="t_memo" rows="4">${esc(x.memo||'')}</textarea></label><div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveT" data-t="${esc(n)}">저장</button><button class="btn" data-a="close">취소</button></div>`)},
  saveT:t=>{S.teams[t.dataset.t]={age:$('#t_age').value.trim(),kit:$('#t_kit').value.trim(),phone:$('#t_ph').value.trim(),memo:$('#t_memo').value.trim()};closeSheet();commit()},
  cyc:t=>cellMenu(t),
