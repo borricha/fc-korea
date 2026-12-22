@@ -83,3 +83,7 @@ GitHub Pages (index.html, config.js)  ──POST──▶  Apps Script 웹 앱  
 ## 개인정보
 
 이 저장소에는 팀 데이터가 없어요. 이름, 출석, 상대팀 메모는 구글 시트에만 있어요. 다만 보기에 코드를 걸지 않았다면 사이트 링크를 가진 사람은 이 내용을 모두 볼 수 있어요. 링크가 퍼질 걱정이 생기면 `VIEW_KEY`를 추가하세요.
+
+## 결과 이미지의 사람 분리 모델
+
+`u2netp.onnx`는 [U-2-Net](https://github.com/xuebinqin/U-2-Net)의 작은 모델이에요(Apache-2.0, `u2netp-LICENSE.txt`). 사진을 고르면 그 기기 안에서만 쓰고, 사진은 어디로도 보내지 않아요.
