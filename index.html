@@ -1208,7 +1208,10 @@ function capText(x,t,cx,cy){const m=x.measureText(t);x.fillText(t,cx,cy+(m.actua
 function rMark(x,em,l,cy,s,col){x.textBaseline='middle';x.textAlign='left';if(em){x.drawImage(tint(em,col),l,cy-s/2,s,s);return s*1.18}return 0}
 const spaced=(x,px)=>{try{x.letterSpacing=px+'px'}catch(e){}};
 function shade(x,W,y0,y1,c,a0,a1){const g=x.createLinearGradient(0,y0,0,y1);for(let i=0;i<=8;i++){const t=i/8,e=t*t*(3-2*t);g.addColorStop(t,`rgba(${c},${a0+(a1-a0)*e})`)}x.fillStyle=g;x.fillRect(0,y0,W,y1-y0)}
-function blurC(src,f){const[c,x]=mkc(Math.max(2,src.width/f),Math.max(2,src.height/f));x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);const[o,y]=mkc(src.width,src.height);y.imageSmoothingQuality='high';y.drawImage(c,0,0,o.width,o.height);return o}
+// 가우시안에 가까운 블러 (사파리는 캔버스 filter를 못 쓰는 버전이 있어 직접 계산)
+function gaussC(src,sg){const f=Math.max(1,sg/4),[c,x]=mkc(src.width/f,src.height/f),W=c.width,H=c.height;x.imageSmoothingQuality='high';let q=src;while(q.width>W*2){const[o,y]=mkc(q.width/2,q.height/2);y.drawImage(q,0,0,o.width,o.height);q=o}x.drawImage(q,0,0,W,H);
+ const im=x.getImageData(0,0,W,H),d=im.data,r=Math.max(1,Math.round(sg/f));for(let k=0;k<3;k++){let a=new Float32Array(W*H);for(let i=0;i<a.length;i++)a[i]=d[i*4+k];for(let t=0;t<3;t++)a=boxF(a,W,H,r);for(let i=0;i<a.length;i++)d[i*4+k]=a[i]}for(let i=3;i<d.length;i+=4)d[i]=255;x.putImageData(im,0,0);
+ const[o,y]=mkc(src.width,src.height);y.imageSmoothingQuality='high';y.drawImage(c,0,0,o.width,o.height);return o}
 // 이름 목록 → [라벨, 줄] (라벨은 첫 줄에만)
 function recL(x,m,w){const o=[];[['득점',m.goals],['도움',m.assists]].forEach(([t,g])=>wrapL(x,rNames(g),w).forEach((v,i)=>o.push([i?'':t,v])));return o}
 // 폭·높이에 들어갈 때까지 글자를 줄여 기록을 쓴다. al: left|right|center, by: 마지막 줄 기준선
@@ -1232,22 +1235,25 @@ function stage(W,H,headY,fill){
  const dw=P.width*s,dh=P.height*s,l=Math.min(0,Math.max(W-dw,W/2-(x0+x1)/2*dw));let t=headY-y0*dh+(RS.pos-50)*5;
  if(!dn)t=Math.max(t,H-dh);if(!up)t=Math.min(t,0);if(!dn&&!up)t=Math.max(H-dh,Math.min(0,t));t=Math.round(t);
  const[c,x]=mkc(W,H);x.fillStyle='#0a0f18';x.fillRect(0,0,W,H);x.drawImage(P,l,t,dw,dh);
- const R=rng(9),ext=(edge,from,to,dir)=>{ // edge: 사진 끝, dir 1=아래로 -1=위로
-  const h=Math.max(4,Math.floor(Math.min(Math.abs(to-from),dir>0?400:150))),y0=dir>0?Math.floor(edge)-h:Math.ceil(edge),[g,gx]=mkc(W,h);gx.drawImage(c,0,y0,W,h,0,0,W,h);let fl=true;
-  for(let y=dir>0?Math.floor(edge)-1:Math.ceil(edge)+1-h;dir>0?y<H:y>-h;y+=dir*(h-1)){x.save();if(fl){x.translate(0,y+h);x.scale(1,-1);x.drawImage(g,0,0)}else x.drawImage(g,0,y);x.restore();fl=!fl}
-  const a=dir>0?Math.max(0,Math.floor(edge)-30):0,b=dir>0?H:Math.min(H,Math.ceil(edge)+30),n=b-a;if(n<2)return;const[e,ex]=mkc(W,n);ex.drawImage(c,0,a,W,n,0,0,W,n);const[z,zx]=mkc(W,n);zx.drawImage(blurC(blurC(e,18),9),0,0);zx.globalCompositeOperation='destination-in';const G=zx.createLinearGradient(0,dir>0?0:n,0,dir>0?60:n-60);G.addColorStop(0,'rgba(0,0,0,0)');G.addColorStop(1,'#000');zx.fillStyle=G;zx.fillRect(0,0,W,n);x.drawImage(z,0,a);
-  const N=x.getImageData(0,a,W,n),D=N.data;let nv=0;for(let i=0;i<D.length;i+=4){const k=i/4,j=(k/W)|0;if(!(k%2))nv=(R()-.5)*(dir>0?30:9);const v=(nv+(R()-.5)*(dir>0?14:5))*Math.min(1,(dir>0?j:n-j)/45);D[i]+=v;D[i+1]+=v;D[i+2]+=v*.85}x.putImageData(N,0,a)};
- const b=t+dh;if(t>0)ext(t,t,t+y0*dh-8,-1);if(b<H)ext(b,b,t+y1*dh+12,1);
+ // 사진 끝으로 갈수록 점점 흐려지다가 같은 색으로 이어짐 (복사·반복 없음). dir 1=아래로 -1=위로
+ const ext=(edge,to,dir)=>{edge=dir>0?Math.floor(edge)-1:Math.ceil(edge)+1;const far=dir>0?H-edge:edge;if(far<1)return;
+  const h=Math.max(6,Math.floor(Math.min(Math.abs(edge-to),dir>0?420:240))),n=h+far,a=dir>0?edge-h:0,im=x.getImageData(0,a,W,n),d=im.data,bn=Math.min(h,28),row=y=>dir>0?y:n-1-y;
+  for(let q=0;q<W;q++){let r=0,g=0,b=0;for(let y=h-bn;y<h;y++){const k=(row(y)*W+q)*4;r+=d[k];g+=d[k+1];b+=d[k+2]}r/=bn;g/=bn;b/=bn;for(let y=h;y<n;y++){const k=(row(y)*W+q)*4,u=dir>0?Math.min(1,(y-h)/260):0,f=1-.24*u*(2-u);d[k]=r*f;d[k+1]=g*f;d[k+2]=b*f;d[k+3]=255}}
+  const[e,ex]=mkc(W,n);ex.putImageData(im,0,0);
+  [[2,.05,.5],[5,.25,.75],[12,.45,.95],[30,.7,1.2],[70,1,1.8]].forEach(([sg,f0,f1])=>{const[z,zx]=mkc(W,n);zx.drawImage(gaussC(e,sg),0,0);zx.globalCompositeOperation='destination-in';const Y=v=>dir>0?v*h:n-v*h,G=zx.createLinearGradient(0,Y(f0),0,Y(f1));for(let i=0;i<=8;i++){const u=i/8;G.addColorStop(u,`rgba(0,0,0,${u*u*(3-2*u)})`)}zx.fillStyle=G;zx.fillRect(0,0,W,n);x.drawImage(z,0,a)});
+  // 색 띠가 생기지 않을 만큼만 아주 옅은 입자
+  const N=x.getImageData(0,a,W,n),D=N.data,R=rng(9);for(let i=0;i<D.length;i+=4){const v=(R()+R()-1)*5*Math.min(1,row((i/4/W)|0)/h);D[i]+=v;D[i+1]+=v;D[i+2]+=v}x.putImageData(N,0,a)};
+ const b=t+dh;if(t>0)ext(t,t+y0*dh-10,-1);if(b<H)ext(b,t+y1*dh+14,1);
  let mc=null;if(K){const q=mkc(W,H);mc=q[0];q[1].fillStyle='#000';q[1].fillRect(0,0,W,H);q[1].drawImage(K.c,l,t,dw,dh)}
  return{c,x,mc,W,H,head:t+y0*dh,feet:Math.min(H,t+y1*dh)}}
 // 밝기 막대(0~100, 50이 기본). 검은색은 뜨지 않고 밝은 곳은 날아가지 않게 올림
 const lumF=(v,base=1)=>{const g=base*2**((RS.lum-50)/50*1.15);return v*g/(1+v*(g-1))};
 // 배경은 조금만 차분하게, 사람은 거의 그대로
-function grade(S,bg=.92){
- const{W,H}=S,im=S.x.getImageData(0,0,W,H),p=im.data,mm=S.mc&&S.mc.getContext('2d').getImageData(0,0,W,H).data,sf=mm&&blurC(S.c,2.5).getContext('2d').getImageData(0,0,W,H).data,hi=1.03;
+function grade(S,bg=.95){
+ const{W,H}=S,im=S.x.getImageData(0,0,W,H),p=im.data,mm=S.mc&&S.mc.getContext('2d').getImageData(0,0,W,H).data,hi=1.02;
  const cv=new Uint8ClampedArray(256);for(let i=0;i<256;i++){let v=lumF(i/255,1.14);v+=(v*v*(3-2*v)-v)*.18;cv[i]=v*255}
- for(let i=0;i<p.length;i+=4){let r=p[i],g=p[i+1],b=p[i+2],m=.75;if(mm){m=mm[i]/255;if(m<1){const q=1-m;r=r*m+sf[i]*q;g=g*m+sf[i+1]*q;b=b*m+sf[i+2]*q}}
-  const l=r*.3+g*.59+b*.11,sa=.72+.22*m,ex=bg+(hi-bg)*m,f=v=>cv[Math.max(0,Math.min(255,l+(v-l)*sa))|0];p[i]=f(r)*ex*(.95+.05*m);p[i+1]=f(g)*ex*(.985+.015*m);p[i+2]=f(b)*ex*(1.05-.05*m)}
+ for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];let m=.75;if(mm)m=mm[i]/255;
+  const l=r*.3+g*.59+b*.11,sa=.8+.14*m,ex=bg+(hi-bg)*m,f=v=>cv[Math.max(0,Math.min(255,l+(v-l)*sa))|0];p[i]=f(r)*ex*(.95+.05*m);p[i+1]=f(g)*ex*(.985+.015*m);p[i+2]=f(b)*ex*(1.05-.05*m)}
  S.x.putImageData(im,0,0);if(mm){const[pp,px]=mkc(W,H),q=new ImageData(new Uint8ClampedArray(p),W,H);for(let i=0;i<p.length;i+=4)q.data[i+3]=mm[i];px.putImageData(q,0,0);S.pp=pp}return S}
 // 글자 자리까지 사람이 내려오는 사진이면 그 부분을 더 어둡게
 const under=(x,W,H,S,top)=>{if(S.feet<=top+20)return;shade(x,W,top-150,top+50,'4,9,18',0,.6);x.fillStyle='rgba(4,9,18,.6)';x.fillRect(0,top+50,W,H-top-50)};
