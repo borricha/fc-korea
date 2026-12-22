@@ -46,7 +46,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js"></script>
+<script src="config.js?v=223845d298"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -78,6 +78,7 @@ document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dar
 .status .btn{min-height:30px;padding:0 10px;border-radius:8px;font-size:12px}
 .ro .edit-only{display:none!important}
 </style>
+<div id="verbar" class="verbar" role="status" hidden><span>새 버전이 나왔어요</span><button class="btn sm pri" data-a="verGo">업데이트</button></div>
 <div class="status"><span id="st"><span class="dot busy"></span>불러오는 중…</span><span class="row"><button class="btn" data-a="theme" id="themeBtn" aria-pressed="false">나이트 모드</button><button class="btn" data-a="reload">새로고침</button><button class="btn" data-a="code" id="codeBtn">코드 입력</button></span></div>
 
 <style>
@@ -126,7 +127,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .cell.S{background:var(--warnbg);color:var(--warn);border-color:transparent;font-weight:500;font-size:10px;letter-spacing:-.02em}
 .att tfoot td{font-weight:700;border-bottom:0}
 .xcol{display:block;margin:2px auto 0;border:0;background:none;color:var(--l);font-size:10px;cursor:pointer;padding:2px 4px;text-decoration:underline}
-.ropt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.rpos{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:13px}.rpos input{width:min(56vw,260px);min-height:32px;padding:0;border:0;background:none;accent-color:var(--red)}.rchip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rchip button{font:inherit;font-size:13px;padding:5px 11px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.rchip button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}.rfont button{display:inline-flex;align-items:center;gap:6px}.rprev{text-align:center;min-height:120px}.rprev img{transition:opacity .15s}.rprev img.old{opacity:.45}#r_msg{min-height:1.4em;margin:6px 0 0;text-align:center}.prev.rprev img{max-height:58vh;width:auto;height:auto;max-width:100%}
+.ropt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.rpos{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:13px}.rpos input{width:min(56vw,260px);min-height:32px;padding:0;border:0;background:none;accent-color:var(--red)}.verbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;background:var(--panel,var(--card));border-bottom:1px solid var(--line);font-size:14px;font-weight:600}.verbar[hidden]{display:none}.rchip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rchip button{font:inherit;font-size:13px;padding:5px 11px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.rchip button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}.rfont button{display:inline-flex;align-items:center;gap:6px}.rprev{text-align:center;min-height:120px}.rprev img{transition:opacity .15s}.rprev img.old{opacity:.45}#r_msg{min-height:1.4em;margin:6px 0 0;text-align:center}.prev.rprev img{max-height:58vh;width:auto;height:auto;max-width:100%}
 .tagv{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);margin-left:6px;white-space:nowrap}
 .yvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .yv{position:relative;display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#111;text-decoration:none}
@@ -684,6 +685,27 @@ const ackedNames=d=>{const ak=ackSet(),s=new Set();S.matches.filter(m=>m.date===
 
 /* ---------- 공통 UI ---------- */
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+/* ---------- 새 버전 확인 ----------
+ * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
+ * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
+ * VER·version.txt는 올릴 때 stamp.py가 채움. */
+const VER='223845d298';let VERNEW='',verAt=0;
+const verQ=()=>new URLSearchParams(location.search).get('v')||'';
+function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
+// 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
+const verSafe=()=>dirty===saved&&!saving&&![...document.querySelectorAll('#sheet input:not([type=file]):not([type=checkbox]),#sheet textarea')].some(e=>e.value);
+// btn: 새로고침 버튼으로 부름(누른 김에 바로 새 버전으로). 돌려주는 값: 새 버전으로 넘어가는 중이면 true
+async function checkVer(btn,first){
+ if(VER.startsWith('__')||!/^http/.test(location.protocol))return false;if(!btn&&!first&&Date.now()-verAt<60000)return false;verAt=Date.now();
+ let v='';try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),5000),r=await fetch('version.txt?t='+Date.now(),{cache:'no-store',signal:c.signal});clearTimeout(tm);if(r.ok)v=(await r.text()).trim()}catch(e){}
+ if(!/^[\w-]{4,24}$/.test(v))return false;
+ if(v===VER){ // 최신이면 브라우저가 들고 있는 원래 주소의 화면도 새것으로 바꾸고 주소를 깔끔하게
+  if(verQ()){const u=new URL(location.href);u.searchParams.delete('v');u.searchParams.delete('t');try{await fetch(u.pathname+u.search,{cache:'reload'})}catch(e){}history.replaceState(null,'',u.pathname+u.search+location.hash)}
+  VERNEW='';$('#verbar').hidden=true;return false}
+ VERNEW=v;
+ // 방금 이 버전으로 넘어왔는데도 예전 화면이면(서버에 퍼지는 중) 되풀이하지 않고 띠만 보여 줌
+ if((btn||first)&&verQ()!==v&&(btn?dirty===saved&&!saving:verSafe())){goVer(v);return true}
+ $('#verbar').hidden=false;return false}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function dlFallback(name,data){try{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}catch(e){toast('이 화면에서는 저장할 수 없어요')}}
 async function saveFile(name,data){if(DL){try{await DL.save({filename:name,data});toast('저장했어요')}catch(e){toast(e&&e.code==='declined'?'저장을 취소했어요':'이 화면에서는 저장할 수 없어요')}}else dlFallback(name,data)}
@@ -779,6 +801,7 @@ function codeSheet(msg){
  openSheet(`<h3>운영진 코드</h3>${msg?`<p style="color:var(--l)">${esc(msg)}</p>`:''}<input id="k_in" type="password" autocomplete="current-password" placeholder="운영진 코드" aria-label="운영진 코드"><div class="row" style="margin-top:12px"><button class="btn pri" data-a="setKey">확인</button>${KEY?'<button class="btn" data-a="logout">이 기기에서 코드 지우기</button>':''}<button class="btn ghost" data-a="close">닫기</button></div><p class="mute small foot">보기는 코드 없이 되고, 운영진 코드를 넣으면 수정까지 할 수 있어요. 코드는 이 기기에만 기억돼요.</p>`);
  $('#k_in').addEventListener('keydown',e=>{if(e.key==='Enter')A.setKey()});
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&API&&dirty===saved&&!saving)load(true)});
 window.addEventListener('beforeunload',e=>{if(dirty>saved){e.preventDefault();e.returnValue=''}});
 
@@ -1603,7 +1626,8 @@ const A={
  logout:()=>{KEY='';lsSet(KEYK,null);lsSet(GUESTK,'1');canEdit=false;REV=null;closeSheet();render();load()},
  iamStaff:()=>codeSheet(''),
  iamGuest:()=>{lsSet(GUESTK,'1');closeSheet()},
- reload:()=>{if(dirty>saved&&!saving)push();else load()},
+ reload:async()=>{if(dirty>saved&&!saving)return push();if(!saving&&await checkVer(true))return;load()},
+ verGo:()=>goVer(VERNEW),
  vRefresh:async()=>{if(vBusy)return;vBusy=true;render();const ids=new Set(Object.values(videoMap()).flat().map(v=>v.id));
   const r=await sheetVids('now');vBusy=false;render();
   if(!r||!r.ok)return toast(r&&r.error==='unknown_action'?'Apps Script를 새 버전으로 배포해야 이 버튼이 동작해요':`확인 실패 — ${r&&r.error||'연결 오류'}`);
@@ -2060,7 +2084,7 @@ function applyTheme(){const t=lsGet(THK);if(t)document.documentElement.dataset.t
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 $('#tname').textContent=TEAM.name;document.title=TEAM.title||TEAM.name+' 매니저';
 if(CFG.logo){const lg=$('#tlogo');lg.src=CFG.logo;lg.hidden=false;document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]').forEach(l=>{l.removeAttribute('type');l.removeAttribute('sizes');l.href=CFG.icon||CFG.logo})}
-applyTheme();render();showSt();if(API){if(ASK&&!KEY&&!lsGet(GUESTK))welcomeSheet();load()}
+applyTheme();render();showSt();checkVer(false,true);if(API){if(ASK&&!KEY&&!lsGet(GUESTK))welcomeSheet();load()}
 }
 </script>
 </body>
