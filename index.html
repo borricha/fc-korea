@@ -46,7 +46,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=adfe03f4cf"></script>
+<script src="config.js?v=ea0be53748"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -135,8 +135,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .yv:hover img{transform:scale(1.04)}
 .yv i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:15px;display:flex;align-items:center;justify-content:center;padding-left:3px;box-sizing:border-box}
 .yv span{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px}
-.vgame{padding:14px 0;border-top:1px solid var(--line)}.vgame:first-of-type{border-top:0}
+.vgame{padding:14px 0;border-top:1px solid var(--line)}p+.vgame{border-top:0;padding-top:6px}
 .vhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px}
+.ga{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;line-height:1.5}.ga dt{font-weight:700}.ga dd{margin:0}.ga.qt{margin-top:10px;font-size:12.5px}.one .detail td,.one.m .detail td:last-child{text-align:start}.vin .minis{margin-top:0}
 .vin{margin-top:14px}.vin>b{display:block;margin-bottom:8px}
 @media(max-width:600px){.yvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tagx{font-size:11px;font-weight:500;border-radius:5px;padding:1px 6px;background:var(--card);color:var(--mute);margin-left:6px;white-space:nowrap}
@@ -731,7 +732,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='adfe03f4cf';let VERNEW='',verAt=0;
+const VER='ea0be53748';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -898,12 +899,10 @@ function vMatches(){
  const rowOf=m=>{const isO=openMatch===m.id;const q=m.lineup?qOf(m.lineup):null;
   const skp=(S.draft.skip||[]).includes(m.id);
   return `<tr class="click mrow" data-a="tog" data-id="${esc(m.id)}"><td>${esc(fd(m.date))}</td><td>${esc(tShort(m.time))}</td><td class="v" title="${esc(m.venue)}">${esc(m.venue)}</td><td>${m.opp?`<b>${esc(m.opp)}</b>`:'<span class="mute">미정</span>'}${vm[m.id]?'<span class="tagv" title="경기 영상 있음" aria-label="경기 영상 있음">▶</span>':''}${skp?'<span class="tagx">출석·점검 제외</span>':''}</td><td class="num">${played(m)?`${m.gf} : ${m.ga}`:upId.has(m.id)?'':'-'}</td><td>${upId.has(m.id)?'':chip(res(m))}</td></tr>
-  ${isO?`<tr class="detail"><td colspan="6"><div class="row${played(m)?'':' edit-only'}" style="margin:2px 0 12px">${played(m)?`<button class="btn sm pri" data-a="rOpen" data-id="${esc(m.id)}">결과 이미지</button>`:''}<button class="btn sm edit-only" data-a="editM" data-id="${esc(m.id)}">수정</button>${m.lineup?`<button class="btn sm edit-only" data-a="loadL" data-id="${esc(m.id)}">스쿼드 불러오기</button>`:''}</div><div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
-   <div><b>득점</b><br>${esc(objTxt(m.goals))||'<span class="mute">기록 없음</span>'}</div>
-   <div><b>어시스트</b><br>${esc(objTxt(m.assists))||'<span class="mute">기록 없음</span>'}</div>
-   <div><b>출전 쿼터</b><br>${q?esc(Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', ')):'<span class="mute">스쿼드 기록 없음</span>'}</div></div>
-   ${m.lineup?`<div class="minis">${m.lineup.map(miniBoard).join('')}</div>`:''}
+  ${isO?`<tr class="detail"><td colspan="6"><div class="row${played(m)?'':' edit-only'}" style="margin:2px 0 12px">${played(m)?`<button class="btn sm pri" data-a="rOpen" data-id="${esc(m.id)}">결과 이미지</button>`:''}<button class="btn sm edit-only" data-a="editM" data-id="${esc(m.id)}">수정</button>${m.lineup?`<button class="btn sm edit-only" data-a="loadL" data-id="${esc(m.id)}">스쿼드 불러오기</button>`:''}</div>
+   ${played(m)||Object.keys(m.goals||{}).length?`<dl class="ga"><dt>득점</dt><dd>${esc(objTxt(m.goals))||'<span class="mute">기록 없음</span>'}</dd><dt>어시스트</dt><dd>${esc(objTxt(m.assists))||'<span class="mute">기록 없음</span>'}</dd></dl>`:''}
    ${vm[m.id]?`<div class="vin"><b>경기 영상</b>${vthumbs(vm[m.id])}</div>`:''}
+   ${m.lineup?`<div class="vin"><b>스쿼드</b><div class="minis">${m.lineup.map(miniBoard).join('')}</div><dl class="ga qt"><dt>출전 쿼터</dt><dd>${esc(Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', '))}</dd></dl></div>`:'<p class="mute" style="margin:10px 0 0">스쿼드 기록이 없어요.</p>'}
    <div class="row edit-only" style="margin-top:10px"><button class="btn sm" data-a="skipM" data-id="${esc(m.id)}">${skp?'출석·점검에 다시 넣기':'출석·점검에서 빼기'}</button><button class="btn sm ghost" data-a="delM" data-id="${esc(m.id)}">삭제</button></div></td></tr>`:''}`};
  const rows=''
   +[...new Set(past.map(mo))].map(k=>{const g=past.filter(m=>mo(m)===k),c={W:0,D:0,L:0};g.filter(played).forEach(m=>c[res(m)]++);return `<tr class="mo"><td colspan="6">${+k.slice(0,4)}년 ${+k.slice(5)}월<span>${c.W}승 ${c.D}무 ${c.L}패</span></td></tr>`+g.map(rowOf).join('')}).join('');
@@ -1672,7 +1671,7 @@ function vVideos(){
   :ms.map(m=>`<div class="vgame"><div class="vhead"><b>${esc(fd(m.date))}</b><span>vs <b>${esc(m.opp)}</b></span><span class="mute">${esc(m.venue)}</span>${played(m)?`<span class="num">${m.gf} : ${m.ga}</span>${chip(res(m))}`:''}</div>${vthumbs(vm[m.id])}</div>`).join('');
  return `<section class="band">
   <div class="row sp"><h2>경기 영상</h2><div class="row">${API&&YT.channelId?`<button class="btn pri" data-a="vRefresh" ${vBusy?'disabled':''}>${vBusy?'확인 중…':'새 영상 확인'}</button>`:''}${ch}</div></div>
-  ${VIDS?`<p class="mute small" style="margin-top:0">${ms.length?`${ms.length}경기 · 영상 ${ms.reduce((a,m)=>a+vm[m.id].length,0)}개`:''}${ms.length&&vChk()?' · ':''}${vChk()?`채널 마지막 확인 ${vChk()}`:''}</p>`:''}
+  ${VIDS?`<p class="mute small" style="margin:14px 0 12px">${ms.length?`${ms.length}경기 · 영상 ${ms.reduce((a,m)=>a+vm[m.id].length,0)}개`:''}${ms.length&&vChk()?' · ':''}${vChk()?`채널 마지막 확인 ${vChk()}`:''}</p>`:''}
   ${body}
   <p class="mute small foot">유튜브에 영상을 올린 뒤 <b>새 영상 확인</b>을 누르면 바로 붙어요. 채널을 여러 팀이 같이 써서, 영상 제목의 날짜(예: 20261129)와 구장이 경기 기록과 둘 다 맞는 영상만 보여요. 제목에 날짜를 잘못 썼으면 시트 '영상' 탭에서 제목을 고치면 돼요. 썸네일을 누르면 유튜브에서 열려요.</p>
  </section>`}
