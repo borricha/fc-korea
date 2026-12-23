@@ -46,7 +46,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=b99e2a59e4"></script>
+<script src="config.js?v=adfe03f4cf"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -290,7 +290,7 @@ details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-t
 .top{--p1:rgba(255,255,255,.08);--p2:color-mix(in srgb,var(--head) 22%,transparent);--p3:color-mix(in srgb,var(--head) 38%,transparent);--gut:calc(max(0px,(100vw - 1240px)/2) + max(4vw,16px))}
 .top .in{padding-block:16px;flex-wrap:nowrap;align-items:center;max-width:none;padding-inline:var(--gut);background:linear-gradient(115deg,transparent 0 52%,var(--p1) 52% 70%,transparent 70% 76%,var(--p1) 76%)}
 .top h1{white-space:nowrap}
-.hr{display:flex;align-items:center;gap:10px;font-size:13px;white-space:nowrap}.hr button{border:0;background:none;color:#fff;padding:0;min-height:40px;cursor:pointer;font-size:14px;font-weight:500}
+.hr{display:flex;align-items:center;gap:10px;font-size:11.5px;white-space:nowrap}.hr button{border:0;background:none;color:#fff;padding:0;min-height:40px;cursor:pointer;font-size:12px;font-weight:500}
 .tabs{max-width:none;gap:0;background:linear-gradient(115deg,transparent 0 38%,var(--p2) 38% 53%,transparent 53% 60%,var(--p3) 60% 82%,transparent 82%),var(--bar);padding:0 var(--gut)}
 .tabs a{padding:0 14px;min-height:46px;display:flex;align-items:center;border-radius:0;font-weight:600;opacity:.78}.tabs a:first-child{margin-inline-start:-14px}
 .tabs a[aria-current=page]{background:none;color:#fff;opacity:1;box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--head) 45%,#fff)}
@@ -731,7 +731,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='b99e2a59e4';let VERNEW='',verAt=0;
+const VER='adfe03f4cf';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
