@@ -46,7 +46,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=ea0be53748"></script>
+<script src="config.js?v=83e698a4a7"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -131,8 +131,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .tagv{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);margin-left:6px;white-space:nowrap}
 .yvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .yv{position:relative;display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#111;text-decoration:none}
-.yv img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .15s}
-.yv:hover img{transform:scale(1.04)}
+/* 사파리는 표 안에서 height:100%를 원본 높이로 잡아 썸네일이 확대되므로 absolute로 채움 */
+.yv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .15s}
+@media(hover:hover){.yv:hover img{transform:scale(1.04)}}
 .yv i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:15px;display:flex;align-items:center;justify-content:center;padding-left:3px;box-sizing:border-box}
 .yv span{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px}
 .vgame{padding:14px 0;border-top:1px solid var(--line)}p+.vgame{border-top:0;padding-top:6px}
@@ -318,6 +319,7 @@ tr.mo td{background:var(--card);font-weight:700;padding-block:7px;text-align:sta
 .btn.sm{min-height:32px;padding:0 11px;border-radius:8px;font-size:13px}.btn.pri,a.btn.pri{background:var(--red);color:#fff}.btn.pri:hover{filter:brightness(1.06)}.btn.ghost{background:none;color:var(--mute)}
 .btn svg.pl{width:14px;height:14px;flex:none;margin-inline-start:-2px}.card .btn:not(.pri):not(.ghost),.detail .btn:not(.pri):not(.ghost),.sheet details .btn:not(.pri),.alert .btn{background:var(--raise)}
 select.addb{appearance:none;-webkit-appearance:none;width:auto;min-height:38px;border:0;border-radius:10px;padding:0 32px 0 14px;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--weak) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23818a94' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7 6 7.7 9 4.7'/%3E%3C/svg%3E") no-repeat right 12px center/12px}
+.tac select{appearance:none;-webkit-appearance:none;padding-inline-end:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23aab4c0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7 6 7.7 9 4.7'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:12px!important}
 .segs2.full{flex:none}.segs2.full button{padding:0 12px}@media(max-width:380px){.segs2.full button{padding:0 9px;font-size:13px}}
 .segs2{border:0;background:var(--weak);padding:3px;border-radius:10px;overflow:visible}.segs2 button{min-height:32px;padding:0 13px;border-radius:8px;background:none;color:var(--mute);font-weight:600}.segs2 button+button{border:0}.segs2 button.on{background:var(--raise);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .pp{border:0;background:var(--weak);padding:5px 6px 5px 12px;font-size:13.5px}.pp.m{box-shadow:inset 0 0 0 1px var(--red)}.pp .pname{border:0;font-weight:500}.pp>button:not(.pname):not(.ppos){color:var(--mute)}
@@ -732,7 +734,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='ea0be53748';let VERNEW='',verAt=0;
+const VER='83e698a4a7';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
