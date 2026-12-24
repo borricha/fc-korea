@@ -62,7 +62,7 @@ function doPost(e) {
   try {
     if (p.action === 'load') {
       if (!canView) return json_({ ok: false, error: 'auth' });
-      return json_({ ok: true, canEdit: canEdit, rev: getRev_(), state: readState_(), photos: photoIndex_(), ver: 2 });   // ver 2: 출생연도 열을 앎
+      return json_({ ok: true, canEdit: canEdit, rev: getRev_(), state: canEdit ? readState_() : forGuest_(readState_()), photos: photoIndex_(), ver: 2 });   // ver 2: 출생연도 열을 앎
     }
     if (p.action === 'photo') {
       if (!canView) return json_({ ok: false, error: 'auth' });
@@ -151,6 +151,11 @@ function testRead() {
 const VIDEO_TAB = '영상';
 const VIDEO_HEAD = ['영상ID', '제목', '올린 시각'];
 
+// 코드 없이 보는 사람에게는 상대팀 연락처를 보내지 않음
+function forGuest_(s) {
+  Object.keys((s && s.teams) || {}).forEach(function (n) { s.teams[n].phone = ''; });
+  return s;
+}
 function videosAction_(p, canEdit) {
   const res = { ok: true };
   if (p.refresh) {
