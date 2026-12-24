@@ -46,7 +46,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=f64e1667a0"></script>
+<script src="config.js?v=d63d8f37c2"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -66,7 +66,7 @@ document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dar
 .proto{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 0;font-size:13px;color:var(--mute)}
 </style>
 <header class="top">
-  <div class="in"><h1><img id="tlogo" alt="" hidden><span id="tname">FC 꼬레아</span></h1><div class="hr"><span id="stx" role="status"></span><button data-a="code" id="codeBtn">운영진 로그인</button></div></div>
+  <div class="in"><h1><img id="tlogo" alt="" hidden><span id="tname">FC 꼬레아</span></h1><div class="hr"><span id="stx" role="status"></span><button data-a="mobView" id="mobBtn" hidden>모바일 보기</button><button data-a="code" id="codeBtn">운영진 로그인</button></div></div>
   <nav class="tabs" aria-label="메뉴">
     <a href="#home">대시보드</a><a href="#matches">경기</a><a href="#attendance">출석</a><a href="#squad">스쿼드</a><a href="#players">선수</a><a href="#data" class="staff-only">데이터</a>
   </nav>
@@ -318,6 +318,12 @@ tr.mo td{background:var(--card);font-weight:700;padding-block:7px;text-align:sta
 .btn.sm{min-height:32px;padding:0 11px;border-radius:8px;font-size:13px}.btn.pri,a.btn.pri{background:var(--red);color:#fff}.btn.pri:hover{filter:brightness(1.06)}.btn.ghost{background:none;color:var(--mute)}
 .btn svg.pl{width:14px;height:14px;flex:none;margin-inline-start:-2px}.card .btn:not(.pri):not(.ghost),.detail .btn:not(.pri):not(.ghost),.sheet details .btn:not(.pri),.alert .btn{background:var(--raise)}
 select.addb{appearance:none;-webkit-appearance:none;width:auto;min-height:38px;border:0;border-radius:10px;padding:0 32px 0 14px;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--weak) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23818a94' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7 6 7.7 9 4.7'/%3E%3C/svg%3E") no-repeat right 12px center/12px}
+/* ---- 모바일 보기 (운영진, PC에서만) ---- */
+#mobBtn{display:none}@media(min-width:900px) and (hover:hover) and (pointer:fine){#mobBtn:not([hidden]){display:inline-block}.hr{gap:18px}}
+.mob{position:fixed;inset:0;z-index:45;background:rgba(9,13,20,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}.mob[hidden]{display:none}
+.mbar{display:flex;align-items:center;gap:10px}.mbar small{font-size:11px;font-weight:500;opacity:.7}.mbar .btn{background:var(--bg)}
+.mph{box-sizing:content-box;flex:none;border:10px solid #0b0d10;border-radius:40px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px #3a4048,0 24px 70px rgba(0,0,0,.5)}.mph iframe{display:block;width:100%;height:100%;border:0}
+html.pv{scrollbar-width:none}html.pv::-webkit-scrollbar{display:none}html.pv :is(input,select,textarea){font-size:16px}
 /* ---- 정렬 맞춤 ---- */
 /* 선택 칸: 브라우저마다 다른 기본 모양 대신 입력 칸과 글자 시작 위치를 맞춤 */
 select{appearance:none;-webkit-appearance:none;padding-inline-end:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23818a94' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7 6 7.7 9 4.7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:12px}
@@ -346,6 +352,7 @@ select{appearance:none;-webkit-appearance:none;padding-inline-end:30px;backgroun
 </style>
 
 <main id="view"></main>
+<div class="mob" id="mob" hidden></div>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -519,7 +526,8 @@ const bornT=p=>{const b=bornOf(p);return b?` <span class="mute" style="font-weig
 let GSVER=0; // Apps Script 코드 버전 (2부터 출생연도를 저장할 수 있음)
 const bornOK=()=>!API||GSVER>=2,BORN_OLD='출생연도를 저장하려면 Apps Script를 새 코드로 바꿔 다시 배포해 주세요';
 let PHOTOS=null; // {경기ID: 올린 시각}. null이면 Apps Script가 아직 사진 저장을 모르는 버전
-let KEY=lsGet(KEYK)||'',REV=null,canEdit=!API,asGuest=false,dirty=0,saved=0,saving=false,timer=null,lastAt=null;
+let KEY=lsGet(KEYK)||'',REV=null,canEdit=!API,asGuest=false,FRAMED=self!==top&&/^pv/.test(window.name),dirty=0,saved=0,saving=false,timer=null,lastAt=null;
+if(FRAMED){asGuest=!!KEY&&window.name==='pvGuest';document.documentElement.classList.add('pv');window.PV={busy:()=>dirty>saved||saving,flush:()=>{clearTimeout(timer);push()}}}
 let S=blank();try{const c=JSON.parse(lsGet(CACHE)||'null');if(c&&c.state)S=norm(c.state);else if(!API&&CFG.seed)S=norm(CFG.seed)}catch(e){}
 function save(){lsSet(CACHE,JSON.stringify({state:S}))}
 /* ---------- 계산 ---------- */
@@ -751,7 +759,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='f64e1667a0';let VERNEW='',verAt=0;
+const VER='d63d8f37c2';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -776,7 +784,7 @@ function showText(t){openSheet(`<h3>텍스트</h3><p class="mute small">자동 �
 function openSheet(h,wide,nofocus){const s=$('#sheet');s.className='sheet'+(wide?' wide':'');s.innerHTML=h;$('#ov').hidden=false;s.scrollTop=0;const f=!nofocus&&s.querySelector('input,select,textarea,button');if(f)f.focus()}
 function closeSheet(){$('#ov').hidden=true;$('#sheet').innerHTML=''}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();if(!$('#ov').hidden)closeSheet()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();if(!$('#ov').hidden)closeSheet();else if(!$('#mob').hidden)mobClose()}});
 const venues=()=>[...new Set(S.matches.map(m=>m.venue).filter(Boolean))];
 const opps=()=>[...new Set([...S.matches.map(m=>m.opp),...Object.keys(S.teams)].filter(Boolean))];
 const chip=r=>r?`<span class="chip ${r}">${RK[r]}</span>`:'<span class="chip N">예정</span>';
@@ -785,7 +793,7 @@ const chip=r=>r?`<span class="chip ${r}">${RK[r]}</span>`:'<span class="chip N">
 const hm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
 function setSt(cls,txt){$('#st').innerHTML=`<span class="dot ${cls}"></span>${esc(txt)}`;$('#stbar').classList.toggle('show',cls==='err'||!API);
  const x=$('#stx'),save=/저장/.test(txt);clearTimeout(stT);if(cls==='busy'){x.textContent=save?'저장 중…':'불러오는 중…';x.dataset.save=save?'1':''}else if(cls==='on'&&x.dataset.save){x.textContent='저장됨';x.dataset.save='';stT=setTimeout(()=>{x.textContent=''},2500)}else x.textContent='';
- $('#codeBtn').textContent=!API?'로컬 모드':asGuest?'운영진으로 돌아가기':canEdit?'일반회원 보기':'운영진 로그인'}
+ $('#codeBtn').textContent=!API?'로컬 모드':asGuest?'운영진으로 돌아가기':canEdit?'일반회원 보기':'운영진 로그인';$('#mobBtn').hidden=FRAMED||!(canEdit||asGuest)}
 let stT=0;
 function showSt(){
  if(!API)return setSt('','config.js에 Apps Script 주소가 없어서 이 브라우저에만 저장돼요');
@@ -1701,6 +1709,22 @@ if(YT){VIEWS.videos=vVideos;const a=document.createElement('a');a.href='#videos'
 if(TACT){VIEWS.tactics=vTac;const a=document.createElement('a');a.href='#tactics';a.textContent='전술(임시)';const sq=document.querySelector('.tabs a[href="#squad"]');if(sq)sq.after(a)}
 /* 운영진인지. 코드가 저장된 기기는 시트를 불러오기 전에도 운영진으로 봐서 데이터 탭이 깜빡이지 않게 함 */
 function tabIn(){const n=document.querySelector('.tabs'),a=n&&n.querySelector('[aria-current=page]');if(!a||n.scrollWidth<=n.clientWidth)return;const b=a.getBoundingClientRect(),c=n.getBoundingClientRect();if(b.right>c.right)n.scrollLeft+=b.right-c.right+8;else if(b.left<c.left)n.scrollLeft-=c.left-b.left+8}
+const MOBW=[[360,740,'작은 폰'],[390,844,'보통'],[430,932,'큰 폰']];let mobCur=390;
+function mobOpen(){
+ if(dirty>saved&&!saving){clearTimeout(timer);push()}
+ closeSheet();const m=$('#mob');
+ m.innerHTML=`<div class="mbar"><span class="segs2">${MOBW.map(([w,,l])=>`<button data-a="mobW" data-v="${w}">${l} <small>${w}</small></button>`).join('')}</span><button class="btn" data-a="mobX">닫기</button></div><div class="mph"><iframe name="${asGuest?'pvGuest':'pv'}" title="모바일 미리보기"></iframe></div>`;
+ m.hidden=false;document.body.style.overflow='hidden';mobSize(mobCur);
+ const f=m.querySelector('iframe');f.addEventListener('load',()=>{try{f.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape'&&f.contentDocument.querySelector('#ov').hidden)mobClose()})}catch(_){}});
+ f.src=location.pathname+location.search+(location.hash||'#home');
+}
+function mobSize(w){mobCur=w;const h=MOBW.find(x=>x[0]===w)[1],p=$('#mob .mph');if(!p)return;p.style.width=w+'px';p.style.height=`min(${h}px,calc(100vh - 104px))`;document.querySelectorAll('#mob [data-a=mobW]').forEach(b=>b.classList.toggle('on',+b.dataset.v===w))}
+// 닫기 전에 창 안에서 저장 중인 게 있으면 끝날 때까지(최대 8초) 기다림
+async function mobClose(){
+ const m=$('#mob'),x=m.querySelector('[data-a=mobX]'),f=m.querySelector('iframe');if(m.hidden||x.disabled)return;
+ let pv=null;try{pv=f.contentWindow.PV}catch(_){}
+ if(pv&&pv.busy()){x.disabled=true;x.textContent='저장 중…';pv.flush();for(let i=0;i<40&&pv.busy();i++)await new Promise(r=>setTimeout(r,200));if(pv.busy()){x.disabled=false;x.textContent='닫기';if(!confirm('아직 저장이 안 끝났어요. 그래도 닫을까요?'))return}}
+ m.hidden=true;m.innerHTML='';document.body.style.overflow='';applyTheme();render();if(API&&dirty===saved&&!saving)load(true)}
 const staffView=()=>canEdit||(!!KEY&&REV===null&&!asGuest);
 function render(){
  closeMenu();
@@ -1714,6 +1738,8 @@ function commit(){queueSave();render()}
 const A={
  theme:()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;lsSet(THK,dark?'light':'dark');applyTheme()},
  code:()=>API?(canEdit||asGuest?A.viewAs():codeSheet()):toast('config.js에 Apps Script 주소를 넣으면 시트와 연결돼요'),
+ // 모바일 보기(PC에서만 버튼이 보임): 같은 사이트를 폰 크기 창에 띄움. 창 안에서 고친 것도 그대로 저장됨
+ mobView:()=>mobOpen(),mobW:t=>mobSize(+t.dataset.v),mobX:()=>mobClose(),
  // 일반회원 보기 ↔ 운영진으로 돌아가기
  viewAs:()=>{asGuest=!asGuest;canEdit=!asGuest;closeSheet();render();showSt();toast(asGuest?'일반회원에게 보이는 화면이에요':'운영진 화면으로 돌아왔어요')},
  setKey:()=>{const v=$('#k_in').value.trim();if(!v)return;asGuest=false;KEY=v;lsSet(KEYK,v);closeSheet();load()},
