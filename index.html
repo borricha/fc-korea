@@ -47,7 +47,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}:where(html.pv) :is(input,select,textarea){font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=fc04f66fa1"></script>
+<script src="config.js?v=d3cc631185"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -802,7 +802,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='fc04f66fa1';let VERNEW='',verAt=0;
+const VER='d3cc631185';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -1099,7 +1099,7 @@ document.addEventListener('touchend',e=>{if(!sw0)return;const t=e.changedTouches
 /* ---------- 미니 스쿼드 ---------- */
 const PITCH_SVG='<svg viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".5"><rect x="2" y="2" width="96" height="86" rx="1"/><path d="M36 2a14 12 0 0 0 28 0"/><rect x="24" y="70" width="52" height="18"/><rect x="38" y="81" width="24" height="7"/></g></svg>';
 // 성 뺀 이름. 같이 나오는 사람(who) 중에 이름이 같은 사람이 둘 이상일 때만 성을 붙임
-function shortName(who){const c={},g=n=>n.length>=3?n.slice(1):n;new Set(who).forEach(n=>{const k=g(n);c[k]=(c[k]||0)+1});return n=>c[g(n)]>1?n:g(n)}
+function shortName(who){const c={},g=n=>n.length>=3?n.slice(/^(황보|남궁|제갈|사공|독고)/.test(n)?2:1):n;new Set(who).forEach(n=>{const k=g(n);c[k]=(c[k]||0)+1});return n=>c[g(n)]>1?n:g(n)}
 function miniBoard(Qr,qi,all,nm0){const F=FORM[Qr.f]||FORM['4231'],sn=nm0||shortName(all.flatMap(q=>q.s.flat()));const txt=Qr.s.map((x,i)=>x.length?F.slots[i][0]+' '+x.join('/'):'').filter(Boolean).join(', ');
  return `<figure class="minif"><figcaption><b>${qi+1}Q</b><span>${F.name}</span></figcaption><div class="mini" role="img" aria-label="${qi+1}쿼터 ${F.name}: ${esc(txt)}">${PITCH_SVG}${F.slots.map(([k,x,y],i)=>{const nm=Qr.s[i]||[];return nm.length?`<span style="left:${x}%;top:${y}%">${nm.map(n=>`<i class="fn">${esc(n)}</i><i class="sn">${esc(sn(n))}</i>`).join('<br>')}</span>`:''}).join('')}</div></figure>`}
 const qTotals=lu=>Object.entries(qOf(lu)).sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', ');
