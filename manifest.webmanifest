@@ -1,7 +1,7 @@
 {
  "name": "FC 꼬레아",
  "short_name": "FC 꼬레아",
- "id": "./",
+ "id": "/fc-korea/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
