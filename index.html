@@ -46,7 +46,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=83e698a4a7"></script>
+<script src="config.js?v=29b63df965"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -68,7 +68,7 @@ document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dar
 <header class="top">
   <div class="in"><h1><img id="tlogo" alt="" hidden><span id="tname">FC 꼬레아</span></h1><div class="hr"><span id="stx" role="status"></span><button data-a="code" id="codeBtn">운영진 로그인</button></div></div>
   <nav class="tabs" aria-label="메뉴">
-    <a href="#home">대시보드</a><a href="#matches">경기</a><a href="#attendance">출석</a><a href="#squad">스쿼드</a><a href="#players">선수</a><a href="#data">데이터</a>
+    <a href="#home">대시보드</a><a href="#matches">경기</a><a href="#attendance">출석</a><a href="#squad">스쿼드</a><a href="#players">선수</a><a href="#data" class="staff-only">데이터</a>
   </nav>
 </header>
 <style>
@@ -76,7 +76,8 @@ document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dar
 .status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--d);margin-right:7px;vertical-align:1px}
 .status .dot.on{background:var(--w)}.status .dot.busy{background:var(--warn)}.status .dot.err{background:var(--l)}
 .status .btn{min-height:30px;padding:0 10px;border-radius:8px;font-size:12px}
-.ro .edit-only{display:none!important}
+.vfoot{text-align:center;margin:0;padding:0 0 28px}.vfoot button{border:0;background:none;color:var(--mute);font-size:12.5px;min-height:40px;padding:0 14px;cursor:pointer}
+.ro .edit-only,.guest .staff-only{display:none!important}
 </style>
 <div id="verbar" class="verbar" role="status" hidden><span>새 버전이 나왔어요</span><button class="btn sm pri" data-a="verGo">업데이트</button></div>
 <div class="status" id="stbar"><span id="st"></span><span class="row"><button class="btn" data-a="reload">새로고침</button></span></div>
@@ -126,7 +127,6 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .cell.O{background:var(--w);border-color:var(--w);color:#fff}.cell.X{color:var(--mute)}
 .cell.S{background:var(--warnbg);color:var(--warn);border-color:transparent;font-weight:500;font-size:10px;letter-spacing:-.02em}
 .att tfoot td{font-weight:700;border-bottom:0}
-.xcol{display:block;margin:2px auto 0;border:0;background:none;color:var(--l);font-size:10px;cursor:pointer;padding:2px 4px;text-decoration:underline}
 .ropt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.rpos{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:13px}.rpos input{width:min(56vw,260px);min-height:32px;padding:0;border:0;background:none;accent-color:var(--red)}.verbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;background:var(--panel,var(--card));border-bottom:1px solid var(--line);font-size:14px;font-weight:600}.verbar[hidden]{display:none}.rchip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rchip button{font:inherit;font-size:13px;padding:5px 11px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}.rchip button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}.rfont button{display:inline-flex;align-items:center;gap:6px}.rprev{text-align:center;min-height:120px}.rprev img{transition:opacity .15s}.rprev img.old{opacity:.45}#r_msg{min-height:1.4em;margin:6px 0 0;text-align:center}.prev.rprev img{max-height:58vh;width:auto;height:auto;max-width:100%}
 .tagv{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);margin-left:6px;white-space:nowrap}
 .yvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
@@ -191,19 +191,18 @@ details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-t
 @media(max-width:760px){.sqgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.pitch{aspect-ratio:1/1.08}.slot{min-height:30px;padding:2px 1px}.slot small{font-size:9px;line-height:1.05}.slot span{line-height:1.1}}
 @media(max-width:420px){.slot span{font-size:12px}.slot.split span{font-size:10.5px}.slot{width:21%}}
-.tac{--fbg:#0f1924;--fcard:#16232f;--fline:#26394c;--fink:#e9eef4;--fmute:#93a7bb;--facc:var(--red);background:var(--fbg);color:var(--fink);border-radius:16px;padding:16px;margin-top:12px}
+.tac{--fbg:var(--bg);--fcard:var(--card);--fline:var(--line);--fink:var(--ink);--fmute:var(--mute);--facc:var(--red);margin-top:12px}
 .tac label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fmute)}.tac h2{color:var(--fink)}
-.tac input,.tac select,.tac textarea{background:var(--fcard);color:var(--fink);border-color:var(--fline)}
+.tac input,.tac select,.tac textarea{background-color:var(--bg);color:var(--fink);border-color:var(--fline)}
 .tac .mute{color:var(--fmute)}
-.tac .btn{background:var(--fcard);color:var(--fink);border-color:var(--fline)}.tac .btn.pri{background:var(--facc);border-color:var(--facc);color:#fff}
 .tac .btn.sm,.tac .tchip.sm{min-height:34px;padding:0 10px;font-size:12.5px}
 .tbar,.tvsw,.segs,.ptools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tchip{min-height:36px;border-radius:10px;border:1px solid var(--fline);background:var(--fcard);color:var(--fink);padding:0 14px;font-size:14px;cursor:pointer}
-.tchip.on{background:var(--facc);border-color:var(--facc);color:#fff;font-weight:700}
+.tchip{min-height:36px;border-radius:10px;border:0;background:var(--weak);color:var(--fink);padding:0 14px;font-size:14px;font-weight:600;cursor:pointer}
+.tchip.on{background:var(--facc);color:#fff}.tpbox .tchip:not(.on),.spc .tchip:not(.on),.tpbox .btn:not(.pri):not(.ghost),.spc .btn:not(.pri):not(.ghost){background:var(--raise)}
 .tmeta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:12px}
 .mlab{margin-top:12px;font-size:13px;color:var(--fmute)}.mlab b{color:var(--fink)}
 .ment{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:6px}
-.ment button{min-height:40px;font-size:11.5px;line-height:1.15;border:0;border-radius:6px;background:var(--fcard);color:var(--fmute);padding:2px;cursor:pointer}
+.ment button{min-height:40px;font-size:11.5px;line-height:1.15;border:0;border-radius:6px;background:var(--weak);color:var(--fmute);padding:2px;cursor:pointer}
 .ment button.on{background:var(--facc);color:#fff;font-weight:700}
 .ttabs{display:flex;gap:2px;border-bottom:1px solid var(--fline);margin:16px 0 14px;overflow-x:auto}
 .ttabs button{background:none;border:0;color:var(--fmute);padding:0 12px;min-height:44px;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent;cursor:pointer}
@@ -227,7 +226,7 @@ details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-t
 .tph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.tph select{width:auto;min-height:36px;padding:2px 8px;font-size:13px}
 .tpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;max-width:860px}
 .tvsw{margin-bottom:12px}
-.lg{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}.lg.ip{background:#f4f6f8}.lg.oop{background:#0f1924;border:2px solid #7fd1ff}
+.lg{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}.lg.ip{background:#f4f6f8;border:1px solid #8b939c}.lg.oop{background:#0f1924;border:2px solid #7fd1ff}
 .rtab{width:100%;font-size:13px}.rtab td{padding:5px 6px;border-bottom:1px solid var(--fline);vertical-align:top}.rtab td:first-child{width:46px}
 .tiw{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:18px}
 .tipre .tp{max-width:250px}
@@ -244,7 +243,7 @@ details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-t
 .pcard small{color:var(--fmute);font-size:12px}.pcard.on{border-color:var(--facc);box-shadow:inset 0 -3px 0 var(--facc)}.pcard.add{border-style:dashed;color:var(--fmute);justify-content:center}
 .pedit{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px}
 .ptools{margin-bottom:8px}.stepc{display:inline-flex;align-items:center;gap:6px;margin:0 4px}.stepc b{min-width:44px;text-align:center;font-size:13px}
-.sw{font-style:normal;margin-right:5px;font-weight:800}.sw.r{color:#ffd23f}.sw.d{color:#7fe0ff}
+.sw{font-style:normal;margin-right:5px;font-weight:800}.sw.r{color:#b07d00}.sw.d{color:#0f7fa8}.tchip.on .sw{color:inherit}:root[data-theme=dark] .sw.r{color:#ffd23f}:root[data-theme=dark] .sw.d{color:#7fe0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sw.r{color:#ffd23f}:root:not([data-theme=light]) .sw.d{color:#7fe0ff}}
 .pright label{display:block;margin-bottom:10px}
 .steps{margin:4px 0 12px;padding-left:20px;font-size:13px;color:var(--fink)}.steps li{margin:3px 0}.steps b{color:var(--fmute);font-weight:600;margin-right:4px}
 .spg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
@@ -319,7 +318,7 @@ tr.mo td{background:var(--card);font-weight:700;padding-block:7px;text-align:sta
 .btn.sm{min-height:32px;padding:0 11px;border-radius:8px;font-size:13px}.btn.pri,a.btn.pri{background:var(--red);color:#fff}.btn.pri:hover{filter:brightness(1.06)}.btn.ghost{background:none;color:var(--mute)}
 .btn svg.pl{width:14px;height:14px;flex:none;margin-inline-start:-2px}.card .btn:not(.pri):not(.ghost),.detail .btn:not(.pri):not(.ghost),.sheet details .btn:not(.pri),.alert .btn{background:var(--raise)}
 select.addb{appearance:none;-webkit-appearance:none;width:auto;min-height:38px;border:0;border-radius:10px;padding:0 32px 0 14px;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--weak) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23818a94' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7 6 7.7 9 4.7'/%3E%3C/svg%3E") no-repeat right 12px center/12px}
-.tac select{appearance:none;-webkit-appearance:none;padding-inline-end:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23aab4c0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7 6 7.7 9 4.7'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:12px!important}
+.tac select{appearance:none;-webkit-appearance:none;padding-inline-end:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23818a94' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7 6 7.7 9 4.7'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:12px!important}
 .segs2.full{flex:none}.segs2.full button{padding:0 12px}@media(max-width:380px){.segs2.full button{padding:0 9px;font-size:13px}}
 .segs2{border:0;background:var(--weak);padding:3px;border-radius:10px;overflow:visible}.segs2 button{min-height:32px;padding:0 13px;border-radius:8px;background:none;color:var(--mute);font-weight:600}.segs2 button+button{border:0}.segs2 button.on{background:var(--raise);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .pp{border:0;background:var(--weak);padding:5px 6px 5px 12px;font-size:13.5px}.pp.m{box-shadow:inset 0 0 0 1px var(--red)}.pp .pname{border:0;font-weight:500}.pp>button:not(.pname):not(.ppos){color:var(--mute)}
@@ -516,10 +515,12 @@ const sortedM=()=>[...S.matches].sort((a,b)=>a.date.localeCompare(b.date)||Strin
 function qOf(lu){const r={};(lu||[]).forEach((Qr,qi)=>Qr.s.forEach(sl=>sl.forEach(n=>{(r[n]??=[0,0,0,0])[qi]+=sl.length>1?.5:1})));return r}
 const tot=a=>a?sum(a):0;
 function season(){const ms=sortedM().filter(played);const t={W:0,D:0,L:0,gf:0,ga:0,n:ms.length};ms.forEach(m=>{t[res(m)]++;t.gf+=+m.gf;t.ga+=+m.ga});return{t,ms}}
+// 경기 기록에 저장된 날짜인지: 스쿼드를 저장했거나 스코어가 있는 경기. 다음 경기 참석자·취소된 날짜는 출석으로 치지 않음
+const savedM=m=>played(m)||!!m.lineup,attOn=d=>S.matches.some(m=>m.date===d&&savedM(m));
 function pstats(){
  const st={};const g=n=>st[n]??={name:n,O:0,X:0,oth:0,apps:0,q:0,goals:0,ast:0,slots:{},grp:{}};
  S.players.forEach(p=>g(p.name));const td=today();
- Object.entries(S.att).forEach(([d,a])=>{if(d>td||preSince(d))return;Object.entries(a).forEach(([n,v])=>{const s=g(n);if(v==='O')s.O++;else if(v==='X')s.X++;else s.oth++})});
+ Object.entries(S.att).forEach(([d,a])=>{if(d>td||preSince(d)||!attOn(d))return;Object.entries(a).forEach(([n,v])=>{const s=g(n);if(v==='O')s.O++;else if(v==='X')s.X++;else s.oth++})});
  sortedM().filter(played).forEach(m=>{
   Object.entries(m.goals||{}).forEach(([n,k])=>g(n).goals+=k);
   Object.entries(m.assists||{}).forEach(([n,k])=>g(n).ast+=k);
@@ -710,7 +711,7 @@ const skipSet=()=>new Set([...(S.draft.skip||[]),...S.matches.filter(m=>preSince
 const ackSet=()=>new Set(S.draft.ack||[]);
 // all이 true면 확인(숨김)한 항목도 포함. 항목: {k: 고유 키, t: 내용, ack}
 function checks(all){
- const out=[],seenDate={},sk=skipSet(),ak=ackSet(),fl=(sortedM().find(m=>m.lineup)||{}).date||'9999',fa=Object.keys(S.att).filter(d=>!preSince(d)&&Object.keys(S.att[d]).length).sort()[0]||'9999';
+ const out=[],seenDate={},sk=skipSet(),ak=ackSet(),fl=(sortedM().find(m=>m.lineup)||{}).date||'9999',fa=Object.keys(S.att).filter(d=>!preSince(d)&&attOn(d)&&Object.keys(S.att[d]).length).sort()[0]||'9999';
  sortedM().filter(played).filter(m=>!sk.has(m.id)).forEach(m=>{
   const it=[],add=(k,t)=>{k=m.id+'|'+k;if(all||!ak.has(k))it.push({k,t,ack:ak.has(k)})};
   const gs=sum(Object.values(m.goals||{}));
@@ -734,7 +735,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='83e698a4a7';let VERNEW='',verAt=0;
+const VER='29b63df965';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -869,7 +870,7 @@ function vHome(){
  const ar=Object.values(st).filter(s=>P(s.name)?.type==='member'&&s.O+s.X>=3).map(s=>({name:s.name,r:Math.round(s.O/(s.O+s.X)*100)})).sort((a,b)=>b.r-a.r||a.name.localeCompare(b.name)).slice(0,5);
  const gm=ms.filter(m=>Object.keys(m.goals||{}).length).length;
  return `<section class="band">
-  ${ch.length?`<div class="alert" style="margin:0 0 20px"><span>기록 점검: ${ch.length}경기에서 빠졌거나 안 맞는 기록이 있어요</span><a class="btn" href="#data">확인하기</a></div>`:''}
+  ${ch.length&&canEdit?`<div class="alert" style="margin:0 0 20px"><span>기록 점검: ${ch.length}경기에서 빠졌거나 안 맞는 기록이 있어요</span><a class="btn" href="#data">확인하기</a></div>`:''}
   <div class="g2"><div class="l">
    <div class="card next"><h3 style="margin:0">다음 경기</h3><div class="nx1"><div><div class="disp">${esc(fd(D.date))} ${esc(D.opp||'상대 미정')}</div><p class="mute">${esc([D.time,D.venue].filter(Boolean).join(' · ')||'시간·구장 미정')}</p><p>참석 ${attendees().length}명</p></div><a class="btn pri" href="#squad">스쿼드</a></div></div>
    <div class="sec"><div class="row sp" style="margin-bottom:10px"><h3>시즌 전적</h3><span class="mute small">승률 ${wr}%</span></div>
@@ -965,7 +966,7 @@ function schedSheet(){
 /* ---------- 출석 ---------- */
 const KEEP=['휴면','부상','군대'];
 // 그 날짜 전에 마지막으로 기록된 상태
-function lastStatus(n,d){const ds=Object.keys(S.att).filter(x=>x<d&&!preSince(x)).sort().reverse();for(const x of ds){const v=(S.att[x]||{})[n];if(v)return v}return''}
+function lastStatus(n,d){const ds=Object.keys(S.att).filter(x=>x<d&&!preSince(x)&&attOn(x)).sort().reverse();for(const x of ds){const v=(S.att[x]||{})[n];if(v)return v}return''}
 // 날짜 열을 처음 만들 때, 지난번 휴면·부상·군대였던 회원은 그 상태로 채움
 function ensureDate(d){if(S.att[d])return S.att[d];const a=S.att[d]={};S.players.filter(p=>p.type==='member').forEach(p=>{const v=lastStatus(p.name,d);if(KEEP.includes(v))a[p.name]=v});return a}
 const lineupNames=d=>{const s=new Set();S.matches.filter(m=>m.date===d&&m.lineup).forEach(m=>Object.keys(qOf(m.lineup)).forEach(n=>s.add(n)));return s};
@@ -984,25 +985,23 @@ function closeMenu(){const m=$('#cm');if(m)m.remove()}
 let hideInactive=false;const CYC=['','O','X','부상','휴면','군대'];
 function vAtt(){
  const sk=skipSet(),hasA=d=>S.att[d]&&Object.keys(S.att[d]).length>0;
- const dates=[...new Set([...Object.keys(S.att),...S.matches.map(m=>m.date),S.draft.date])].filter(d=>{const ms=S.matches.filter(m=>m.date===d);if(d>today()&&d!==S.draft.date&&!hasA(d))return false;return d===S.draft.date||!preSince(d)&&(hasA(d)||!ms.length||ms.some(m=>!sk.has(m.id)))}).sort();
- const emptyCol=d=>!hasA(d)&&d!==S.draft.date&&!S.matches.some(m=>m.date===d);
+ const sm=S.matches.filter(savedM),dates=[...new Set(sm.map(m=>m.date))].filter(d=>!preSince(d)&&(hasA(d)||sm.some(m=>m.date===d&&!sk.has(m.id)))).sort();
  const st=pstats(),td=today();
  const lastD=[...dates].reverse().find(d=>d<=td&&S.att[d]&&Object.keys(S.att[d]).length);
  let mem=S.players.filter(p=>p.type==='member');
  if(hideInactive&&lastD)mem=mem.filter(p=>!['휴면','부상','군대'].includes(S.att[lastD][p.name]));
- const oppOf=d=>S.matches.filter(m=>m.date===d).map(m=>m.opp).join('·')||(d===S.draft.date?'다음 경기':'');
+ const oppOf=d=>sm.filter(m=>m.date===d).map(m=>m.opp).join('·');
  const cls=v=>v==='O'?'O':v==='X'?'X':v?'S':'';
  return `<section class="band">
   <div class="row sp"><h2>출석</h2><label class="row small" style="cursor:pointer"><input type="checkbox" data-a="hideIn" ${hideInactive?'checked':''} style="width:20px;min-height:20px"> 휴면·부상·군대 숨기기</label></div>
   ${(()=>{const mm=attMismatch();return mm.length?`<div class="warn edit-only row sp"><span>스쿼드와 출석이 다른 날짜: ${mm.map(d=>esc(fds(d))).join(', ')}</span><button class="btn" data-a="syncAll">스쿼드에 맞추기</button></div>`:''})()}
-  <div class="scroll"><table class="att"><thead><tr><th>이름</th>${dates.map(d=>`<th>${esc(fds(d))}<small>${esc(oppOf(d))}</small>${emptyCol(d)?`<button class="xcol edit-only" data-a="rmDate" data-d="${esc(d)}" aria-label="${esc(fds(d))} 빈 열 지우기">지우기</button>`:''}</th>`).join('')}<th class="num">O</th><th class="num">출석률</th></tr></thead><tbody>
+  <div class="scroll"><table class="att"><thead><tr><th>이름</th>${dates.map(d=>`<th>${esc(fds(d))}<small>${esc(oppOf(d))}</small></th>`).join('')}<th class="num">O</th><th class="num">출석률</th></tr></thead><tbody>
   ${mem.map(p=>{const s=st[p.name];const r=s.O+s.X?Math.round(s.O/(s.O+s.X)*100)+'%':'-';return `<tr><td>${esc(p.name)}</td>${dates.map(d=>{const v=(S.att[d]||{})[p.name]||'';return `<td><button class="cell ${cls(v)}" data-a="cyc" data-d="${d}" data-n="${esc(p.name)}" aria-label="${esc(p.name)} ${esc(fds(d))} ${esc(v||'미기록')}">${esc(v)}</button></td>`}).join('')}<td class="num">${s.O}</td><td class="num">${r}</td></tr>`}).join('')}
   </tbody><tfoot><tr><td>참석 인원</td>${dates.map(d=>`<td>${Object.values(S.att[d]||{}).filter(v=>v==='O').length}</td>`).join('')}<td></td><td></td></tr></tfoot></table></div>
   <div class="fields edit-only" style="margin-top:18px;max-width:640px">
-   <label>날짜 추가<span class="row" style="flex-wrap:nowrap"><input type="date" id="a_date"><button class="btn" data-a="addDate">추가</button></span></label>
    <label>멤버 추가<span class="row" style="flex-wrap:nowrap"><input id="a_name" placeholder="이름"><button class="btn" data-a="addMem">추가</button></span></label>
   </div>
-  <p class="mute small foot">출석은 스쿼드 기준이에요. 스쿼드 메이커에서 "경기 기록에 저장"을 누르면 그 날짜가 자동으로 채워져요 (뛴 사람 O, 나머지 X). 지난번에 휴면·부상·군대였던 사람은 X 대신 그 상태가 이어져요. 운영진은 칸을 눌러 언제든 직접 바꿀 수 있어요. 출석률은 O ÷ (O+X)라서 휴면·부상·군대는 빠져요. ${esc(fd(S.draft.date))} 열은 스쿼드 메이커의 참석자 명단과 같은 데이터예요.</p>
+  <p class="mute small foot">경기 기록에 저장한 경기만 나와요. 스쿼드 메이커에서 "경기 기록에 저장"을 누르면 그 날짜가 자동으로 채워져요 (뛴 사람 O, 나머지 X). 지난번에 휴면·부상·군대였던 사람은 X 대신 그 상태가 이어져요. 운영진은 칸을 눌러 언제든 직접 바꿀 수 있어요. 출석률은 O ÷ (O+X)라서 휴면·부상·군대는 빠져요.</p>
  </section>`;
 }
 
@@ -1682,12 +1681,14 @@ function vVideos(){
 const VIEWS={home:vHome,matches:vMatches,attendance:vAtt,squad:vSquad,players:vPlayers,data:vData};
 if(YT){VIEWS.videos=vVideos;const a=document.createElement('a');a.href='#videos';a.textContent='영상';const mt=document.querySelector('.tabs a[href="#matches"]');if(mt)mt.after(a);loadVids()}
 if(TACT){VIEWS.tactics=vTac;const a=document.createElement('a');a.href='#tactics';a.textContent='전술(임시)';const sq=document.querySelector('.tabs a[href="#squad"]');if(sq)sq.after(a)}
+/* 운영진인지. 코드가 저장된 기기는 시트를 불러오기 전에도 운영진으로 봐서 데이터 탭이 깜빡이지 않게 함 */
+const staffView=()=>canEdit||(!!KEY&&REV===null);
 function render(){
  closeMenu();
- const h=(location.hash||'#home').slice(1),v=VIEWS[h]?h:'home';
+ const staff=staffView();let h=(location.hash||'#home').slice(1);if(h==='data'&&!staff){history.replaceState(null,'','#home');h='home'}const v=VIEWS[h]?h:'home';document.body.classList.toggle('guest',!staff);
  document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'));
  
- document.body.classList.toggle('ro',!canEdit);$('#view').innerHTML=VIEWS[v]();
+ document.body.classList.toggle('ro',!canEdit);$('#view').innerHTML=VIEWS[v]()+(v==='home'&&!staff?`<p class="vfoot"><button data-a="theme" id="themeBtn">${isDark()?'라이트 모드':'나이트 모드'}</button></p>`:'');
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 function commit(){queueSave();render()}
@@ -1738,10 +1739,8 @@ const A={
  unackAll:()=>{S.draft.ack=[];commit();toast('숨긴 항목을 모두 다시 보이게 했어요')},
  ackI:t=>{const k=t.dataset.k,D=S.draft,s=new Set(D.ack||[]);s.has(k)?s.delete(k):s.add(k);D.ack=[...s];commit()},
  skipM:t=>{const id=t.dataset.id,D=S.draft,sk=new Set(D.skip||[]);sk.has(id)?sk.delete(id):sk.add(id);D.skip=[...sk];commit();toast(sk.has(id)?'출석표와 기록 점검에서 뺐어요 (기록은 그대로)':'출석표와 기록 점검에 다시 넣었어요')},
- rmDate:t=>{const d=t.dataset.d;if(S.att[d]&&Object.keys(S.att[d]).length)return toast('기록이 있는 날짜는 지울 수 없어요');delete S.att[d];commit();toast(`${fds(d)} 빈 열을 지웠어요`)},
  syncAll:()=>{const mm=attMismatch();let c=0;mm.forEach(d=>c+=syncAtt(d,true));commit();toast(`${mm.map(fds).join(', ')} 출석을 스쿼드에 맞췄어요 (${c}칸)`)},
  hideIn:t=>{hideInactive=t.checked;render()},
- addDate:()=>{const d=$('#a_date').value;if(!d){toast('날짜를 골라 주세요');return}ensureDate(d);commit()},
  addMem:()=>{const n=$('#a_name').value.trim();if(!n)return;if(P(n)){toast('이미 있는 이름이에요');return}S.players.push({name:n,type:'member',pos:'',memo:''});commit()},
  rmAtt:t=>{const n=t.dataset.n,D=S.draft;if(D.mercs.includes(n))D.mercs=D.mercs.filter(x=>x!==n);else{ensureDate(D.date)[n]='X'}D.sample=false;commit()},
  newMerc:()=>{const n=$('#newMerc').value.trim();if(!n)return;const isNew=!P(n);if(isNew)S.players.push({name:n,type:'merc',pos:'',subs:[],memo:''});else if(!isMerc(n)){ensureDate(S.draft.date)[n]='O';commit();return}if(!S.draft.mercs.includes(n))S.draft.mercs.push(n);S.draft.sample=false;commit();if(isNew)A.editP({dataset:{n,sq:'1'}})},
@@ -2138,7 +2137,7 @@ document.addEventListener('pointerup',dragEnd);document.addEventListener('pointe
 window.addEventListener('click',e=>{if(tDragJust){tDragJust=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('click',e=>{const svg=e.target.closest&&e.target.closest('#patSvg.ed');if(svg&&!e.target.closest('[data-a]'))patClick(e,svg)});
 
-const EDIT_ACTS=new Set('addS schP schGo toMatch toMatchGo ruleP ruleQ ruleClr editM delM delY saveM editT saveT cyc setAtt syncAll skipM rmDate ackI ackAll unackAll addDate addMem rmAtt newMerc auto shuffle undo clearL dutyFill mercMin pick choose clearSlot addHalf toMatch editP saveP delP delPY posTog imp patchY loadL rDel'.split(' '));
+const EDIT_ACTS=new Set('addS schP schGo toMatch toMatchGo ruleP ruleQ ruleClr editM delM delY saveM editT saveT cyc setAtt syncAll skipM ackI ackAll unackAll addMem rmAtt newMerc auto shuffle undo clearL dutyFill mercMin pick choose clearSlot addHalf toMatch editP saveP delP delPY posTog imp patchY loadL rDel'.split(' '));
 const roMsg=()=>toast(API&&REV==null?'시트에서 불러온 뒤에 고칠 수 있어요':'보기 전용이에요 — 운영진 코드를 넣으면 고칠 수 있어요');
 document.addEventListener('click',e=>{if(!e.target.closest('#cm,[data-a=cyc]'))closeMenu();const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;if(!canEdit&&EDIT_ACTS.has(t.dataset.a)){e.preventDefault();return roMsg()}const f=A[t.dataset.a];if(f){e.preventDefault();f(t,e)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn'){A.hideIn(t);return}if(t.dataset.a==='showAck'){showAck=t.checked;render();return}if(t.dataset.v==='prevSel'){prevPick=t.value;render();return}const f=t.dataset.f;if(!f)return;if(!canEdit){roMsg();render();return}if(f==='since'){S.draft.since=t.value||'';commit();return}const D=S.draft;
@@ -2154,7 +2153,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='hideIn
  const map={d_date:'date',d_time:'time',d_venue:'venue',d_opp:'opp',d_kit:'kit',d_gk:'gk',d_water:'water'};
  if(map[f]){D[map[f]]=t.value.trim();if(f==='d_date'){D.sample=false;D.rules={};const m=S.matches.find(m=>m.date===D.date&&!played(m));if(m)['time','venue','opp'].forEach(k=>{if(m[k])D[k]=m[k]})}if(f==='d_gk'){snap();autoAssign()}commit()}});
 
-const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
 function applyTheme(){const t=lsGet(THK);if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;const dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches,b=$('#themeBtn');if(b)b.textContent=dark?'라이트 모드':'나이트 모드'}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 $('#tname').textContent=TEAM.name;document.title=TEAM.title||TEAM.name+' 매니저';
