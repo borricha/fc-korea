@@ -53,7 +53,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}:where(html.pv) :is(input,select,textarea){font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=6abec9e429"></script>
+<script src="config.js?v=5409e93f9d"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -369,7 +369,8 @@ td.name,td.type,td.pos{white-space:nowrap}
 .mph{box-sizing:content-box;flex:none;border:10px solid #0b0d10;border-radius:40px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px #3a4048,0 24px 70px rgba(0,0,0,.5)}.mph iframe{display:block;width:100%;height:100%;border:0}
 html.pv{scrollbar-width:none}html.pv::-webkit-scrollbar{display:none}
 /* 탭을 쓸어 넘길 때 옆에 붙어 따라오는 다음 화면 */
-main.tbg{position:fixed;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none;background:var(--bg);z-index:5;will-change:transform}
+main.tbg{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;overflow:hidden;pointer-events:none;background:var(--bg);z-index:5}
+@media(max-width:600px) and (pointer:coarse){#view,main.tbg{will-change:transform}}
 /* ---- 앱처럼 열었을 때 ---- */
 .app .top{padding-top:env(safe-area-inset-top)}.app body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .app body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--head);z-index:44}
@@ -823,7 +824,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='6abec9e429';let VERNEW='',verAt=0;
+const VER='5409e93f9d';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -1106,20 +1107,22 @@ let sqQ=null; // 스쿼드: 크게 보는 쿼터 (null이면 4쿼터 전체)
  * 더 있다는 표시는 표 위의 얇은 막대로 하고, 한 번도 안 밀어 본 사람에게만 표가 살짝 움직였다 돌아옴 */
 const hsPos={},HSK=ID+'-swiped';let bandNow=0;
 const snaps=a=>a.map(x=>`<i class="sn" style="left:${x}px"></i>`).join('');
-function hsFit(root){(root||document).querySelectorAll('.hs').forEach(h=>{const n1=h.querySelector('th.numS');if(n1)h.style.setProperty('--n1',n1.offsetWidth+'px');h.classList.remove('tight');if(h.classList.contains('fr')&&h.scrollWidth-h.clientWidth>1&&h.scrollWidth-h.clientWidth<=60){h.classList.add('tight');if(h.scrollWidth-h.clientWidth>1)h.classList.remove('tight')}const k=h.dataset.k,max=h.scrollWidth-h.clientWidth,bar=h.previousElementSibling,th=bar&&bar.firstElementChild;
+function hsFit(root,now){root.querySelectorAll('.hs').forEach(h=>{const n1=h.querySelector('th.numS');if(n1)h.style.setProperty('--n1',n1.offsetWidth+'px');h.classList.remove('tight');if(h.classList.contains('fr')&&h.scrollWidth-h.clientWidth>1&&h.scrollWidth-h.clientWidth<=60){h.classList.add('tight');if(h.scrollWidth-h.clientWidth>1)h.classList.remove('tight')}const k=h.dataset.k,max=h.scrollWidth-h.clientWidth,bar=h.previousElementSibling,th=bar&&bar.firstElementChild;
  if(max<2){bar.hidden=true;return}
  const upd=()=>{const x=h.scrollLeft,m=h.scrollWidth-h.clientWidth;th.style.width=h.clientWidth/h.scrollWidth*100+'%';th.style.left=x/h.scrollWidth*100+'%';h.classList.toggle('ml',x>2);h.classList.toggle('mr',x<m-2)};
  h.scrollLeft=hsPos[k]??(h.dataset.end?max:0);upd();
  let me=false;h.addEventListener('touchstart',()=>{me=true},{passive:true});h.addEventListener('wheel',()=>{me=true},{passive:true});
  h.addEventListener('scroll',()=>{hsPos[k]=h.scrollLeft>=h.scrollWidth-h.clientWidth-2&&h.dataset.end?undefined:h.scrollLeft;upd();if(me)lsSet(HSK,'1')},{passive:true});
- if(!root&&PH.matches&&!lsGet(HSK)&&!hsFit[k]){hsFit[k]=1;h.classList.add(h.dataset.end?'nud2':'nud')}})}
-window.addEventListener('resize',()=>{if(/^#(attendance|players)$/.test(location.hash)&&Math.abs(bandW()-bandNow)>1)render()});
+ if(now&&PH.matches&&!lsGet(HSK)&&!hsFit[k]){hsFit[k]=1;h.classList.add(h.dataset.end?'nud2':'nud')}})}
+window.addEventListener('resize',()=>{if(/^#(attendance|players)$/.test(location.hash)&&Math.abs(bandW()-bandNow)>1)render();else if(Math.abs(innerWidth-tbW)>1){tbW=innerWidth;tbStale()}});let tbW=innerWidth;
 // 옆으로 쓸어 넘기기 (data-swipe가 있는 곳). 화면 왼쪽 끝은 아이폰 뒤로 가기와 겹쳐서 뺌
 let sw0=null;
 document.addEventListener('touchstart',e=>{const b=e.touches.length===1&&e.target.closest&&e.target.closest('[data-swipe]'),t=e.touches[0];sw0=b&&t.clientX>24?{k:b.dataset.swipe,x:t.clientX,y:t.clientY}:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!sw0)return;const t=e.changedTouches[0],dx=t.clientX-sw0.x,dy=t.clientY-sw0.y,k=sw0.k;sw0=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.8)return;const d=dx<0?1:-1;
  if(k==='sq'&&sqQ!==null){const n=Math.min(3,Math.max(0,sqQ+d));if(n!==sqQ){sqQ=n;render()}}},{passive:true});
-/* 폰: 화면을 옆으로 쓸면 앞뒤 탭으로. 다음 화면을 옆에 미리 그려 두고 두 화면이 손가락을 따라 같이 움직임.
+/* 폰: 화면을 옆으로 쓸면 앞뒤 탭으로. 두 화면이 손가락을 따라 같이 움직임.
+   끊기지 않게 앞뒤 탭은 한가할 때 화면 밖에 미리 만들어 두고(tbPrep), 다 넘어가면 다시 그리지 않고 그 화면을 그대로 씀(tbTake).
+   데이터가 바뀌어 render()가 돌면 미리 만든 화면은 버리고 다시 만듦.
    옆으로 밀리는 표(선수·출석 등) 위에서는 표가 먼저 움직이고, 처음부터 그쪽 끝에 닿아 있을 때만 탭이 따라옴.
    입력 중이거나 창이 열려 있거나 화면을 확대했을 때, 쿼터를 크게 볼 때와 전술판 위에서는 안 넘어감 */
 let tb0=null,hsAt=0,hsT=null,typed=false,tbEnd=null;
@@ -1134,21 +1137,34 @@ document.addEventListener('touchmove',e=>{const b=tb0;if(!b)return;const t=e.tou
  if(!b.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)*.7){tb0=null;return}if(Math.abs(dx)<(b.sc?14:9))return;if(Math.abs(dx)<Math.abs(dy)*1.6||(dx<0?!b.R:!b.L)||!e.cancelable){tb0=null;return}tbStart(b,dx<0?1:-1);b.x0=t.clientX}
  e.preventDefault();const dt=e.timeStamp-b.pt;if(dt>0){b.vx=b.vx*.4+(t.clientX-b.px)/dt*.6;b.px=t.clientX;b.pt=e.timeStamp}
  let d=t.clientX-b.x0;if(b.dir>0?d>0:d<0)d*=.15;else if(!b.to)d=Math.sign(d)*Math.min(70,Math.abs(d)*.3);b.dx=d;tbMove(b,d)},{passive:false});
-const tbMove=(b,d,ms)=>{const z=ms?`transform ${ms}ms cubic-bezier(.2,.75,.25,1)`:'none';[[b.v,d],[b.g,d+b.dir*(b.W+14)]].forEach(([el,x])=>{if(!el)return;el.style.transition=z;el.style.transform=`translate3d(${x}px,0,0)`})};
+const tbMove=(b,d,z)=>[[b.v,d,0],[b.g,d+b.dir*(b.W+14),b.oy]].forEach(([el,x,y])=>{if(!el)return;el.style.transition=z||'none';el.style.transform=`translate3d(${x}px,${y}px,0)`});
+const tbs=new Map();let tbT=0; // 탭 주소 → 화면 밖에 미리 만들어 둔 화면
+const tbNav=()=>{const T=[...document.querySelectorAll('.tabs a')].filter(a=>a.offsetParent),i=T.findIndex(a=>a.hasAttribute('aria-current'));return{T,i}};
+// 미리 만든 화면에서는 id를 잠시 떼어 둠 (지금 화면의 것과 겹치지 않게). 화살표 모양(marker)은 그대로
+const tbPark=g=>{g.querySelectorAll('[id]:not(marker)').forEach(e=>{e.dataset.tid=e.id;e.removeAttribute('id')});g.removeAttribute('id');g.className='tbg';g.inert=true;g.setAttribute('aria-hidden','true');g.style.cssText='transform:translate3d(200vw,0,0)'};
+const tbWake=g=>{g.querySelectorAll('[data-tid]').forEach(e=>{e.id=e.dataset.tid;delete e.dataset.tid});g.className='';g.inert=false;g.removeAttribute('aria-hidden');g.style.cssText='';g.id='view'};
+function tbMake(h){let g=tbs.get(h);if(g)return g;g=document.createElement('main');try{g.innerHTML=viewHtml(h.slice(1))}catch(e){return null}tbPark(g);$('#view').after(g);hsFit(g);tbs.set(h,g);return g}
+function tbDrop(){clearTimeout(tbT);tbs.forEach(g=>g.remove());tbs.clear()}
+const tbStale=()=>{if(!(tb0&&tb0.on)&&!tbEnd){tbDrop();tbPrep(250)}}; // 지금 화면은 그대로인데 옆 화면만 바뀌었을 때
+function tbPrep(ms){clearTimeout(tbT);if(!PH.matches||!navigator.maxTouchPoints)return;tbT=setTimeout(()=>{if(tb0||tbEnd||document.hidden)return tbPrep(300);const{T,i}=tbNav(),H=i<0?[]:[T[i+1],T[i-1]].filter(Boolean).map(a=>a.getAttribute('href'));
+ tbs.forEach((g,h)=>{if(!H.includes(h)){g.remove();tbs.delete(h)}});const h=H.find(h=>!tbs.has(h));if(h&&tbMake(h))tbPrep(120)},ms)}
 function tbStart(b,dir){
- const v=$('#view'),T=[...document.querySelectorAll('.tabs a')].filter(a=>a.offsetParent),i=T.findIndex(a=>a.hasAttribute('aria-current'));
- Object.assign(b,{on:true,dir,v,to:i<0?null:T[i+dir]||null,from:T[i],W:innerWidth,g:null});v.style.willChange='transform';if(!b.to)return;
+ const v=$('#view'),{T,i}=tbNav();
+ Object.assign(b,{on:true,dir,v,to:i<0?null:T[i+dir]||null,from:T[i],W:innerWidth,g:null,oy:0});if(!b.to)return;
  // 위쪽 팀 이름 줄이 화면 밖이면 다음 화면도 그만큼 올려서 시작 (넘어간 뒤 위아래로 안 튐)
- const pad=parseFloat(getComputedStyle(document.querySelector('.top')).paddingTop)||0,top=v.getBoundingClientRect().top;b.sy=Math.min(scrollY,Math.max(0,top+scrollY-pad));
- const g=document.createElement('main');g.className='tbg';g.setAttribute('aria-hidden','true');g.style.top=Math.max(pad,top)+'px';try{g.innerHTML=viewHtml(b.to.getAttribute('href').slice(1))}catch(e){}
- g.style.transform=`translate3d(${dir*(b.W+14)}px,0,0)`;document.body.append(g);b.g=g;hsFit(g)}
-function tbClear(b){Object.assign(b.v.style,{transition:'',transform:'',willChange:'',pointerEvents:''});if(b.g)b.g.remove()}
-function tbSettle(b,x,ms,done){let t=0;b.v.style.pointerEvents='none';tbEnd=()=>{clearTimeout(t);tbEnd=null;tbClear(b);done&&done()};if(noMo.matches)return tbEnd();requestAnimationFrame(()=>{if(tbEnd){tbMove(b,x,ms);t=setTimeout(()=>tbEnd&&tbEnd(),ms+20)}})}
-function tbBack(b){tbSettle(b,0,Math.min(260,120+Math.abs(b.dx)*.7))}
+ const pad=parseFloat(getComputedStyle(document.querySelector('.top')).paddingTop)||0,top=v.getBoundingClientRect().top;b.sy=Math.min(scrollY,Math.max(0,top+scrollY-pad));b.oy=Math.max(pad,top);
+ b.g=tbMake(b.to.getAttribute('href'))}
+// 다 넘어간 화면을 지금 화면으로, 있던 화면은 되돌아갈 때 쓰게 옆으로
+function tbTake(b){const h=b.to.getAttribute('href'),f=b.from.getAttribute('href'),g=b.g,v=b.v;closeMenu();typed=false;tbs.delete(h);tbPark(v);tbWake(g);const o=tbs.get(f);if(o)o.remove();tbs.set(f,v);
+ g.style.minHeight=b.sy>0?innerHeight+'px':'';history.pushState(null,'',h);scrollTo(0,b.sy);tbPrep(250)}
+function tbClear(b){Object.assign(b.v.style,{transition:'',transform:'',pointerEvents:''});if(b.g)Object.assign(b.g.style,{transition:'',transform:'translate3d(200vw,0,0)'})}
+// 손을 놓은 속도(px/ms)를 이어받아 서서히 멈춤
+function tbSettle(b,x,v,done){let t=0;b.v.style.pointerEvents='none';const far=Math.abs(x-b.dx),ms=Math.round(Math.max(230,Math.min(380,far/Math.max(v,.95)))),k=Math.max(.9,Math.min(3.2,v*ms/Math.max(far,1)));
+ tbEnd=()=>{clearTimeout(t);tbEnd=null;tbClear(b);done&&done()};if(noMo.matches||far<1)return tbEnd();b.v.getBoundingClientRect();tbMove(b,x,`transform ${ms}ms cubic-bezier(.22,${Math.min(1,.22*k).toFixed(2)},.24,1)`);t=setTimeout(()=>tbEnd&&tbEnd(),ms+30)}
+function tbBack(b){tbSettle(b,0,.9)}
 function tbUp(e){const b=tb0;tb0=null;if(!b||!b.on)return;const d=b.dx*-b.dir,v=e.timeStamp-b.pt>90?0:b.vx*-b.dir; // d, v: 넘기는 방향으로 간 거리와 속도
- if(!b.to||e.type==='touchcancel'||!(d>b.W*(b.sc?.38:.3)&&v>-.2||v>.35&&d>(b.sc?60:24)))return tbBack(b);
- const h=b.to.getAttribute('href');b.from.removeAttribute('aria-current');b.to.setAttribute('aria-current','page');tabIn();
- tbSettle(b,-b.dir*(b.W+14),Math.round(Math.max(150,Math.min(300,(b.W-d)/Math.max(v,1.1)))),()=>{history.pushState(null,'',h);const w=$('#view');w.style.minHeight=b.sy>0?innerHeight+'px':'';render();scrollTo(0,b.sy)})}
+ if(!b.g||e.type==='touchcancel'||!(d>b.W*(b.sc?.38:.3)&&v>-.2||v>.35&&d>(b.sc?60:24)))return tbBack(b);
+ b.from.removeAttribute('aria-current');b.to.setAttribute('aria-current','page');tabIn();tbSettle(b,-b.dir*(b.W+14),v,()=>tbTake(b))}
 document.addEventListener('touchend',tbUp,{passive:true});document.addEventListener('touchcancel',tbUp,{passive:true});
 
 /* ---------- 미니 스쿼드 ---------- */
@@ -1823,7 +1839,7 @@ function videoMap(){
  Object.values(out).forEach(g=>g.sort((a,b)=>a.ord-b.ord||a.t.localeCompare(b.t)));
  videoMap.k=key;videoMap.c=out;return out}
 function mergeVids(){if(!VSTAT&&!VSHEET)return;const seen=new Set(),out=[];[...(VSHEET||[]),...(VSTAT||[])].forEach(v=>{if(v&&v.id&&!seen.has(v.id)){seen.add(v.id);out.push(v)}});VIDS=out;videoMap.k=null}
-const vRerender=()=>{if(['videos','matches'].includes((location.hash||'').slice(1)))render()};
+const vRerender=()=>{if(['videos','matches'].includes((location.hash||'').slice(1)))render();else tbStale()};
 async function loadVids(){
  if(!YT)return;
  for(const u of[YT.src,'videos.json'].filter(Boolean)){
@@ -1876,11 +1892,11 @@ async function mobClose(){
 const staffView=()=>canEdit||(!!KEY&&REV===null&&!asGuest);
 const viewHtml=v=>VIEWS[v]()+(v==='home'&&!staffView()?`<p class="vfoot"><button data-a="theme" id="themeBtn">${isDark()?'라이트 모드':'나이트 모드'}</button></p>`:'');
 function render(){
- closeMenu();typed=false;
+ if(tbEnd)tbEnd();if(tb0&&tb0.on)tbClear(tb0);tb0=null;tbDrop();closeMenu();typed=false;
  const staff=staffView();let h=(location.hash||'#home').slice(1);if((h==='data'||h==='tactics')&&!staff){history.replaceState(null,'','#home');h='home'}const v=VIEWS[h]?h:'home';document.body.classList.toggle('guest',!staff);
  document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'));tabIn();
  
- document.body.classList.toggle('ro',!canEdit);$('#view').innerHTML=viewHtml(v);hsFit();
+ document.body.classList.toggle('ro',!canEdit);$('#view').innerHTML=viewHtml(v);hsFit($('#view'),1);tbPrep(350);
 }
 window.addEventListener('hashchange',()=>{$('#view').style.minHeight='';render();window.scrollTo(0,0)});
 function commit(){queueSave();render()}
