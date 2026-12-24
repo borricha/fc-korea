@@ -47,7 +47,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}:where(html.pv) :is(input,select,textarea){font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=4687bd8207"></script>
+<script src="config.js?v=bd3a2bb545"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -139,7 +139,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .yv span{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px}
 .vgame{padding:14px 0;border-top:1px solid var(--line)}p+.vgame{border-top:0;padding-top:6px}
 .vhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px}
-.ga{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;line-height:1.5}.ga dt{font-weight:700}.ga dd{margin:0}.ga.qt{margin-top:10px;font-size:12.5px}.one .detail td,.one.m .detail td:last-child{text-align:start}.vin .minis{margin-top:0}
+.ga{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;line-height:1.5}.ga dt{font-weight:700}.ga dd{margin:0}.rh{display:grid;grid-template-columns:max-content 1fr;gap:9px 14px;margin:12px 0 0;font-size:14px;line-height:1.5}.rh dt{font-weight:700}.rh dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}.hq{display:flex;align-items:center;gap:7px}.qm{position:relative;width:22px;height:22px;flex:none;padding:0;border:0;border-radius:50%;background:var(--weak);color:var(--mute);font-size:13px;font-weight:700;line-height:22px;cursor:pointer}.qm::after{content:'';position:absolute;inset:-9px}.ga.qt{margin-top:10px;font-size:12.5px}.one .detail td,.one.m .detail td:last-child{text-align:start}.vin .minis{margin-top:0}
 .vin{margin-top:14px}.vin>b{display:block;margin-bottom:8px}
 @media(max-width:600px){.yvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tagx{font-size:11px;font-weight:500;border-radius:5px;padding:1px 6px;background:var(--card);color:var(--mute);margin-left:6px;white-space:nowrap}
@@ -796,7 +796,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='4687bd8207';let VERNEW='',verAt=0;
+const VER='bd3a2bb545';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -1123,8 +1123,7 @@ function vSquad(){
   ${sortN.map(n=>{const a=q[n]||[0,0,0,0],t=sum(a),tg=n===D.gk?4:D.quota?.[n];const pv=prev.q[n];const pri=pv!=null&&pv<3;const bad=n!==D.gk&&((isMerc(n)&&t<2.5)||(pri&&t<3)||t===0);
    return `<tr><td>${esc(n)}${n===D.gk?'<span class="tag">GK</span>':''}${isMerc(n)?'<span class="tag m">용병</span>':''}${pri?'<span class="tag">우선</span>':''}</td><td class="num">${pv!=null?fq(pv):'-'}</td><td class="num">${tg!=null?fq(tg):'-'}</td>${a.map(v=>`<td class="q">${v?fq(v):'<span class="mute">·</span>'}</td>`).join('')}<td class="num ${bad?'bad':''}"><b>${fq(t)}</b></td></tr>`}).join('')}
   </tbody></table></div>
-  <p class="mute small view-only">필드 10자리 × 4쿼터를 참석자끼리 나눠요. 용병은 정해 둔 최소 쿼터만큼, 남는 시간은 지난 경기에 적게 뛴 회원부터 뛰어요.</p>
-  <p class="mute small edit-only">자동 배치 규칙: 10자리 × 4쿼터 = 40자리를 나눠요. 참석자 이름을 눌러 쿼터마다 '꼭 뜀'·'쉼'을 정한 사람은 그걸 먼저 지키고(예: 늦게 오면 1Q 쉼), 남는 자리를 아래처럼 나눠요. 용병은 정한 최소 쿼터만큼만 주고 남는 시간은 회원에게 먼저 줘요(지난 경기 3쿼터 미만 → 시즌 평균 출전이 적은 순). 회원이 모두 4쿼터를 채우면 그때 용병에게 더 주고, 사람이 많아 최소를 못 채우면 모두 똑같이 나누되 용병이 회원보다 많이 뛰지 않게 해요. '반쿼터 없이'를 켜면 모두 2·3·4쿼터처럼 딱 나눠떨어지게 주고(용병 최소 2.5는 3으로), 끄면 반쿼터는 두 명이 한 자리를 나눠 뛰고, 반쿼터 짝은 가급적 1쿼터를 빼고 2~4쿼터에 넣어요. 포지션은 등록한 1~5순위 포지션을 순서대로 우선해서 맞추고(미등록이면 지난 스쿼드 기록), 여러 조합 중 포지션이 가장 잘 맞는 걸 골라요.${DUTY?' 촬영은 4쿼터 모두, 레프리는 2·4쿼터에 쉬는 사람으로 같이 넣어요(촬영은 운영진 먼저).':''} 자리를 누르면 직접 바꿀 수 있어요.</p></div>`;
+  <p class="mute small view-only">필드 10자리 × 4쿼터를 참석자끼리 나눠요. 용병은 정해 둔 최소 쿼터만큼, 남는 시간은 지난 경기에 적게 뛴 회원부터 뛰어요.</p></div>`;
  // 일반회원: 스쿼드를 맨 위에, 경기 정보와 이미지·텍스트 버튼은 맨 아래에
  if(!canEdit){const none=D.lineup.every(Qr=>Qr.s.every(x=>!x.length)),when=fd(D.date)+(D.time?' '+D.time:''),sub=[D.venue,D.opp&&'vs '+D.opp,D.kit].filter(Boolean);
   return `<section class="band sqg">
@@ -1135,7 +1134,7 @@ function vSquad(){
   <div class="sec"><h3>경기 정보</h3><dl class="ga">${[['일시',when],['구장',D.venue],['상대',D.opp],['유니폼',D.kit],['골키퍼',D.gk],['물 담당',DUTY&&D.water]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${none?'':'<div class="tools sqv"><button class="btn" data-a="img">이미지 만들기</button><button class="btn" data-a="kakao">카톡 텍스트 복사</button></div>'}</div>
  </section>`}
  return `<section class="band sqs">
-  <div class="row sp"><h2>스쿼드</h2><span class="mute small edit-only">${prev.m?`지난 경기 기준: ${esc(fd(prev.m.date))} vs ${esc(prev.m.opp)}`:''}</span></div>
+  <div class="row sp"><div class="hq"><h2>스쿼드</h2><button class="qm" data-a="ruleHelp" aria-label="자동 배치 규칙 보기">?</button></div><span class="mute small edit-only">${prev.m?`지난 경기 기준: ${esc(fd(prev.m.date))} vs ${esc(prev.m.opp)}`:''}</span></div>
   <div class="fields sqf ${DUTY?'f7':''}">
    <label>날짜<input type="date" data-f="d_date" ${dis} value="${esc(D.date)}"></label>
    <label>시간<input data-f="d_time" ${dis} value="${esc(D.time)}" placeholder="18-20"></label>
@@ -1898,6 +1897,16 @@ const A={
  // 경기 기록에 저장: 먼저 확인을 받고, 저장한 뒤 스쿼드를 비우고 날짜를 1주일 뒤로
  toMatch:()=>openSheet(`<h3>경기 기록에 저장할까요?</h3>${saveNote()}
    <div class="row" style="margin-top:14px"><button class="btn pri" data-a="toMatchGo">저장하고 초기화</button><button class="btn" data-a="close">취소</button></div>`,false,true),
+ ruleHelp:()=>openSheet(`<h3>자동 배치 규칙</h3><dl class="rh">${[
+   ['먼저',"이름을 눌러 정한 '꼭 뜀'과 '쉼'부터 지켜요."],
+   ['회원','지난 경기에 3쿼터를 못 뛴 사람, 시즌 평균이 적은 사람 순으로 더 뛰어요.'],
+   ['용병','정한 최소 쿼터만큼 뛰어요. 회원이 모두 4쿼터를 채우면 더 뛰어요.'],
+   ['인원','사람이 많으면 모두 똑같이 나눠요. 용병이 회원보다 많이 뛰지 않아요.'],
+   ['반쿼터',"둘이 한 자리를 나눠 뛰고, 되도록 2~4쿼터에 넣어요. '반쿼터 없이'를 켜면 안 써요."],
+   ['포지션','등록한 1~5순위 순서로 맞춰요. 없으면 지난 스쿼드를 따라요.'],
+   ...(DUTY?[['촬영','4쿼터 모두 쉬는 사람이 맡아요. 운영진이 먼저예요.'],['레프리','2쿼터와 4쿼터에 쉬는 사람이 맡아요.']]:[])
+  ].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="mute small" style="margin:14px 0 0">배치한 뒤 자리를 누르면 직접 바꿀 수 있어요.</p>
+  <div class="row" style="margin-top:14px"><button class="btn" data-a="close">닫기</button></div>`,false,true),
  askLater:()=>{lsSet(ASKK,`${S.draft.date}|${Date.now()+108e5}`);asked='';closeSheet()},
  toMatchGo:()=>{closeSheet();const D=S.draft;let m=S.matches.find(x=>x.date===D.date&&(!D.opp||!x.opp||x.opp===D.opp));const lu=JSON.parse(JSON.stringify(D.lineup));
   if(m)Object.assign(m,{lineup:lu,time:D.time||m.time,venue:D.venue||m.venue,opp:D.opp||m.opp});else S.matches.push({id:uid(),date:D.date,time:D.time,venue:D.venue,opp:D.opp,gf:null,ga:null,goals:{},assists:{},lineup:lu});
