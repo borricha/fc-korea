@@ -47,7 +47,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}:where(html.pv) :is(input,select,textarea){font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=b311abe2f4"></script>
+<script src="config.js?v=4687bd8207"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -333,7 +333,7 @@ td.name,td.type,td.pos{white-space:nowrap}
 .pl :is(td,th):is(.numS,.name){position:sticky;left:0;background:var(--bg);z-index:1}.pl :is(td,th).name{left:var(--n1,0px)}
 .hs.ml :is(.att :is(td,th):first-child,.pl .name){box-shadow:7px 0 7px -7px rgba(20,28,40,.28)}.hs.mr .att :is(td,th):nth-last-child(2){box-shadow:-7px 0 7px -7px rgba(20,28,40,.28)}
 @media(prefers-reduced-motion:no-preference){.hs.nud :is(td,th):not(.name,.numS){animation:nud 1.1s .5s ease-in-out}.hs.nud2 :is(td,th):not(:first-child,:last-child,:nth-last-child(2)){animation:nud2 1.1s .5s ease-in-out}}@keyframes nud{45%{transform:translateX(-30px)}}@keyframes nud2{45%{transform:translateX(30px)}}
-.sqi{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--mute)}.sqi b{color:var(--ink)}
+.sqi{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--mute)}.sqi b{color:var(--ink)}.sqi span{display:inline-block}
 .q4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px;margin-top:10px}.q4b{cursor:pointer;border-radius:10px;min-width:0}.q4b:active{opacity:.8}.q4b .mini{aspect-ratio:1/.8}.q4b p{margin:3px 2px 0;font-size:11px;line-height:1.35;color:var(--mute)}
 .qbar{display:flex;gap:8px;margin-top:10px}.qbar .qseg{display:flex;flex:1}.qbar .qseg button{flex:1;padding:0 4px;min-height:28px;font-size:13px}.qbar+.sqgrid,.qbar+.q4{margin-top:10px}.btn.wbtn:not(:disabled){background:var(--warnbg);color:var(--warn);font-weight:700}.wul{margin:0;padding-left:18px;line-height:1.6;font-size:14px}
 .sqa{margin:3px 0 0;font-size:13.5px;line-height:1.5;color:var(--mute)}.sqa b{color:var(--ink);margin-right:4px}
@@ -796,7 +796,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='b311abe2f4';let VERNEW='',verAt=0;
+const VER='4687bd8207';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -1129,7 +1129,7 @@ function vSquad(){
  if(!canEdit){const none=D.lineup.every(Qr=>Qr.s.every(x=>!x.length)),when=fd(D.date)+(D.time?' '+D.time:''),sub=[D.venue,D.opp&&'vs '+D.opp,D.kit].filter(Boolean);
   return `<section class="band sqg">
   <div class="row sp sqh"><h2>스쿼드</h2>${ph&&!none?qseg():''}</div>
-  <p class="sqi"><b>${esc(when)}</b>${sub.map(x=>` · ${esc(x)}`).join('')}</p>
+  <p class="sqi">${[`<b>${esc(when)}</b>`,...sub.map(esc)].map((x,i,a)=>`<span>${x}${i<a.length-1?' ·':''}</span>`).join(' ')}</p>
   ${att.length?`<p class="sqa"><b>참석 ${att.length}명</b> ${att.map(n=>esc(sn(n))).join(', ')}</p>`:''}
   ${none?'<p class="mute" style="margin:22px 0">아직 스쿼드가 나오지 않았어요.</p>':boards()+qTable()}
   <div class="sec"><h3>경기 정보</h3><dl class="ga">${[['일시',when],['구장',D.venue],['상대',D.opp],['유니폼',D.kit],['골키퍼',D.gk],['물 담당',DUTY&&D.water]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${none?'':'<div class="tools sqv"><button class="btn" data-a="img">이미지 만들기</button><button class="btn" data-a="kakao">카톡 텍스트 복사</button></div>'}</div>
@@ -1162,16 +1162,16 @@ function vSquad(){
 }
 const saveNote=()=>{const D=S.draft,nx=nextOf(D.date);return `<p style="margin:8px 0 0"><b>${esc(fd(D.date))}${D.opp?` vs ${esc(D.opp)}`:''}</b>${D.venue?` · ${esc(D.venue)}`:''} — 쿼터별 스쿼드와 출석(뛴 사람 O, 나머지 X)을 경기 기록에 넣어요.</p>
    <p style="margin:8px 0 0;color:var(--l)"><b>저장하면 스쿼드가 초기화돼요.</b> 자리 배치·용병·쿼터 규칙·담당이 비워지고, ${nx.opp?`다음 일정인 <b>${esc(fd(nx.date))} vs ${esc(nx.opp)}</b>로 넘어가요.`:`날짜는 <b>${esc(fd(nx.date))}</b>로 바뀌어요 (상대·구장·시간도 비워요).`}</p>`};
-/* 경기 시작 시간이 지났는데 스쿼드가 아직 경기 기록에 없으면 운영진에게 저장할지 물어봄.
-   나중에 → 경기가 끝날 때(이미 끝났으면 3시간 뒤) 다시. 시간이 비어 있으면 다음 날부터 */
+/* 경기가 끝났는데 스쿼드가 아직 경기 기록에 없으면 운영진에게 저장할지 물어봄.
+   나중에 → 3시간 뒤 다시. 끝나는 시간이 없으면 시작 2시간 뒤, 시간이 비어 있으면 다음 날부터 */
 const ASKK=(CFG.id||'fc-korea')+'-asksave';let asked='';
-function draftTime(){const D=S.draft,d=new Date(D.date+'T00:00:00').getTime();if(!d)return null;const x=/^\s*(\d{1,2})(?::(\d\d))?(?:\s*[-~–]\s*(\d{1,2})(?::(\d\d))?)?/.exec(D.time||'');if(!x)return[d+864e5,d+864e5];
- const at=(h,m)=>d+(+h*60+(+m||0))*6e4,a=at(x[1],x[2]);let b=x[3]?at(x[3],x[4]):a+72e5;if(b<=a)b+=b+432e5>a?432e5:864e5;return[a,b]}
+function draftEnd(){const D=S.draft,d=new Date(D.date+'T00:00:00').getTime();if(!d)return null;const x=/^\s*(\d{1,2})(?::(\d\d))?(?:\s*[-~–]\s*(\d{1,2})(?::(\d\d))?)?/.exec(D.time||'');if(!x)return d+864e5;
+ const at=(h,m)=>d+(+h*60+(+m||0))*6e4,a=at(x[1],x[2]);let b=x[3]?at(x[3],x[4]):a+72e5;if(b<=a)b+=b+432e5>a?432e5:864e5;return b}
 function askSave(){
  const D=S.draft;if(!canEdit||FRAMED||(API&&REV===null)||D.sample||asked===D.date||!$('#ov').hidden||!$('#mob').hidden||document.hidden||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||''))return;
  if(!D.lineup.some(Qr=>Qr.s.some(x=>x.length))||S.matches.some(m=>m.date===D.date&&m.lineup&&(!D.opp||!m.opp||m.opp===D.opp)))return;
- const t=draftTime(),n=Date.now(),z=String(lsGet(ASKK)||'').split('|');if(!t||n<t[0]||(z[0]===D.date&&n<+z[1]))return;
- asked=D.date;openSheet(`<h3>경기 기록에 저장할까요?</h3><p style="margin:8px 0 0">${n<t[1]?'경기 시작 시간이 지났어요. 뛰는 동안 스쿼드를 계속 보려면 나중에를 눌러 주세요. 경기가 끝나면 다시 물어봐요.':'경기가 끝났는데 스쿼드가 아직 경기 기록에 없어요.'}</p>${saveNote()}
+ const t=draftEnd(),n=Date.now(),z=String(lsGet(ASKK)||'').split('|');if(!t||n<t||(z[0]===D.date&&n<+z[1]))return;
+ asked=D.date;openSheet(`<h3>경기 기록에 저장할까요?</h3><p style="margin:8px 0 0">경기가 끝났는데 스쿼드가 아직 경기 기록에 없어요.</p>${saveNote()}
    <div class="row" style="margin-top:14px"><button class="btn pri" data-a="toMatchGo">저장하고 초기화</button><button class="btn" data-a="askLater">나중에</button></div>`,false,true)}
 setInterval(askSave,3e4);
 function ruleSheet(n){const r=ruleOf(n)||{i:[],o:[]},st=i=>r.i.includes(i)?'in':r.o.includes(i)?'out':'';
@@ -1898,7 +1898,7 @@ const A={
  // 경기 기록에 저장: 먼저 확인을 받고, 저장한 뒤 스쿼드를 비우고 날짜를 1주일 뒤로
  toMatch:()=>openSheet(`<h3>경기 기록에 저장할까요?</h3>${saveNote()}
    <div class="row" style="margin-top:14px"><button class="btn pri" data-a="toMatchGo">저장하고 초기화</button><button class="btn" data-a="close">취소</button></div>`,false,true),
- askLater:()=>{const t=draftTime(),n=Date.now();lsSet(ASKK,`${S.draft.date}|${t&&n<t[1]?t[1]:n+108e5}`);asked='';closeSheet()},
+ askLater:()=>{lsSet(ASKK,`${S.draft.date}|${Date.now()+108e5}`);asked='';closeSheet()},
  toMatchGo:()=>{closeSheet();const D=S.draft;let m=S.matches.find(x=>x.date===D.date&&(!D.opp||!x.opp||x.opp===D.opp));const lu=JSON.parse(JSON.stringify(D.lineup));
   if(m)Object.assign(m,{lineup:lu,time:D.time||m.time,venue:D.venue||m.venue,opp:D.opp||m.opp});else S.matches.push({id:uid(),date:D.date,time:D.time,venue:D.venue,opp:D.opp,gf:null,ga:null,goals:{},assists:{},lineup:lu});
   if(D.opp&&!S.teams[D.opp])S.teams[D.opp]={age:'',kit:'',memo:''};syncAtt(D.date);
