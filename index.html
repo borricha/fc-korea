@@ -53,7 +53,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}:where(html.pv) :is(input,select,textarea){font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=0aff02bc63"></script>
+<script src="config.js?v=6abec9e429"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -204,12 +204,11 @@ details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-t
 .tac .btn.sm,.tac .tchip.sm{min-height:34px;padding:0 10px;font-size:12.5px}
 .tbar,.tvsw,.segs,.ptools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tchip{min-height:36px;border-radius:10px;border:0;background:var(--weak);color:var(--fink);padding:0 14px;font-size:14px;font-weight:600;cursor:pointer}
-.tchip.on{background:var(--facc);color:#fff}.tpbox .tchip:not(.on),.spc .tchip:not(.on),.tpbox .btn:not(.pri):not(.ghost),.spc .btn:not(.pri):not(.ghost){background:var(--raise)}
+.tchip.on,.ment button.on{background:color-mix(in srgb,var(--red) 10%,var(--bg));color:var(--onfg);box-shadow:inset 0 0 0 1.5px var(--red);font-weight:700}.tpbox .tchip:not(.on),.spc .tchip:not(.on),.tpbox .btn:not(.pri):not(.ghost),.spc .btn:not(.pri):not(.ghost),.tcard .btn{background:var(--raise)}
 .tmeta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:12px}
 .mlab{margin-top:12px;font-size:13px;color:var(--fmute)}.mlab b{color:var(--fink)}
 .ment{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:6px}
 .ment button{min-height:40px;font-size:11.5px;line-height:1.15;border:0;border-radius:6px;background:var(--weak);color:var(--fmute);padding:2px;cursor:pointer}
-.ment button.on{background:var(--facc);color:#fff;font-weight:700}
 .ttabs{display:flex;gap:2px;border-bottom:1px solid var(--fline);margin:16px 0 14px;overflow-x:auto}
 .ttabs button{background:none;border:0;color:var(--fmute);padding:0 12px;min-height:44px;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent;cursor:pointer}
 .ttabs button.on{color:var(--fink);border-bottom-color:var(--facc);font-weight:700}
@@ -240,18 +239,18 @@ details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-t
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
 .ti{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:58px;border-radius:10px;border:1px solid var(--fline);background:var(--fcard);color:var(--fink);padding:8px 10px;cursor:pointer;font:inherit}
 .ti small{font-size:11.5px;color:var(--fmute)}.ti b{font-size:14px}
-.ti.on{border-color:var(--facc);box-shadow:inset 3px 0 0 var(--facc)}
+.ti.on{border-color:color-mix(in srgb,var(--red) 45%,var(--fline))}.ti.on b{color:var(--onfg)}
 .rlist{display:grid;gap:6px;margin-top:8px}
 .rbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 12px;min-height:48px;cursor:pointer;font:inherit}
-.rbtn small{color:var(--mute);font-size:12px}.rbtn.on{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.rbtn small{color:var(--mute);font-size:12px}.rbtn.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg));box-shadow:inset 0 0 0 .5px var(--red)}
 .plist2{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
 .pcard{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:150px;max-width:220px;text-align:left;border:1px solid var(--fline);border-radius:10px;background:var(--fcard);color:var(--fink);padding:8px 12px;min-height:52px;cursor:pointer;font:inherit}
-.pcard small{color:var(--fmute);font-size:12px}.pcard.on{border-color:var(--facc);box-shadow:inset 0 -3px 0 var(--facc)}.pcard.add{border-style:dashed;color:var(--fmute);justify-content:center}
+.pcard small{color:var(--fmute);font-size:12px}.pcard.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg));box-shadow:inset 0 0 0 .5px var(--red)}.pcard.add{border-style:dashed;color:var(--fmute);justify-content:center}
 .pedit{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px}
-.ptools{margin-bottom:8px}.stepc{display:inline-flex;align-items:center;gap:6px;margin:0 4px}.stepc b{min-width:44px;text-align:center;font-size:13px}
-.sw{font-style:normal;margin-right:5px;font-weight:800}.sw.r{color:#b07d00}.sw.d{color:#0f7fa8}.tchip.on .sw{color:inherit}:root[data-theme=dark] .sw.r{color:#ffd23f}:root[data-theme=dark] .sw.d{color:#7fe0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sw.r{color:#ffd23f}:root:not([data-theme=light]) .sw.d{color:#7fe0ff}}
+.ptools{margin-bottom:8px}.stepc{display:inline-flex;align-items:center;justify-content:space-between;border-radius:10px;background:var(--weak)}.stepc b{min-width:42px;text-align:center;font-size:12.5px}.stepc button{border:0;background:none;color:var(--fink);width:34px;min-height:34px;padding:0;font-size:11px;cursor:pointer}
+.sw{font-style:normal;margin-right:5px;font-weight:800}.sw.r{color:#b07d00}.sw.d{color:#0f7fa8}:root[data-theme=dark] .sw.r{color:#ffd23f}:root[data-theme=dark] .sw.d{color:#7fe0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sw.r{color:#ffd23f}:root:not([data-theme=light]) .sw.d{color:#7fe0ff}}
 .pright label{display:block;margin-bottom:10px}
-.steps{margin:4px 0 12px;padding-left:20px;font-size:13px;color:var(--fink)}.steps li{margin:3px 0}.steps b{color:var(--fmute);font-weight:600;margin-right:4px}
+.steps{margin:4px 0 12px;padding-left:0;list-style:none;font-size:13px;color:var(--fink)}.steps li{margin:3px 0}.steps b{color:var(--fmute);font-weight:600;margin-right:4px}
 .spg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .spc{background:var(--fcard);border-radius:12px;padding:12px}.spc .pcard{background:var(--fbg);margin:0 6px 6px 0}
 .fl{font-size:13px;color:var(--fmute);margin:10px 0}.fl .segs{margin-top:6px}
@@ -264,8 +263,18 @@ details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-t
 .chs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.chs span{font-size:12px;background:var(--fbg);border-radius:6px;padding:3px 7px}
 .crow{margin-bottom:6px}.crow select{flex:1}
 .tac .tools{margin-top:18px;border-top:1px solid var(--fline);padding-top:14px}
+:root{--onfg:color-mix(in srgb,var(--red) 92%,#000)}:root[data-theme=dark]{--onfg:color-mix(in srgb,var(--red) 62%,#fff)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--onfg:color-mix(in srgb,var(--red) 62%,#fff)}}
+.tsel.tsel{width:auto;min-height:34px;padding:0 28px 0 10px;font-size:13px;background-position:right 9px center}.tac .th4{margin-bottom:6px}.rtab td:first-child{padding-left:0}.rtab td{word-break:keep-all}
+.tipv{display:grid;gap:10px}.tlg{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:12.5px;color:var(--fmute);align-content:start}.tlg li{display:flex;align-items:center;gap:8px}.tlg i{flex:none;width:16px;height:12px;border-radius:3px;font-style:normal}.tlg i.ln{height:3px}.tlg i.ar{color:#d9a800;font-weight:800;line-height:12px;text-align:center}.tlg .k{display:block;margin-top:4px}.tlg .k b{display:block;color:var(--fink);font-size:14px}
+.pleft .tseg{display:flex;flex:1 0 100%}.pleft .tseg button{flex:1}.pleft .ptools>:not(.tseg){flex:1 1 0}.pleft .ptools>[data-a=tStReset]{flex:1 0 100%}
+.troles{margin-top:14px}@media(min-width:1000px){.tov:not(.w){display:grid;grid-template-columns:420px minmax(0,1fr);gap:28px;align-items:start}.tov:not(.w) .troles{margin-top:0;max-width:none;gap:24px}}
 @media(max-width:760px){.tpgrid,.tiw,.pedit{grid-template-columns:minmax(0,1fr)}.tipre .tp{max-width:320px}.tmeta{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.ment button{font-size:10.5px}.tchip{padding:0 10px}}
+@media(max-width:600px){.tac .tmeta{grid-template-columns:1fr 1fr;gap:8px}.ttabs{justify-content:space-between;gap:0}.ttabs button{padding:0 3px;font-size:13.5px;min-height:42px}
+ .tac .tvsw,.tac .ptools{gap:6px;margin-bottom:8px}.tac :is(.tvsw,.ptools)>:not(.tseg){flex:1 1 0}.tac .ptools>[data-a=tClrStep]{flex:1.25 1 0}.tac .ptools>[data-a=tStReset]{flex:1 0 100%}.tac .tvsw>.tsel{flex:1.2 1 0}
+ .tseg{display:flex;flex:1 0 100%}.tseg button{flex:1;padding:0 4px;font-size:13px}
+ .tipre .tp{max-width:none}.tipv{grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:14px;align-items:center}
+ .tac .tfoot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.tac .tfoot>.btn{grid-column:span 2;padding:0 6px}.tac .tfoot>.pri{grid-column:1/-1}.tac .tfoot.n4>.btn:not(.pri){grid-column:span 3}}
 </style>
 
 <style>
@@ -359,8 +368,8 @@ td.name,td.type,td.pos{white-space:nowrap}
 .mbar{display:flex;align-items:center;gap:10px}.mbar small{font-size:11px;font-weight:500;opacity:.7}.mbar .btn{background:var(--bg)}
 .mph{box-sizing:content-box;flex:none;border:10px solid #0b0d10;border-radius:40px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px #3a4048,0 24px 70px rgba(0,0,0,.5)}.mph iframe{display:block;width:100%;height:100%;border:0}
 html.pv{scrollbar-width:none}html.pv::-webkit-scrollbar{display:none}
-/* 탭을 쓸어 넘겼을 때 옆에서 살짝 들어옴 */
-@media(prefers-reduced-motion:no-preference){#view.inR{animation:tabin .2s ease-out}#view.inL{--tx:-36px;animation:tabin .2s ease-out}}@keyframes tabin{from{transform:translateX(var(--tx,36px));opacity:.35}}
+/* 탭을 쓸어 넘길 때 옆에 붙어 따라오는 다음 화면 */
+main.tbg{position:fixed;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none;background:var(--bg);z-index:5;will-change:transform}
 /* ---- 앱처럼 열었을 때 ---- */
 .app .top{padding-top:env(safe-area-inset-top)}.app body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .app body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--head);z-index:44}
@@ -814,7 +823,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='0aff02bc63';let VERNEW='',verAt=0;
+const VER='6abec9e429';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -1097,34 +1106,50 @@ let sqQ=null; // 스쿼드: 크게 보는 쿼터 (null이면 4쿼터 전체)
  * 더 있다는 표시는 표 위의 얇은 막대로 하고, 한 번도 안 밀어 본 사람에게만 표가 살짝 움직였다 돌아옴 */
 const hsPos={},HSK=ID+'-swiped';let bandNow=0;
 const snaps=a=>a.map(x=>`<i class="sn" style="left:${x}px"></i>`).join('');
-function hsFit(){document.querySelectorAll('.hs').forEach(h=>{const n1=h.querySelector('th.numS');if(n1)h.style.setProperty('--n1',n1.offsetWidth+'px');h.classList.remove('tight');if(h.classList.contains('fr')&&h.scrollWidth-h.clientWidth>1&&h.scrollWidth-h.clientWidth<=60){h.classList.add('tight');if(h.scrollWidth-h.clientWidth>1)h.classList.remove('tight')}const k=h.dataset.k,max=h.scrollWidth-h.clientWidth,bar=h.previousElementSibling,th=bar&&bar.firstElementChild;
+function hsFit(root){(root||document).querySelectorAll('.hs').forEach(h=>{const n1=h.querySelector('th.numS');if(n1)h.style.setProperty('--n1',n1.offsetWidth+'px');h.classList.remove('tight');if(h.classList.contains('fr')&&h.scrollWidth-h.clientWidth>1&&h.scrollWidth-h.clientWidth<=60){h.classList.add('tight');if(h.scrollWidth-h.clientWidth>1)h.classList.remove('tight')}const k=h.dataset.k,max=h.scrollWidth-h.clientWidth,bar=h.previousElementSibling,th=bar&&bar.firstElementChild;
  if(max<2){bar.hidden=true;return}
  const upd=()=>{const x=h.scrollLeft,m=h.scrollWidth-h.clientWidth;th.style.width=h.clientWidth/h.scrollWidth*100+'%';th.style.left=x/h.scrollWidth*100+'%';h.classList.toggle('ml',x>2);h.classList.toggle('mr',x<m-2)};
  h.scrollLeft=hsPos[k]??(h.dataset.end?max:0);upd();
  let me=false;h.addEventListener('touchstart',()=>{me=true},{passive:true});h.addEventListener('wheel',()=>{me=true},{passive:true});
  h.addEventListener('scroll',()=>{hsPos[k]=h.scrollLeft>=h.scrollWidth-h.clientWidth-2&&h.dataset.end?undefined:h.scrollLeft;upd();if(me)lsSet(HSK,'1')},{passive:true});
- if(PH.matches&&!lsGet(HSK)&&!hsFit[k]){hsFit[k]=1;h.classList.add(h.dataset.end?'nud2':'nud')}})}
+ if(!root&&PH.matches&&!lsGet(HSK)&&!hsFit[k]){hsFit[k]=1;h.classList.add(h.dataset.end?'nud2':'nud')}})}
 window.addEventListener('resize',()=>{if(/^#(attendance|players)$/.test(location.hash)&&Math.abs(bandW()-bandNow)>1)render()});
 // 옆으로 쓸어 넘기기 (data-swipe가 있는 곳). 화면 왼쪽 끝은 아이폰 뒤로 가기와 겹쳐서 뺌
 let sw0=null;
 document.addEventListener('touchstart',e=>{const b=e.touches.length===1&&e.target.closest&&e.target.closest('[data-swipe]'),t=e.touches[0];sw0=b&&t.clientX>24?{k:b.dataset.swipe,x:t.clientX,y:t.clientY}:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!sw0)return;const t=e.changedTouches[0],dx=t.clientX-sw0.x,dy=t.clientY-sw0.y,k=sw0.k;sw0=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.8)return;const d=dx<0?1:-1;
  if(k==='sq'&&sqQ!==null){const n=Math.min(3,Math.max(0,sqQ+d));if(n!==sqQ){sqQ=n;render()}}},{passive:true});
-/* 폰: 화면을 옆으로 쓸면 앞뒤 탭으로.
-   옆으로 밀리는 표(선수·출석 등) 위에서는 표가 먼저 움직이고, 처음부터 그쪽 끝에 닿아 있을 때 더 길게 쓸어야 탭이 넘어감.
+/* 폰: 화면을 옆으로 쓸면 앞뒤 탭으로. 다음 화면을 옆에 미리 그려 두고 두 화면이 손가락을 따라 같이 움직임.
+   옆으로 밀리는 표(선수·출석 등) 위에서는 표가 먼저 움직이고, 처음부터 그쪽 끝에 닿아 있을 때만 탭이 따라옴.
    입력 중이거나 창이 열려 있거나 화면을 확대했을 때, 쿼터를 크게 볼 때와 전술판 위에서는 안 넘어감 */
-let tb0=null,hsAt=0,typed=false;
-document.addEventListener('scroll',e=>{if(e.target.nodeType===1&&e.target!==document.documentElement&&e.target!==$('#view'))hsAt=Date.now()},{capture:true,passive:true});
+let tb0=null,hsAt=0,hsT=null,typed=false,tbEnd=null;
+const noMo=matchMedia('(prefers-reduced-motion:reduce)');
+document.addEventListener('scroll',e=>{if(e.target.nodeType===1&&hsT&&e.target.contains(hsT))hsAt=Date.now()},{capture:true,passive:true});
 document.addEventListener('input',e=>{if(e.target.closest('#view'))typed=true},true);
-document.addEventListener('touchstart',e=>{tb0=null;const t=e.touches[0],el=e.target;if(e.touches.length>1||!PH.matches||!el.closest||t.clientX<24||t.clientX>innerWidth-24||typed||!$('#ov').hidden||(window.visualViewport&&visualViewport.scale>1.05)||el.closest('.top,.ov,.mob,.cm,.tp,[data-swipe],[data-drag],input,select,textarea')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];let el=e.target;if(tbEnd){tbEnd();el=document.elementFromPoint(t.clientX,t.clientY)||el}if(tb0&&tb0.on)tbBack(tb0);tb0=null;hsT=el;if(e.touches.length>1||!PH.matches||!el.closest||t.clientX<24||t.clientX>innerWidth-24||typed||!$('#ov').hidden||(window.visualViewport&&visualViewport.scale>1.05)||el.closest('.top,.ov,.mob,.cm,.tp,[data-swipe],[data-drag],input,select,textarea')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;
  let L=true,R=true,sc=false;for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){const m=n.scrollWidth-n.clientWidth;if(m>2&&/auto|scroll/.test(getComputedStyle(n).overflowX)){sc=true;if(n.scrollLeft>2)L=false;if(n.scrollLeft<m-2)R=false}}
- if(sc&&Date.now()-hsAt<350)return;tb0={x:t.clientX,y:t.clientY,at:Date.now(),L,R,min:sc?90:60}},{passive:true});
-document.addEventListener('touchmove',e=>{if(e.touches.length>1)tb0=null},{passive:true});
-document.addEventListener('touchcancel',()=>{tb0=null},{passive:true});
-document.addEventListener('touchend',e=>{const b=tb0;tb0=null;if(!b)return;const t=e.changedTouches[0],dx=t.clientX-b.x,dy=t.clientY-b.y;
- if(Math.abs(dx)<b.min||Math.abs(dx)<Math.abs(dy)*2||Date.now()-b.at>700||String(getSelection()))return;if(dx<0?!b.R:!b.L)return;
- const T=[...document.querySelectorAll('.tabs a')].filter(a=>a.offsetParent),i=T.findIndex(a=>a.hasAttribute('aria-current')),n=T[i+(dx<0?1:-1)];if(i<0||!n)return;
- const v=$('#view');v.classList.remove('inR','inL');addEventListener('hashchange',()=>{v.classList.add(dx<0?'inR':'inL');v.addEventListener('animationend',e=>{if(e.target===v)v.classList.remove('inR','inL')},{once:true})},{once:true});location.hash=n.getAttribute('href')},{passive:true});
+ if(sc&&Date.now()-hsAt<350)return;tb0={x:t.clientX,y:t.clientY,L,R,sc,on:false,dx:0,vx:0,px:t.clientX,pt:e.timeStamp}},{passive:true});
+document.addEventListener('touchmove',e=>{const b=tb0;if(!b)return;const t=e.touches[0];if(e.touches.length>1){if(b.on)tbBack(b);tb0=null;return}
+ const dx=t.clientX-b.x,dy=t.clientY-b.y;
+ if(!b.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)*.7){tb0=null;return}if(Math.abs(dx)<(b.sc?14:9))return;if(Math.abs(dx)<Math.abs(dy)*1.6||(dx<0?!b.R:!b.L)||!e.cancelable){tb0=null;return}tbStart(b,dx<0?1:-1);b.x0=t.clientX}
+ e.preventDefault();const dt=e.timeStamp-b.pt;if(dt>0){b.vx=b.vx*.4+(t.clientX-b.px)/dt*.6;b.px=t.clientX;b.pt=e.timeStamp}
+ let d=t.clientX-b.x0;if(b.dir>0?d>0:d<0)d*=.15;else if(!b.to)d=Math.sign(d)*Math.min(70,Math.abs(d)*.3);b.dx=d;tbMove(b,d)},{passive:false});
+const tbMove=(b,d,ms)=>{const z=ms?`transform ${ms}ms cubic-bezier(.2,.75,.25,1)`:'none';[[b.v,d],[b.g,d+b.dir*(b.W+14)]].forEach(([el,x])=>{if(!el)return;el.style.transition=z;el.style.transform=`translate3d(${x}px,0,0)`})};
+function tbStart(b,dir){
+ const v=$('#view'),T=[...document.querySelectorAll('.tabs a')].filter(a=>a.offsetParent),i=T.findIndex(a=>a.hasAttribute('aria-current'));
+ Object.assign(b,{on:true,dir,v,to:i<0?null:T[i+dir]||null,from:T[i],W:innerWidth,g:null});v.style.willChange='transform';if(!b.to)return;
+ // 위쪽 팀 이름 줄이 화면 밖이면 다음 화면도 그만큼 올려서 시작 (넘어간 뒤 위아래로 안 튐)
+ const pad=parseFloat(getComputedStyle(document.querySelector('.top')).paddingTop)||0,top=v.getBoundingClientRect().top;b.sy=Math.min(scrollY,Math.max(0,top+scrollY-pad));
+ const g=document.createElement('main');g.className='tbg';g.setAttribute('aria-hidden','true');g.style.top=Math.max(pad,top)+'px';try{g.innerHTML=viewHtml(b.to.getAttribute('href').slice(1))}catch(e){}
+ g.style.transform=`translate3d(${dir*(b.W+14)}px,0,0)`;document.body.append(g);b.g=g;hsFit(g)}
+function tbClear(b){Object.assign(b.v.style,{transition:'',transform:'',willChange:'',pointerEvents:''});if(b.g)b.g.remove()}
+function tbSettle(b,x,ms,done){let t=0;b.v.style.pointerEvents='none';tbEnd=()=>{clearTimeout(t);tbEnd=null;tbClear(b);done&&done()};if(noMo.matches)return tbEnd();requestAnimationFrame(()=>{if(tbEnd){tbMove(b,x,ms);t=setTimeout(()=>tbEnd&&tbEnd(),ms+20)}})}
+function tbBack(b){tbSettle(b,0,Math.min(260,120+Math.abs(b.dx)*.7))}
+function tbUp(e){const b=tb0;tb0=null;if(!b||!b.on)return;const d=b.dx*-b.dir,v=e.timeStamp-b.pt>90?0:b.vx*-b.dir; // d, v: 넘기는 방향으로 간 거리와 속도
+ if(!b.to||e.type==='touchcancel'||!(d>b.W*(b.sc?.38:.3)&&v>-.2||v>.35&&d>(b.sc?60:24)))return tbBack(b);
+ const h=b.to.getAttribute('href');b.from.removeAttribute('aria-current');b.to.setAttribute('aria-current','page');tabIn();
+ tbSettle(b,-b.dir*(b.W+14),Math.round(Math.max(150,Math.min(300,(b.W-d)/Math.max(v,1.1)))),()=>{history.pushState(null,'',h);const w=$('#view');w.style.minHeight=b.sy>0?innerHeight+'px':'';render();scrollTo(0,b.sy)})}
+document.addEventListener('touchend',tbUp,{passive:true});document.addEventListener('touchcancel',tbUp,{passive:true});
 
 /* ---------- 미니 스쿼드 ---------- */
 const PITCH_SVG='<svg viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".5"><rect x="2" y="2" width="96" height="86" rx="1"/><path d="M36 2a14 12 0 0 0 28 0"/><rect x="24" y="70" width="52" height="18"/><rect x="38" y="81" width="24" height="7"/></g></svg>';
@@ -1849,14 +1874,15 @@ async function mobClose(){
  if(pv&&pv.busy()){x.disabled=true;x.textContent='저장 중…';pv.flush();for(let i=0;i<40&&pv.busy();i++)await new Promise(r=>setTimeout(r,200));if(pv.busy()){x.disabled=false;x.textContent='닫기';if(!confirm('아직 저장이 안 끝났어요. 그래도 닫을까요?'))return}}
  m.hidden=true;m.innerHTML='';document.body.style.overflow='';applyTheme();render();if(API&&dirty===saved&&!saving)load(true)}
 const staffView=()=>canEdit||(!!KEY&&REV===null&&!asGuest);
+const viewHtml=v=>VIEWS[v]()+(v==='home'&&!staffView()?`<p class="vfoot"><button data-a="theme" id="themeBtn">${isDark()?'라이트 모드':'나이트 모드'}</button></p>`:'');
 function render(){
  closeMenu();typed=false;
  const staff=staffView();let h=(location.hash||'#home').slice(1);if((h==='data'||h==='tactics')&&!staff){history.replaceState(null,'','#home');h='home'}const v=VIEWS[h]?h:'home';document.body.classList.toggle('guest',!staff);
  document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'));tabIn();
  
- document.body.classList.toggle('ro',!canEdit);$('#view').innerHTML=VIEWS[v]()+(v==='home'&&!staff?`<p class="vfoot"><button data-a="theme" id="themeBtn">${isDark()?'라이트 모드':'나이트 모드'}</button></p>`:'');hsFit();
+ document.body.classList.toggle('ro',!canEdit);$('#view').innerHTML=viewHtml(v);hsFit();
 }
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{$('#view').style.minHeight='';render();window.scrollTo(0,0)});
 function commit(){queueSave();render()}
 const A={
  theme:()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;lsSet(THK,dark?'light':'dark');applyTheme()},
@@ -1937,6 +1963,16 @@ const A={
  // 경기 기록에 저장: 먼저 확인을 받고, 저장한 뒤 스쿼드를 비우고 날짜를 1주일 뒤로
  toMatch:()=>openSheet(`<h3>경기 기록에 저장할까요?</h3>${saveNote()}
    <div class="row" style="margin-top:14px"><button class="btn pri" data-a="toMatchGo">저장하고 초기화</button><button class="btn" data-a="close">취소</button></div>`,false,true),
+ tHelp:()=>openSheet(`<h3>전술 탭 쓰는 법</h3><dl class="rh">${[
+   ['전술','3개까지 만들 수 있어요. 스타일을 고르면 멘탈리티와 팀 지시가 맞춰 채워져요.'],
+   ['자리','누르면 역할을 고르고, 끌면 위치를 옮겨요.'],
+   ['상대','상대 보기를 켜면 빨간 점으로 나와요. 끌어서 옮길 수 있어요.'],
+   ['팀 지시','칸을 눌러 바꿔요. 빨간 글씨는 기본값에서 바꾼 거예요.'],
+   ['패턴','도구를 고르고 선수, 갈 곳 순서로 누르면 화살표가 생겨요. 패스는 받을 선수를 누르면 돼요.'],
+   ['단계','▶로 넘어가 다음 움직임을 이어 그려요. 1단계에서는 선수를 끌어 출발 자리를 바꿔요.'],
+   ['작전 카드','경기 중에 외칠 약속이에요. 바뀌는 멘탈리티와 팀 지시가 같이 보여요.']
+  ].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+  <div class="row" style="margin-top:14px"><button class="btn" data-a="close">닫기</button></div>`,false,true),
  ruleHelp:()=>openSheet(`<h3>자동 배치 규칙</h3><dl class="rh">${[
    ['먼저',"이름을 눌러 정한 '꼭 뜀'과 '쉼'부터 지켜요."],
    ['회원','지난 경기에 3쿼터를 못 뛴 사람, 시즌 평균이 적은 사람 순으로 더 뛰어요.'],
@@ -2009,8 +2045,12 @@ function tPitch(inner,attrs,cls){return `<svg viewBox="0 0 68 105" class="tp ${c
 // 직접 옮긴 자리는 공 없을 때도 수비 라인 높이만큼 같이 움직임
 function shapePos(t,ph){const cp=t[ph].pos||{},dy=ph==='oop'?oopDy(t):0;return fpos(t[ph].f,dy).map(([k,x,y])=>cp[k]?[k,cp[k][0],+Math.max(2,Math.min(103,cp[k][1]+dy)).toFixed(1)]:[k,x,y])}
 // 상대: 위쪽 골대를 지키는 방향으로 뒤집어서
-function oppPos(o){const cp=o.pos||{};return fpos(o.f,0).map(([k,x,y],i)=>cp[i]?[k,cp[i][0],cp[i][1]]:[k,+(68-x).toFixed(1),+(105-y).toFixed(1)])}
-function oppDots(o,ctx){return oppPos(o).map(([k,x,y],i)=>`<g class="op" transform="translate(${x} ${y})" ${canEdit?`data-drag="op" data-ctx="${ctx}" data-i="${i}"`:''} aria-label="상대 ${k}"><circle r="2.5"/><text y=".75">${k}</text></g>`).join('')}
+function oppPos(o,av){const cp=o.pos||{},own=(av||[]).flatMap(([x,y,l])=>l?[[x,y,6.4],[x,y+5.7,4.4]]:[[x,y,6.2]]);
+ return fpos(o.f,0).map(([k,x0,y0],i)=>{if(cp[i])return[k,cp[i][0],cp[i][1]];let x=68-x0,y=105-y0;
+  // 겹치는 점: 가까운 쪽부터 돌아가며 빈자리를 찾음
+  const hit=(a,b)=>own.some(([p,q,r])=>Math.hypot(a-p,b-q)<r);if(hit(x,y)){let ok=null;for(let r=1;r<=12&&!ok;r++)for(const g of [-90,-55,-125,0,180,-20,-160,35,145,90]){const a=x+r*Math.cos(g*Math.PI/180),b=y+r*Math.sin(g*Math.PI/180);if(a>=3&&a<=65&&b>=3&&b<=102&&!hit(a,b)){ok=[a,b];break}}if(ok)[x,y]=ok}
+  return[k,+x.toFixed(1),+y.toFixed(1)]})}
+function oppDots(o,ctx,av){return oppPos(o,av).map(([k,x,y],i)=>`<g class="op" transform="translate(${x} ${y})" ${canEdit?`data-drag="op" data-ctx="${ctx}" data-i="${i}"`:''} aria-label="상대 ${k}"><circle r="2.5"/><text y=".75">${k}</text></g>`).join('')}
 function shapeDots(t,ph,cls){
  return shapePos(t,ph).map(([k,x,y])=>{const r=tRoleOf(t,ph,k);return `<g class="pl ${cls||''}" transform="translate(${x} ${y})" ${cls==='ghost'?'':`data-a="tRole" data-ph="${ph}" data-k="${k}"`} ${canEdit&&cls!=='ghost'?'data-drag="me"':''} tabindex="0" role="button" aria-label="${k} ${esc(r[1])}"><circle r="3.2"/><text y=".85">${k}</text><text class="rl" y="6.4">${esc(r[2])}</text></g>`}).join('')}
 
@@ -2018,7 +2058,7 @@ function vTac(){
  const T=TAC(),t=tc(),dis=canEdit?'':'disabled';
  const subs=[['ov','개요'],['ti','팀 지시'],['pat',`패턴 플레이${t.pats.length?' '+t.pats.length:''}`],['sp','세트피스'],['card',`작전 카드${t.cards.length?' '+t.cards.length:''}`]];
  const body=tSub==='ti'?tvTI(t):tSub==='pat'?tvPat(t):tSub==='sp'?tvSP(t):tSub==='card'?tvCard(t):tvOv(t);
- return `<section class="band"><div class="row sp"><h2>전술 <small class="mute" style="font-size:13px;font-weight:400">임시</small></h2></div>
+ return `<section class="band"><div class="hq"><h2>전술 <small class="mute" style="font-size:13px;font-weight:400">임시</small></h2><button class="qm" data-a="tHelp" aria-label="전술 탭 쓰는 법">?</button></div>
  <div class="tac">
   <div class="tbar">${T.list.map((x,i)=>`<button class="tchip ${i===T.cur?'on':''}" data-a="tPick" data-i="${i}">${i+1}. ${esc(x.name)}</button>`).join('')}${T.list.length<3?'<button class="tchip edit-only" data-a="tNew">+ 새 전술</button>':''}</div>
   <div class="tmeta"><label>전술 이름<input data-tf="name" value="${esc(t.name)}" ${dis} maxlength="30"></label>
@@ -2027,44 +2067,40 @@ function vTac(){
   <div class="ment" role="group" aria-label="멘탈리티">${TMENT.map((m,i)=>`<button class="${i===t.ment?'on':''}" data-a="tMent" data-v="${i}" title="${m}">${m.replace('아주 ','아주<br>').replace('조심스럽게','조심<br>스럽게')}</button>`).join('')}</div>
   <div class="ttabs" role="tablist">${subs.map(([k,l])=>`<button role="tab" class="${k===tSub?'on':''}" data-a="tSub" data-v="${k}">${l}</button>`).join('')}</div>
   ${body}
-  <div class="tools"><button class="btn pri" data-a="tImg">이미지로 저장</button><button class="btn" data-a="tTxt">텍스트 복사</button><button class="btn edit-only" data-a="tApply">스쿼드에 적용</button><button class="btn edit-only" data-a="tDup">전술 복제</button>${T.list.length>1?'<button class="btn edit-only" data-a="tDel">전술 삭제</button>':''}</div>
- </div>
- <p class="mute small foot edit-only">FM 전술 화면처럼 전술마다 공 있을 때·없을 때 모양과 역할, 팀 지시, 약속된 패턴, 세트피스, 경기 중 외칠 작전 카드를 정리해요. 전술은 3개까지 만들 수 있고, 운영진만 고칠 수 있어요. 스타일을 고르면 그 스타일에 맞는 멘탈리티와 팀 지시가 기본으로 채워져요.</p></section>`}
+  <div class="tools tfoot ${T.list.length>1?'n4':''}"><button class="btn pri" data-a="tImg">이미지로 저장</button><button class="btn" data-a="tTxt">텍스트 복사</button><button class="btn edit-only" data-a="tApply">스쿼드에 적용</button><button class="btn edit-only" data-a="tDup">전술 복제</button>${T.list.length>1?'<button class="btn edit-only" data-a="tDel">전술 삭제</button>':''}</div>
+ </div></section>`}
 
 /* 개요 */
 function tvOv(t){
  const views=[['ip','공 있을 때'],['oop','공 없을 때'],['both','나란히'],['over','겹쳐 보기']];
  const fsel=ph=>`<select data-tf="${ph}.f" ${canEdit?'':'disabled'} aria-label="${ph==='ip'?'공 있을 때':'공 없을 때'} 포메이션">${FORMORD.map(k=>`<option value="${k}" ${k===t[ph].f?'selected':''}>${FORM[k].name}</option>`).join('')}</select>`;
- const od=ctx=>t.opp.on?oppDots(t.opp,ctx):'';
- const one=(ph,c)=>`<div class="tpbox ${c||''}"><div class="tph"><b>${ph==='ip'?'공 있을 때':'공 없을 때'}</b>${fsel(ph)}</div>${tPitch(od('ov')+shapeDots(t,ph,ph),'','drag')}</div>`;
+ const od=(...phs)=>t.opp.on?oppDots(t.opp,'ov',phs.flatMap(p=>shapePos(t,p).map(([,x,y])=>[x,y,1]))):'';
+ const one=(ph,c)=>`<div class="tpbox ${c||''}"><div class="tph"><b>${ph==='ip'?'공 있을 때':'공 없을 때'}</b>${fsel(ph)}</div>${tPitch(od(ph)+shapeDots(t,ph,ph),'','drag')}</div>`;
  let pit;
  if(tView==='both')pit=`<div class="tpgrid">${one('ip')}${one('oop')}</div>`;
- else if(tView==='over')pit=`<div class="tpbox one"><div class="tph"><b>겹쳐 보기</b><span class="small" style="color:var(--fmute)"><i class="lg ip"></i>공 있을 때 <i class="lg oop"></i>공 없을 때</span></div>${tPitch(od('ov')+shapeDots(t,'oop','oop')+shapeDots(t,'ip','ip'),'','drag')}</div>`;
+ else if(tView==='over')pit=`<div class="tpbox one"><div class="tph"><b>겹쳐 보기</b><span class="small" style="color:var(--fmute)"><i class="lg ip"></i>공 있을 때 <i class="lg oop"></i>공 없을 때</span></div>${tPitch(od('ip','oop')+shapeDots(t,'oop','oop')+shapeDots(t,'ip','ip'),'','drag')}</div>`;
  else pit=one(tView,'one');
  const rows=(ph)=>FORM[t[ph].f].slots.map(([k])=>{const r=tRoleOf(t,ph,k);return `<tr><td><b>${k}</b></td><td>${esc(r[1])}</td><td class="mute small">${esc(r[3])}</td></tr>`}).join('');
  const moved=Object.keys(t.ip.pos).length+Object.keys(t.oop.pos).length+Object.keys(t.opp.pos).length;
- return `<div class="tvsw">${views.map(([k,l])=>`<button class="tchip ${k===tView?'on':''}" data-a="tView" data-v="${k}">${l}</button>`).join('')}</div>
- <div class="tvsw"><button class="tchip sm ${t.opp.on?'on':''}" data-a="tOppTog">상대 보기</button>${t.opp.on?`<select data-tf="opp.f" ${canEdit?'':'disabled'} aria-label="상대 포메이션" style="width:auto;min-height:34px;padding:2px 8px;font-size:13px">${FORMORD.map(k=>`<option value="${k}" ${k===t.opp.f?'selected':''}>상대 ${FORM[k].name}</option>`).join('')}</select>`:''}${moved?'<button class="btn sm edit-only" data-a="tPosReset">기본 자리로</button>':''}</div>
- ${pit}
- <div class="tpgrid" style="margin-top:14px"><div><h4 class="th4">공 있을 때 역할</h4><table class="rtab">${rows('ip')}</table></div><div><h4 class="th4">공 없을 때 역할</h4><table class="rtab">${rows('oop')}</table></div></div>
- <label${t.memo?'':' class="edit-only"'} style="margin-top:14px;display:block">전술 설명<textarea data-tf="memo" rows="3" ${canEdit?'':'disabled'} placeholder="예: 공 뺏기면 5초 안에 재압박, 안 되면 4-4-1-1로 내려서기">${esc(t.memo)}</textarea></label>
- <p class="mute small foot edit-only">자리를 누르면 역할을 고를 수 있고, 끌어서 옮기면 그 전술의 자리 위치가 바뀌어요(패턴 그림의 출발 위치에도 쓰여요). 상대 보기를 켜면 빨간 점으로 상대 포메이션이 나오고, 상대도 끌어서 옮길 수 있어요. 공 없을 때 모양은 수비 라인·압박 시작선에 맞춰 위아래로 움직여 보여 줘요.</p>`}
+ return `<div class="tvsw"><div class="segs2 tseg">${views.map(([k,l])=>`<button class="${k===tView?'on':''}" data-a="tView" data-v="${k}">${l}</button>`).join('')}</div>
+ <button class="tchip sm ${t.opp.on?'on':''}" data-a="tOppTog" aria-pressed="${t.opp.on}">상대 보기</button>${t.opp.on?`<select data-tf="opp.f" ${canEdit?'':'disabled'} aria-label="상대 포메이션" class="tsel">${FORMORD.map(k=>`<option value="${k}" ${k===t.opp.f?'selected':''}>상대 ${FORM[k].name}</option>`).join('')}</select>`:''}${moved?'<button class="btn sm edit-only" data-a="tPosReset">기본 자리로</button>':''}</div>
+ <div class="tov ${tView==='both'?'w':''}"><div>${pit}</div>
+ <div class="tpgrid troles">${[['ip','공 있을 때 역할'],['oop','공 없을 때 역할']].filter(([k])=>!PH.matches||tView===k||tView==='both'||tView==='over').map(([k,l])=>`<div><h4 class="th4">${l}</h4><table class="rtab">${rows(k)}</table></div>`).join('')}</div></div>
+ <label${t.memo?'':' class="edit-only"'} style="margin-top:14px;display:block">전술 설명<textarea data-tf="memo" rows="3" ${canEdit?'':'disabled'} placeholder="예: 공 뺏기면 5초 안에 재압박, 안 되면 4-4-1-1로 내려서기">${esc(t.memo)}</textarea></label>`}
 
 /* 팀 지시 */
 function tvTI(t){
  const pre=tPreview(t);
  const groups=TI.map(G=>`<div class="tig"><h4 class="th4">${G.t}</h4><div class="tiles">${G.items.map(it=>{const v=tiv(t,it[0]);return `<button class="ti ${v!==it[3]?'on':''}" data-a="tTi" data-k="${it[0]}"><small>${it[1]}</small><b>${it[2][v]}</b></button>`}).join('')}</div></div>`).join('');
- return `<div class="tiw"><div class="tipre"><h4 class="th4">미리보기</h4>${pre}<p class="mute small">노란 띠: 공격 폭 · 파란 선: 압박 시작선 · 빨간 선: 수비 라인 · 화살표: 주로 뚫을 쪽</p></div><div>${groups}
- <div class="row edit-only" style="margin-top:6px"><button class="btn" data-a="tTiReset">팀 지시 기본값으로</button></div></div></div>
- <p class="mute small foot edit-only">타일을 누르면 값을 고를 수 있어요. 테두리가 강조된 타일은 기본값에서 바꾼 지시예요.</p>`}
+ return `<div class="tiw"><div class="tipre"><h4 class="th4">미리보기</h4><div class="tipv">${pre}<ul class="tlg"><li><i style="background:rgba(255,210,63,.45);border:1px dashed #d9a800"></i>공격 폭</li><li><i class="ln" style="background:#5fb8ff"></i>압박 시작선</li><li><i class="ln" style="background:#ff6b6b"></i>수비 라인</li><li><i class="ar">↑</i>주로 뚫을 쪽</li><li class="k"><b>${TMENT[t.ment]}</b>공격할 때 뒤에 ${TIK.rest[2][tiv(t,'rest')]} 남김</li></ul></div></div><div>${groups}
+ <div class="row edit-only" style="margin-top:6px"><button class="btn" data-a="tTiReset">팀 지시 기본값으로</button></div></div></div>`}
 function tPreview(t){
  const w=[22,30,40,52,62][tiv(t,'width')],ex=(68-w)/2,eng=[26,44,62][tiv(t,'loe')],dl=[84,78,70,62][tiv(t,'dline')]-(tiv(t,'loe')===0?2:0),side=tiv(t,'side');
  const ar=side===0?'M20 70 L12 34':side===2?'M48 70 L56 34':side===3?'M34 72 L34 34':'M22 72 L16 40 M46 72 L52 40';
  return tPitch(`<rect x="${ex}" y="8" width="${w}" height="40" fill="rgba(255,210,63,.18)" stroke="rgba(255,210,63,.7)" stroke-width=".4" stroke-dasharray="1.5 1"/>
-  <line x1="3" y1="${eng}" x2="65" y2="${eng}" stroke="#5fb8ff" stroke-width=".8"/><text x="65" y="${eng-1.2}" class="pv" text-anchor="end">압박 시작</text>
-  <line x1="3" y1="${dl}" x2="65" y2="${dl}" stroke="#ff6b6b" stroke-width=".8"/><text x="65" y="${dl-1.2}" class="pv" text-anchor="end">수비 라인</text>
-  <path d="${ar}" stroke="#ffd23f" stroke-width="1.1" fill="none" marker-end="url(#ahy)"/>
-  <text x="34" y="100" class="pv" text-anchor="middle">${TMENT[t.ment]} · 뒤에 ${TIK.rest[2][tiv(t,'rest')]} 남김</text>`,'aria-label="팀 지시 미리보기"')}
+  <line x1="3" y1="${eng}" x2="65" y2="${eng}" stroke="#5fb8ff" stroke-width=".8"/>
+  <line x1="3" y1="${dl}" x2="65" y2="${dl}" stroke="#ff6b6b" stroke-width=".8"/>
+  <path d="${ar}" stroke="#ffd23f" stroke-width="1.1" fill="none" marker-end="url(#ahy)"/>`,'aria-label="팀 지시 미리보기"')}
 
 /* 패턴 플레이 */
 function patModel(t,p){
@@ -2090,7 +2126,7 @@ function patSvg(t,p,edit){
  const drag=edit&&tStep===1;
  const dots=M.base.map(([k],i)=>{const q=(edit?startF:M.frames[0])[i];return `<g class="pl ${edit&&tSel===k?'sel':''}" id="pd${i}" data-pk="${k}" ${drag?`data-drag="me" data-ctx="pat" data-k="${k}"`:''} transform="translate(${q[0]} ${q[1]})"><circle r="2.9"/><text y=".85">${k}</text></g>`}).join('');
  const bp=edit?M.ballPt[Math.min(cur-1,M.N)]:M.ballPt[0];
- const ops=p.op&&p.op.on?oppDots(p.op,'pat'):'';
+ const ops=p.op&&p.op.on?oppDots(p.op,'pat',M.base.map(([,x,y])=>[x,y,0])):'';
  return tPitch(`${ops}<g class="mvs">${arrows}</g>${dots}${bp?`<circle id="pball" cx="${bp[0]}" cy="${bp[1]-3.4}" r="1.3" class="ball"/>`:''}`,`id="patSvg" role="img" aria-label="패턴 그림"`,`pat ${edit?'ed drag':''}`)}
 function patSteps(t,p){const M=patModel(t,p);const nm={p:'패스',r:'침투',d:'드리블'};const out=[];
  for(let s=1;s<=M.N;s++){const ms=M.mv.filter(m=>+m[4]===s).map(m=>m[0]==='p'?`${m[1]} → ${m[5]||'공간'} ${nm.p}`:`${m[1]} ${nm[m[0]]}`);if(ms.length)out.push(`<li><b>${s}단계</b> ${ms.join(', ')}</li>`)}
@@ -2099,19 +2135,18 @@ function tvPat(t){
  if(!t.pats.find(p=>p.id===tPatId))tPatId=t.pats[0]?t.pats[0].id:null;const p=t.pats.find(x=>x.id===tPatId),dis=canEdit?'':'disabled';
  const list=`<div class="plist2">${t.pats.map(x=>`<button class="pcard ${x.id===tPatId?'on':''}" data-a="tPatSel" data-id="${x.id}"><b>${esc(x.name)}</b><small>${esc(x.sit)}${x.sig?' · '+esc(x.sig):''}</small></button>`).join('')}
   <button class="pcard add edit-only" data-a="tPatAdd">+ 패턴 추가</button>${t.pats.length<2?'<button class="pcard add edit-only" data-a="tPatEx">예시 패턴 넣기</button>':''}</div>`;
- if(!p)return list+`<p class="mute">아직 패턴이 없어요.</p><p class="mute small foot edit-only">패턴은 빌드업·측면 공격·코너킥처럼 미리 약속한 움직임이에요. 선수 점을 누르고 갈 곳을 누르면 화살표가 생기고, 재생을 누르면 순서대로 움직여요.</p>`;
+ if(!p)return list+`<p class="mute">아직 패턴이 없어요.</p>`;
  const M=patModel(t,p);if(tStep>M.N+1)tStep=M.N+1;if(tStep<1)tStep=1;
- const tools=`<div class="ptools edit-only">${[['r','침투','- -'],['p','패스','—'],['d','드리블','~']].map(([k,l,s])=>`<button class="tchip ${tTool===k?'on':''}" data-a="tTool" data-v="${k}"><i class="sw ${k}">${s}</i>${l}</button>`).join('')}
-  <span class="stepc"><button class="btn sm" data-a="tStep" data-v="-1" aria-label="이전 단계">◀</button><b>${tStep}단계</b><button class="btn sm" data-a="tStep" data-v="1" aria-label="다음 단계">▶</button></span>
+ const tools=`<div class="ptools edit-only"><div class="segs2 tseg">${[['r','침투','- -'],['p','패스','—'],['d','드리블','~']].map(([k,l,s])=>`<button class="${tTool===k?'on':''}" data-a="tTool" data-v="${k}"><i class="sw ${k}">${s}</i>${l}</button>`).join('')}</div>
+  <span class="stepc"><button data-a="tStep" data-v="-1" aria-label="이전 단계">◀</button><b>${tStep}단계</b><button data-a="tStep" data-v="1" aria-label="다음 단계">▶</button></span>
   <button class="btn sm" data-a="tUndo">되돌리기</button><button class="btn sm" data-a="tClrStep">이 단계 지우기</button>${Object.keys(p.st||{}).length?'<button class="btn sm" data-a="tStReset">출발 자리 되돌리기</button>':''}</div>`;
- const opRow=`<div class="tvsw" style="margin:0 0 8px"><button class="tchip sm ${p.op.on?'on':''}" data-a="tPatOpp" ${canEdit?'':'disabled'}>상대 표시</button>${p.op.on?`<select data-tf="pat.op.f" ${dis} aria-label="상대 포메이션" style="width:auto;min-height:34px;padding:2px 8px;font-size:13px">${FORMORD.map(k=>`<option value="${k}" ${k===p.op.f?'selected':''}>상대 ${FORM[k].name}</option>`).join('')}</select>`:''}</div>`;
- return `${list}<div class="pedit"><div class="pleft">${canEdit?tools:''}${opRow}${patSvg(t,p,canEdit)}<div class="row" style="margin-top:8px"><button class="btn pri" data-a="tPlay">▶ 재생</button>${tSel?`<span class="mute small">${esc(tSel)} 선택됨 · 갈 곳을 누르세요</span>`:''}</div></div>
+ const opRow=`<div class="tvsw"><button class="tchip sm ${p.op.on?'on':''}" data-a="tPatOpp" ${canEdit?'':'disabled'}>상대 표시</button>${p.op.on?`<select data-tf="pat.op.f" ${dis} aria-label="상대 포메이션" class="tsel">${FORMORD.map(k=>`<option value="${k}" ${k===p.op.f?'selected':''}>상대 ${FORM[k].name}</option>`).join('')}</select>`:''}</div>`;
+ return `${list}<div class="pedit"><div class="pleft">${canEdit?tools:''}${opRow}${patSvg(t,p,canEdit)}<div class="row" style="margin-top:8px"><button class="btn pri" data-a="tPlay">▶ 재생</button>${canEdit?`<span class="mute small">${tSel?esc(tSel)+' 선택됨 · 갈 곳을 누르세요':'선수를 누르고 갈 곳을 누르세요'}</span>`:''}</div></div>
   <div class="pright"><label>이름<input data-tf="pat.name" value="${esc(p.name)}" ${dis}></label>
   <label>상황<select data-tf="pat.sit" ${dis}>${TSIT.map(s=>`<option ${s===p.sit?'selected':''}>${s}</option>`).join('')}</select></label>
   <label>신호<input data-tf="pat.sig" value="${esc(p.sig)}" ${dis} placeholder="예: 센터백이 손 들면"></label>
   <label>설명<textarea data-tf="pat.desc" rows="4" ${dis} placeholder="누가 어디로 움직이는지, 주의할 점">${esc(p.desc)}</textarea></label>
-  ${patSteps(t,p)}<div class="row edit-only"><button class="btn" data-a="tPatDel">이 패턴 삭제</button></div></div></div>
-  <p class="mute small foot edit-only">도구(침투·패스·드리블)를 고르고 선수 점을 누른 뒤 갈 곳을 누르면 그 단계에 화살표가 생겨요. 1단계에서는 선수 점을 끌어서 출발 위치를 옮길 수 있고, 상대 점은 언제든 끌어서 옮길 수 있어요. 패스는 다른 선수 근처를 누르면 그 선수에게 붙어요. ▶로 다음 단계로 넘어가 이어서 그리고, 재생을 누르면 단계별로 움직여요. 그림은 공 있을 때 포메이션 자리를 기준으로 해요.</p>`}
+  ${patSteps(t,p)}<div class="row edit-only"><button class="btn" data-a="tPatDel">이 패턴 삭제</button></div></div></div>`}
 function patClick(e,svg){
  const t=tc(),p=t.pats.find(x=>x.id===tPatId);if(!p||!canEdit||tAnim)return;
  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse()),x=+q.x.toFixed(1),y=+q.y.toFixed(1);
@@ -2178,10 +2213,9 @@ function tvSP(t){
 function cardChanges(t,c){const out=[];if(c.ment!=null&&c.ment!==t.ment)out.push(`멘탈리티 → ${TMENT[c.ment]}`);
  Object.entries(c.ch||{}).forEach(([k,v])=>{const it=TIK[k];if(it&&it[2][v]!=null)out.push(`${it[1]} → ${it[2][v]}`)});return out}
 function tvCard(t){
- return `<div class="cards">${t.cards.map(c=>{const ch=cardChanges(t,c);return `<div class="tcard"><b>${esc(c.name)}</b>${c.memo?`<p>${esc(c.memo)}</p>`:''}${ch.length?`<div class="chs">${ch.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}<div class="row edit-only"><button class="btn sm" data-a="tCardEd" data-id="${c.id}">수정</button><button class="btn sm" data-a="tCardDel" data-id="${c.id}">삭제</button></div></div>`}).join('')}
- <button class="tcard add edit-only" data-a="tCardEd">+ 작전 카드 추가</button>${t.cards.length<2?'<button class="tcard add edit-only" data-a="tCardEx">예시 카드 넣기</button>':''}</div>
- ${t.cards.length?'':'<p class="mute">아직 작전 카드가 없어요.</p>'}
- <p class="mute small foot edit-only">작전 카드는 경기 중에 외칠 미리 약속한 변경이에요 (FM27의 경기 중 전술 조정처럼). 카드마다 바뀌는 멘탈리티·팀 지시가 같이 보여요.</p>`}
+ return `${t.cards.length?'<div class="cards">':''}${t.cards.map(c=>{const ch=cardChanges(t,c);return `<div class="tcard"><b>${esc(c.name)}</b>${c.memo?`<p>${esc(c.memo)}</p>`:''}${ch.length?`<div class="chs">${ch.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}<div class="row edit-only"><button class="btn sm" data-a="tCardEd" data-id="${c.id}">수정</button><button class="btn sm" data-a="tCardDel" data-id="${c.id}">삭제</button></div></div>`}).join('')}${t.cards.length?'</div>':''}
+ <div class="plist2" style="margin-top:${t.cards.length?10:0}px"><button class="pcard add edit-only" data-a="tCardEd">+ 작전 카드 추가</button>${t.cards.length<2?'<button class="pcard add edit-only" data-a="tCardEx">예시 카드 넣기</button>':''}</div>
+ ${t.cards.length?'':'<p class="mute">아직 작전 카드가 없어요.</p>'}`}
 function cardSheet(id){const t=tc(),c=t.cards.find(x=>x.id===id)||{id:'',name:'',memo:'',ch:{},ment:null};const rows=Object.entries(c.ch).concat([['','']]);
  const tiOpts=v=>`<option value="">(지시 고르기)</option>${TI.map(G=>`<optgroup label="${G.t}">${G.items.map(it=>`<option value="${it[0]}" ${it[0]===v?'selected':''}>${it[1]}</option>`).join('')}</optgroup>`).join('')}`;
  const row=([k,v],i)=>`<div class="row nw crow"><select class="ck" aria-label="바꿀 지시">${tiOpts(k)}</select><select class="cv" aria-label="값">${k&&TIK[k]?TIK[k][2].map((o,j)=>`<option value="${j}" ${+v===j?'selected':''}>${o}</option>`).join(''):''}</select></div>`;
@@ -2215,7 +2249,7 @@ async function tacImage(t){
   x.strokeRect(ox+4,oy+4,PW-8,PH-8);x.beginPath();x.moveTo(ox,oy+52.5*sy);x.lineTo(ox+PW,oy+52.5*sy);x.stroke();x.beginPath();x.arc(ox+34*sx,oy+52.5*sy,9.15*sx,0,7);x.stroke();
   x.strokeRect(ox+13.85*sx,oy+4,40.3*sx,16.5*sy);x.strokeRect(ox+13.85*sx,oy+PH-4-16.5*sy,40.3*sx,16.5*sy);
   x.fillStyle='#fff';x.font=`700 26px ${F}`;x.fillText(`${title} ${FORM[t[ph].f].name}`,ox,oy-14);
-  if(t.opp.on)oppPos(t.opp).forEach(([k,px,py])=>{x.fillStyle='#e5484d';x.beginPath();x.arc(ox+px*sx,oy+py*sy,14,0,7);x.fill();x.fillStyle='#fff';x.font=`700 11px ${F}`;x.textAlign='center';x.fillText(k,ox+px*sx,oy+py*sy+4);x.textAlign='left'});
+  if(t.opp.on)oppPos(t.opp,shapePos(t,ph).map(([,x,y])=>[x,y,1])).forEach(([k,px,py])=>{x.fillStyle='#e5484d';x.beginPath();x.arc(ox+px*sx,oy+py*sy,14,0,7);x.fill();x.fillStyle='#fff';x.font=`700 11px ${F}`;x.textAlign='center';x.fillText(k,ox+px*sx,oy+py*sy+4);x.textAlign='left'});
   shapePos(t,ph).forEach(([k,px,py])=>{const cx=ox+px*sx,cy=oy+py*sy;x.fillStyle=ph==='ip'?'#f4f6f8':'#0f1924';x.strokeStyle=ph==='ip'?'#0f1924':'#7fd1ff';x.lineWidth=3;x.beginPath();x.arc(cx,cy,22,0,7);x.fill();x.stroke();
    x.fillStyle=ph==='ip'?'#0f1924':'#fff';x.font=`700 15px ${F}`;x.textAlign='center';x.fillText(k,cx,cy+5);x.font=`600 16px ${F}`;x.fillStyle='#fff';x.lineWidth=4;x.strokeStyle='#0f1924';const r=tRoleOf(t,ph,k)[2];x.strokeText(r,cx,cy+42);x.fillText(r,cx,cy+42);x.textAlign='left'})};
  pitch(40,HD+60,'ip','공 있을 때');pitch(W-40-PW,HD+60,'oop','공 없을 때');
