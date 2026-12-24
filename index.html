@@ -46,7 +46,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=29b63df965"></script>
+<script src="config.js?v=1fa635b9ed"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -503,7 +503,7 @@ const bornT=p=>{const b=bornOf(p);return b?` <span class="mute" style="font-weig
 let GSVER=0; // Apps Script 코드 버전 (2부터 출생연도를 저장할 수 있음)
 const bornOK=()=>!API||GSVER>=2,BORN_OLD='출생연도를 저장하려면 Apps Script를 새 코드로 바꿔 다시 배포해 주세요';
 let PHOTOS=null; // {경기ID: 올린 시각}. null이면 Apps Script가 아직 사진 저장을 모르는 버전
-let KEY=lsGet(KEYK)||'',REV=null,canEdit=!API,dirty=0,saved=0,saving=false,timer=null,lastAt=null;
+let KEY=lsGet(KEYK)||'',REV=null,canEdit=!API,asGuest=false,dirty=0,saved=0,saving=false,timer=null,lastAt=null;
 let S=blank();try{const c=JSON.parse(lsGet(CACHE)||'null');if(c&&c.state)S=norm(c.state);else if(!API&&CFG.seed)S=norm(CFG.seed)}catch(e){}
 function save(){lsSet(CACHE,JSON.stringify({state:S}))}
 /* ---------- 계산 ---------- */
@@ -735,7 +735,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='29b63df965';let VERNEW='',verAt=0;
+const VER='1fa635b9ed';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -769,7 +769,7 @@ const chip=r=>r?`<span class="chip ${r}">${RK[r]}</span>`:'<span class="chip N">
 const hm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
 function setSt(cls,txt){$('#st').innerHTML=`<span class="dot ${cls}"></span>${esc(txt)}`;$('#stbar').classList.toggle('show',cls==='err'||!API);
  const x=$('#stx'),save=/저장/.test(txt);clearTimeout(stT);if(cls==='busy'){x.textContent=save?'저장 중…':'불러오는 중…';x.dataset.save=save?'1':''}else if(cls==='on'&&x.dataset.save){x.textContent='저장됨';x.dataset.save='';stT=setTimeout(()=>{x.textContent=''},2500)}else x.textContent='';
- $('#codeBtn').textContent=!API?'로컬 모드':canEdit?'운영진':'운영진 로그인'}
+ $('#codeBtn').textContent=!API?'로컬 모드':asGuest?'운영진으로 돌아가기':canEdit?'비회원 보기':'운영진 로그인'}
 let stT=0;
 function showSt(){
  if(!API)return setSt('','config.js에 Apps Script 주소가 없어서 이 브라우저에만 저장돼요');
@@ -812,9 +812,9 @@ async function load(quiet){
  if(!quiet)setSt('busy','시트에서 불러오는 중…');
  try{
   const r=await api({action:'load',key:KEY});
-  if(!r.ok){if(r.error==='auth'){const had=!!KEY;KEY='';lsSet(KEYK,null);canEdit=false;render();setSt('err','이 사이트는 코드가 있어야 볼 수 있어요');return codeSheet(had?'코드가 맞지 않아요':'지금은 보는 데도 코드가 필요해요')}throw new Error(r.error)}
+  if(!r.ok){if(r.error==='auth'){const had=!!KEY;KEY='';lsSet(KEYK,null);canEdit=asGuest=false;render();setSt('err','이 사이트는 코드가 있어야 볼 수 있어요');return codeSheet(had?'코드가 맞지 않아요':'지금은 보는 데도 코드가 필요해요')}throw new Error(r.error)}
   if(dirty>saved||saving)return;
-  S=norm(r.state);BASE=JSON.parse(JSON.stringify(S));REV=r.rev;PHOTOS=r.photos||null;GSVER=+r.ver||0;canEdit=!!r.canEdit;lastAt=new Date();save();render();showSt();
+  S=norm(r.state);BASE=JSON.parse(JSON.stringify(S));REV=r.rev;PHOTOS=r.photos||null;GSVER=+r.ver||0;if(!r.canEdit)asGuest=false;canEdit=!!r.canEdit&&!asGuest;lastAt=new Date();save();render();showSt();
  }catch(e){setSt('err','불러오기 실패 — 인터넷 연결이나 config.js 주소를 확인하고 새로고침을 눌러 주세요')}
 }
 function queueSave(){save();if(!API)return;dirty++;showSt();clearTimeout(timer);timer=setTimeout(push,1200)}
@@ -835,7 +835,7 @@ async function push(){
   else if(r.ok){REV=r.rev;saved=seq;lastAt=new Date();BASE=snap;failTry=0;if(mergeTry){mergeTry=0;toast('다른 곳에서 고친 내용과 합쳐서 저장했어요')}}
   else if(r.error==='conflict'&&BASE&&mergeTry<3){const th=norm(r.state);mergeTry++;S=norm(merge3(BASE,S,th));BASE=JSON.parse(JSON.stringify(th));REV=r.rev;save();render()}
   else if(r.error==='conflict'){mergeTry=0;S=norm(r.state);BASE=JSON.parse(JSON.stringify(S));REV=r.rev;saved=dirty;lastAt=new Date();save();render();openSheet('<h3>다른 곳에서 먼저 고쳤어요</h3><p>다른 운영진이 사이트나 시트에서 먼저 수정해서 최신 데이터로 다시 불러왔어요. 방금 바꾼 내용은 한 번 더 해 주세요.</p><div class="row"><button class="btn pri" data-a="close">확인</button></div>')}
-  else if(r.error==='auth'){canEdit=false;saved=dirty;render();toast('수정 권한이 없는 코드예요')}
+  else if(r.error==='auth'){canEdit=asGuest=false;saved=dirty;render();toast('수정 권한이 없는 코드예요')}
   else throw new Error(r.error);
  }catch(e){saving=false;lastErr=String(e&&e.message||e);try{console.error('save failed',e)}catch(_){}
   if(failTry<4){const wait=[2,5,10,20][failTry++];if(failTry===1)setSt('busy','시트에 저장 중… (한 번 더 시도해요)');else setSt('err',`저장 실패 — ${wait}초 뒤 다시 시도해요 (${lastErr})`);clearTimeout(timer);timer=setTimeout(push,wait*1000);return}
@@ -845,7 +845,7 @@ async function push(){
 function welcomeSheet(){
  openSheet(`<h3>${esc(TEAM.name)}</h3><p style="margin:6px 0 0">운영진이세요?</p>
   <div class="row" style="margin-top:14px"><button class="btn pri" data-a="iamStaff">운영진 — 코드 입력</button><button class="btn" data-a="iamGuest">운영진 아님 — 그냥 볼게요</button></div>
-  <p class="mute small foot">운영진이 아니면 코드 없이 경기 기록·출석·스쿼드를 볼 수 있어요. 나중에 위쪽 '운영진 코드 입력'으로 언제든 코드를 넣을 수 있어요.</p>`,false,true)}
+  <p class="mute small foot">운영진이 아니면 코드 없이 경기 기록·출석·스쿼드를 볼 수 있어요. 나중에 오른쪽 위 '운영진 로그인'으로 언제든 코드를 넣을 수 있어요.</p>`,false,true)}
 function codeSheet(msg){
  openSheet(`<h3>운영진 코드</h3>${msg?`<p style="color:var(--l)">${esc(msg)}</p>`:''}<input id="k_in" type="password" autocomplete="current-password" placeholder="운영진 코드" aria-label="운영진 코드"><div class="row" style="margin-top:12px"><button class="btn pri" data-a="setKey">확인</button>${KEY?'<button class="btn" data-a="logout">이 기기에서 코드 지우기</button>':''}<button class="btn ghost" data-a="close">닫기</button></div><p class="mute small foot">보기는 코드 없이 되고, 운영진 코드를 넣으면 수정까지 할 수 있어요. 코드는 이 기기에만 기억돼요.</p>`);
  $('#k_in').addEventListener('keydown',e=>{if(e.key==='Enter')A.setKey()});
@@ -1592,7 +1592,7 @@ function vData(){
    <div class="row edit-only" style="margin-top:10px">${ch.filter(c=>c.it.some(i=>!i.ack)).length>1?'<button class="btn" data-a="ackAll">지금 목록 전부 확인함</button>':''}${showAck&&nAck?'<button class="btn ghost" data-a="unackAll">숨긴 항목 모두 다시 보이기</button>':''}</div>
    <div class="row small" style="margin-top:12px">출석·점검 시작일 ${canEdit?`<input type="date" data-f="since" value="${esc(SINCE())}" aria-label="출석·점검 시작일" style="width:auto">`:`<b>${SINCE()?esc(fd(SINCE()))+'부터':'처음부터'}</b>`}</div>
    ${nAck?`<label class="row small mute" style="margin-top:10px;cursor:pointer"><input type="checkbox" data-a="showAck" ${showAck?'checked':''} style="width:18px;min-height:18px"> 확인해서 숨긴 항목도 보기 (${nAck}개)</label>`:''}<p class="mute small foot">경기·출석·스쿼드·득점 기록을 서로 대조해서 빠지거나 안 맞는 곳을 찾아요. 출석·점검 시작일 전 경기는 출석표·출석률·기록 점검에서 빠지고, 경기 결과·골·어시 기록은 그대로 남아요. 스쿼드·출석은 그 기록을 처음 남긴 경기부터 점검해요. 일부러 그렇게 둔 항목은 <b>확인함</b>을 누르면 목록과 대시보드 알림에서 빠져요. 내용이 달라지면(예: 득점 수가 바뀜) 다시 떠요.</p></div>
-  <div class="sec"><h3>화면</h3><div class="row"><button class="btn" data-a="theme" id="themeBtn">${isDark()?'라이트 모드':'나이트 모드'}</button><button class="btn" data-a="reload">새로고침</button></div></div>
+  <div class="sec"><h3>화면</h3><div class="row"><button class="btn" data-a="theme" id="themeBtn">${isDark()?'라이트 모드':'나이트 모드'}</button><button class="btn" data-a="reload">새로고침</button>${API?'<button class="btn" data-a="logout">운영진 로그아웃</button>':''}</div></div>
   <div class="sec"><h3>백업 · 내보내기</h3>
    <div class="row"><button class="btn pri" data-a="expJ">JSON 저장</button><button class="btn" data-a="cpJ">JSON 복사</button><button class="btn" data-a="expC">경기 기록 CSV</button><button class="btn ghost" data-a="reload">시트에서 다시 불러오기</button></div><p class="mute small foot">데이터는 구글 시트에 저장돼요. 아래는 따로 보관해 둘 백업용 파일이에요.</p>
    <details class="box edit-only"><summary>가져오기 (출생연도 · 업데이트 파일 · 백업 복원)</summary><textarea id="impT" rows="6"></textarea><div class="row" style="margin-top:8px"><input type="file" id="impF" accept=".json,application/json" style="width:auto"><button class="btn" data-a="imp">가져오기</button></div><p class="mute small foot">단톡방에 올라온 '홍길동 96년생' 같은 글을 그대로 붙여넣으면 선수 정보에 출생연도가 들어가요. 내보낸 백업 JSON은 지금 데이터를 통째로 덮어써요. 업데이트 파일은 들어 있는 항목만 바꾸고, 적용하기 전에 무엇이 바뀌는지 먼저 보여 줘요.</p></details></div>
@@ -1682,7 +1682,7 @@ const VIEWS={home:vHome,matches:vMatches,attendance:vAtt,squad:vSquad,players:vP
 if(YT){VIEWS.videos=vVideos;const a=document.createElement('a');a.href='#videos';a.textContent='영상';const mt=document.querySelector('.tabs a[href="#matches"]');if(mt)mt.after(a);loadVids()}
 if(TACT){VIEWS.tactics=vTac;const a=document.createElement('a');a.href='#tactics';a.textContent='전술(임시)';const sq=document.querySelector('.tabs a[href="#squad"]');if(sq)sq.after(a)}
 /* 운영진인지. 코드가 저장된 기기는 시트를 불러오기 전에도 운영진으로 봐서 데이터 탭이 깜빡이지 않게 함 */
-const staffView=()=>canEdit||(!!KEY&&REV===null);
+const staffView=()=>canEdit||(!!KEY&&REV===null&&!asGuest);
 function render(){
  closeMenu();
  const staff=staffView();let h=(location.hash||'#home').slice(1);if(h==='data'&&!staff){history.replaceState(null,'','#home');h='home'}const v=VIEWS[h]?h:'home';document.body.classList.toggle('guest',!staff);
@@ -1694,9 +1694,11 @@ window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 function commit(){queueSave();render()}
 const A={
  theme:()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;lsSet(THK,dark?'light':'dark');applyTheme()},
- code:()=>API?codeSheet():toast('config.js에 Apps Script 주소를 넣으면 시트와 연결돼요'),
- setKey:()=>{const v=$('#k_in').value.trim();if(!v)return;KEY=v;lsSet(KEYK,v);closeSheet();load()},
- logout:()=>{KEY='';lsSet(KEYK,null);lsSet(GUESTK,'1');canEdit=false;REV=null;closeSheet();render();load()},
+ code:()=>API?(canEdit||asGuest?A.viewAs():codeSheet()):toast('config.js에 Apps Script 주소를 넣으면 시트와 연결돼요'),
+ // 비회원 보기 ↔ 운영진으로 돌아가기
+ viewAs:()=>{asGuest=!asGuest;canEdit=!asGuest;closeSheet();render();showSt();toast(asGuest?'비회원에게 보이는 화면이에요':'운영진 화면으로 돌아왔어요')},
+ setKey:()=>{const v=$('#k_in').value.trim();if(!v)return;asGuest=false;KEY=v;lsSet(KEYK,v);closeSheet();load()},
+ logout:()=>{KEY='';lsSet(KEYK,null);lsSet(GUESTK,'1');canEdit=asGuest=false;REV=null;closeSheet();render();load()},
  iamStaff:()=>codeSheet(''),
  iamGuest:()=>{lsSet(GUESTK,'1');closeSheet()},
  reload:async()=>{if(dirty>saved&&!saving)return push();if(!saving&&await checkVer(true))return;load()},
