@@ -47,7 +47,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}:where(html.pv) :is(input,select,textarea){font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=9962a935c0"></script>
+<script src="config.js?v=fc04f66fa1"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -423,6 +423,9 @@ const POS=Object.keys(PN),POSORD=['GK','CB','LB','RB','CDM','CM','CAM','LM','RM'
 const PGRP={GK:'GK',CB:'DF',LB:'DF',RB:'DF',CDM:'MF',CM:'MF',CAM:'MF',LM:'MF',RM:'MF',LW:'FW',RW:'FW',ST:'FW'};
 // 자리 → [가장 맞는 포지션, 비슷한 포지션들]
 const SLOTPOS={ST:['ST',['CAM','LW','RW']],LS:['ST',['CAM','LW','RW']],RS:['ST',['CAM','RW','LW']],SS:['ST',['CAM']],LW:['LW',['LM','RW','ST']],RW:['RW',['RM','LW','ST']],CAM:['CAM',['CM','ST']],LCM:['CM',['CDM','CAM']],RCM:['CM',['CDM','CAM']],CM:['CM',['CDM','CAM']],CDM:['CDM',['CM','CB']],LDM:['CDM',['CM','CB']],RDM:['CDM',['CM','CB']],LM:['LM',['LW','LB','CM']],RM:['RM',['RW','RB','CM']],LWB:['LB',['LM','LW']],RWB:['RB',['RM','RW']],LB:['LB',['CB','LM']],RB:['RB',['CB','RM']],LCB:['CB',['CDM','LB']],RCB:['CB',['CDM','RB']],CB:['CB',['CDM','LB','RB']],GK:['GK',[]]};
+/* 왼쪽·오른쪽이 나뉘지만 포지션은 같은 자리(센터백·중앙 미드·투톱). 지난 스쿼드에서 자주 뛴 쪽을 배움 */
+const SIDED={LCB:['CB',-1],RCB:['CB',1],LDM:['MD',-1],RDM:['MD',1],LCM:['MD',-1],RCM:['MD',1],LS:['ST',-1],RS:['ST',1]};
+const mirror=k=>k&&SIDED[k]?(k[0]==='L'?'R':'L')+k.slice(1):'';
 const GROUP={};Object.entries(SLOTPOS).forEach(([k,v])=>GROUP[k]=PGRP[v[0]]);
 const GKO={FW:'공격',MF:'미드',DF:'수비',GK:'키퍼'};
 const OLDPOS={FW:'ST',MF:'CM',DF:'CB'};
@@ -589,6 +592,7 @@ function pstats(){
   if(m.lineup){if(!pre)Object.entries(qOf(m.lineup)).forEach(([n,a])=>{const s=g(n);s.apps++;s.lapps=(s.lapps||0)+1;s.q+=sum(a)});
    m.lineup.forEach(Qr=>Qr.s.forEach((sl,i)=>{const k=FORM[Qr.f].slots[i][0],c=SLOTPOS[k][0];sl.forEach(n=>{const s=g(n);s.slots[c]=(s.slots[c]||0)+1;s.grp[GROUP[k]]=(s.grp[GROUP[k]]||0)+1})}))}
  });
+ S.matches.forEach(m=>m.lineup&&m.lineup.forEach(Qr=>Qr.s.forEach((sl,i)=>{const d=SIDED[FORM[Qr.f].slots[i][0]];if(d)sl.forEach(n=>{const a=(g(n).side??={})[d[0]]??=[0,0],v=sl.length>1?.5:1;a[0]+=v*d[1];a[1]+=v})})));
  Object.values(st).forEach(s=>s.ap=s.goals+s.ast);
  return st;
 }
@@ -622,6 +626,8 @@ function fit(s,p,k){
   return all.some(x=>PGRP[x]===g)?4.5:7}
  let c=6;if(s){const ts=sum(Object.values(s.slots)),tg=sum(Object.values(s.grp));if(ts){c-=4*(s.slots[pr]||0)/ts;c-=1.5*sum(sim.map(x=>s.slots[x]||0))/ts;c-=2*(s.grp[g]||0)/tg}}
  return c}
+// 자주 뛴 쪽이면 조금 빼고 반대쪽이면 조금 더함 (최대 0.6). 등록 포지션 순위(1.2)를 뒤집지 않는 크기. 센터백과 중앙 미드는 서로 30%만 참고
+function sideFit(s,k){const d=SIDED[k],h=s&&s.side;if(!d||!h)return 0;const a=h[d[0]]||[0,0],b=d[0]==='ST'?[0,0]:h[d[0]==='CB'?'MD':'CB']||[0,0];return -.6*d[1]*(a[0]+.3*b[0])/(a[1]+.3*b[1]+2)}
 // 사람마다 뛰어야 할 쿼터 수(need)를 쿼터별 빈자리(capQ)에 나눠 넣기 (최대 유량). 안 되면 null
 function flowSched(list,need,ok,capQ){
  const P=list.filter(n=>need[n]>0),np=P.length,T=np+5,M=np+6,c=Array.from({length:M},()=>Array(M).fill(0));
@@ -709,7 +715,7 @@ function tryAssign(field,gk,st,prev,sd,forms){
   const units=play[q].map(n=>[n]).concat(pairs.filter((_,i)=>pq[i]===q));
   const pk={};if(q>0)lu[q-1].s.forEach((x,i)=>x.forEach(nm=>pk[nm]=FORM[lu[q-1].f].slots[i][0]));
   const n=Math.max(units.length,fi.length),Mx=[];
-  for(let i=0;i<n;i++){Mx.push([]);for(let j=0;j<n;j++){if(i>=units.length||j>=fi.length){Mx[i].push(0);continue}const k=sl[fi[j]][0];Mx[i].push(sum(units[i].map(nm=>fit(st[nm],P(nm),k)-(pk[nm]===k?1.2:0)))/units[i].length)}}
+  for(let i=0;i<n;i++){Mx.push([]);for(let j=0;j<n;j++){if(i>=units.length||j>=fi.length){Mx[i].push(0);continue}const k=sl[fi[j]][0];Mx[i].push(sum(units[i].map(nm=>fit(st[nm],P(nm),k)+sideFit(st[nm],k)-(pk[nm]===k?1.2:mirror(pk[nm])===k?.9:0)))/units[i].length)}}
   const as=hung(Mx);for(let i=0;i<units.length;i++){const j=as[i];if(j!=null&&j<fi.length){Qr.s[fi[j]]=units[i];cost+=Mx[i][j]}}
  }
  const qq={};field.forEach(n=>qq[n]=quota[n]/2);
@@ -796,7 +802,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='9962a935c0';let VERNEW='',verAt=0;
+const VER='fc04f66fa1';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -1206,7 +1212,7 @@ function pickSheet(qi,i,mode){
  const D=S.draft,Qr=D.lineup[qi],k=FORM[Qr.f].slots[i][0],cur=Qr.s[i]||[],q=qOf(D.lineup),att=attendees(),st=pstats(),F={};
  const inQ={};Qr.s.forEach((x,j)=>x.forEach(n=>inQ[n]=FORM[Qr.f].slots[j][0]));
  const cands=[...new Set([...att,...(D.gk?[D.gk]:[]),...Object.keys(q)])].filter(n=>!cur.includes(n)||mode!=='add');
- cands.forEach(n=>F[n]=fit(st[n],P(n),k));
+ cands.forEach(n=>F[n]=fit(st[n],P(n),k)+sideFit(st[n],k));
  cands.sort((a,b)=>(!!inQ[a])-(!!inQ[b])||F[a]-F[b]||tot(q[a])-tot(q[b])||a.localeCompare(b));
  pick={q:qi,i,mode};
  openSheet(`<h3>${qi+1}Q · ${k}${mode==='add'?' · 반쿼터 추가':''}</h3>
@@ -1908,6 +1914,7 @@ const A={
    ['인원','사람이 많으면 모두 똑같이 나눠요. 용병이 회원보다 많이 뛰지 않아요.'],
    ['반쿼터',"둘이 한 자리를 나눠 뛰고, 되도록 2~4쿼터에 넣어요. '반쿼터 없이'를 켜면 안 써요."],
    ['포지션','등록한 1~5순위 순서로 맞춰요. 없으면 지난 스쿼드를 따라요.'],
+   ['좌우','센터백, 중앙 미드, 투톱은 지난 스쿼드에서 자주 뛴 쪽에 넣어요.'],
    ...(DUTY?[['촬영','4쿼터 모두 쉬는 사람이 맡아요. 운영진이 먼저예요.'],['레프리','2쿼터와 4쿼터에 쉬는 사람이 맡아요.']]:[])
   ].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="mute small" style="margin:14px 0 0">배치한 뒤 자리를 누르면 직접 바꿀 수 있어요.</p>
   <div class="row" style="margin-top:14px"><button class="btn" data-a="close">닫기</button></div>`,false,true),
