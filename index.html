@@ -47,7 +47,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=47bc4fac3c"></script>
+<script src="config.js?v=f0168a6deb"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -365,7 +365,7 @@ select{appearance:none;-webkit-appearance:none;padding-inline-end:30px;backgroun
  .pcx{display:none}.phx{display:inline}.sqs,.sqg{padding-top:14px}.sqs h2{font-size:22px}
  .sqs .sqf{grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:8px}.sqs .sqf label{grid-column:span 4;font-size:10.5px;gap:2px}.sqs .sqf label:nth-child(1){grid-column:span 5}.sqs .sqf label:nth-child(2){grid-column:span 3}.sqs .sqf.f7 label:nth-child(n+4){grid-column:span 3}.sqs .sqf :is(input,select){font-size:13px;min-height:32px;padding:3px 8px}.sqs .sqf select{padding-inline-end:20px;background-position:right 6px center}.sqs .sqf input[type=date]::-webkit-calendar-picker-indicator{margin-inline-start:0}
  .sqs .atb{margin-top:10px}.sqs .ath{font-size:13px;flex-wrap:nowrap;gap:6px}.sqs select.addb{min-height:28px;font-size:12px;padding:0 22px 0 9px;background-position:right 7px center;border-radius:8px}
- .sqs .atl{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;margin-top:6px}.sqs .pp{justify-content:space-between;gap:1px;padding:0 1px 0 9px;font-size:12.5px;min-height:28px}.sqs .pp .pname{font-size:12.5px}.sqs .pp>button:not(.pname):not(.ppos){width:21px;height:26px;font-size:13px}.sqs .pp:is(.m,.w),.sqs .pp:has(.rq){grid-column:span 2}.sqs .pp:has(.rq) .rq:last-of-type,.sqs .pp.m>.ppos{margin-inline-end:auto}
+ .sqs .atl{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;margin-top:6px}.sqs .pp{justify-content:space-between;gap:1px;padding:0 1px 0 9px;font-size:12.5px;min-height:28px}.sqs .pp .pname{font-size:12.5px}.sqs .pp>button:not(.pname):not(.ppos){width:21px;height:26px;font-size:13px}.sqs .pp:is(.m,.w),.sqs .pp:has(.rq){grid-column:span 2}.sqs .pp.m.w3{grid-column:span 3}.sqs .pp.m .pname{flex:0 0 auto;max-width:92px}.sqs .pp.m .ppos{margin-left:4px}.sqs .pp:has(.rq) .rq:last-of-type,.sqs .pp.m>.ppos{margin-inline-end:auto}
  .sqs .qopt{margin-top:9px;gap:6px 10px;flex-wrap:nowrap;font-size:12px;white-space:nowrap}.sqs .qopt .segs2 button{min-height:24px;font-size:12px;padding:0 10px}.sqs .qsw{font-size:12px;gap:5px;margin-inline-start:auto}.sqs .qsw input{width:17px;min-height:17px;height:17px}
  .sqs .sqt{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.sqs .sqt>.btn{flex:1 1 auto;min-height:32px;padding:0 6px;font-size:12.5px}.sqs .sqt>.btn:nth-child(-n+4){flex:1 1 calc(25% - 6px)}
  .tac .tools>.btn,.row.fill>.btn{flex:1 1 auto}.row.fill{gap:10px}
@@ -791,7 +791,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='47bc4fac3c';let VERNEW='',verAt=0;
+const VER='f0168a6deb';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -1145,7 +1145,7 @@ function vSquad(){
     <select data-f="addAtt" class="addb"><option value="">회원 추가</option>${memNot.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select>
     <select data-f="addMerc" class="addb"><option value="">용병 추가</option>${ph?'<option value="__new">+ 새 이름 입력</option>':''}${mercAll.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select>
     ${ph?'':'<span class="row nmrc" style="flex-wrap:nowrap"><input id="newMerc" placeholder="새 용병 이름"><button class="btn" data-a="newMerc">추가</button></span>'}</div>
-   <div class="atl">${att.map(n=>{const nm=ph?sn(n):n,m=isMerc(n);return `<span class="pp ${m?'m':''} ${nm.length>2?'w':''}"><button class="pname" data-a="ruleP" data-n="${esc(n)}" aria-label="${esc(n)} 뛸 쿼터 정하기">${esc(nm)}</button>${ruleBadge(n)}${m?` <small class="mute pcx">용병</small><button class="ppos ${posShort(P(n))?'':'no'}" data-a="editP" data-n="${esc(n)}" data-sq="1" aria-label="${esc(n)} 포지션 고르기">${esc(posShort(P(n))||'포지션')}</button>`:''}<button data-a="rmAtt" data-n="${esc(n)}" aria-label="${esc(n)} 빼기">×</button></span>`}).join('')}</div></div>
+   <div class="atl">${att.map(n=>{const nm=ph?sn(n):n,m=isMerc(n),wd=m?nm.length*13+(posShort(P(n))||'포지션가').length*8.5+(ruleBadge(n)?28:0):0;return `<span class="pp ${m?'m':''} ${wd>62?'w3':nm.length>2?'w':''}"><button class="pname" data-a="ruleP" data-n="${esc(n)}" aria-label="${esc(n)} 뛸 쿼터 정하기">${esc(nm)}</button>${ruleBadge(n)}${m?` <small class="mute pcx">용병</small><button class="ppos ${posShort(P(n))?'':'no'}" data-a="editP" data-n="${esc(n)}" data-sq="1" aria-label="${esc(n)} 포지션 고르기">${esc(posShort(P(n))||'포지션')}</button>`:''}<button data-a="rmAtt" data-n="${esc(n)}" aria-label="${esc(n)} 빼기">×</button></span>`}).join('')}</div></div>
   <div class="qopt edit-only"><span>용병 최소<span class="phx"> 쿼터</span></span><span class="segs2">${[2,2.5,3].map(v=>{const eff=D.whole&&D.mercMin===2.5?3:D.mercMin;return `<button class="${v===eff?'on':''}" data-a="mercMin" data-v="${v}" ${D.whole&&v===2.5?'disabled title="반쿼터 없이에서는 쓸 수 없어요"':''}>${v}<span class="pcx">쿼터</span></button>`}).join('')}</span>
    <label class="qsw"><input type="checkbox" data-f="d_whole" ${D.whole?'checked':''}> 반쿼터 없이<span class="pcx"> (2·3·4쿼터로만)</span></label></div>
   <div class="tools sqt"><button class="btn pri edit-only" data-a="auto">자동 배치</button><button class="btn edit-only" data-a="shuffle">다시 섞기</button><button class="btn edit-only" data-a="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn edit-only" data-a="clearL">비우기</button>${DUTY?'<button class="btn edit-only" data-a="dutyFill">촬영·레프리<span class="pcx"> 채우기</span></button>':''}<button class="btn" data-a="img">이미지<span class="pcx"> 만들기</span></button><button class="btn" data-a="kakao">카톡 <span class="pcx">텍스트 </span>복사</button><button class="btn edit-only" data-a="toMatch">경기 기록에 저장</button></div>
