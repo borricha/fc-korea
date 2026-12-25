@@ -53,7 +53,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}:where(html.pv) :is(input,select,textarea){font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=2853760bea"></script>
+<script src="config.js?v=cdb95aef6f"></script>
 <script>(function(){var C=window.FC_CONFIG||{},id=C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 var th=C.theme;if(!th)return;var v=function(o){o=o||{};return(o.accent?'--red:'+o.accent+';':'')+(o.head?'--head:'+o.head+';':'')+(o.pitch?'--pitch:'+o.pitch+';':'')+(o.bar?'--bar:'+o.bar+';':'')};
 document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dark]{'+v(th.dark)+'}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){'+v(th.dark)+'}}</style>')})()</script>
@@ -64,7 +64,7 @@ document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dar
 <style>
 .top{background:var(--head);color:#fff}
 .top .in{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
-.top h1{font-size:clamp(28px,4.6vw,40px);display:flex;align-items:center;gap:12px}.top h1 img{width:clamp(38px,6vw,48px);height:auto;border-radius:10px;flex:none}
+.top h1{font-size:clamp(28px,4.6vw,40px);display:flex;align-items:center;gap:12px}.top h1 img{width:clamp(38px,6vw,48px);height:auto;border-radius:10px;flex:none}.top h1 img.mk{border-radius:0;width:clamp(48px,7vw,60px);margin:-7px -5px -7px -4px}
 .top .rec{font-size:14px;opacity:.92;padding-bottom:4px}
 .tabs{display:flex;gap:2px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:12px max(4vw,16px) 0;scrollbar-width:none}
 .tabs a{flex:none;color:#fff;text-decoration:none;padding:10px 14px 12px;border-radius:10px 10px 0 0;font-weight:500;opacity:.85;min-height:44px}
@@ -73,7 +73,7 @@ document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dar
 .proto{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 0;font-size:13px;color:var(--mute)}
 </style>
 <header class="top">
-  <div class="in"><h1><img id="tlogo" alt="" hidden><span id="tname">FC 꼬레아</span></h1><div class="hr"><span id="stx" role="status"></span><button data-a="mobView" id="mobBtn" hidden>모바일 보기</button><button data-a="code" id="codeBtn">운영진 로그인</button></div></div>
+  <div class="in"><h1><img id="tlogo" class="mk" alt="" src="logo.png"><span id="tname">FC 꼬레아</span></h1><div class="hr"><span id="stx" role="status"></span><button data-a="mobView" id="mobBtn" hidden>모바일 보기</button><button data-a="code" id="codeBtn">운영진 로그인</button></div></div>
   <nav class="tabs" aria-label="메뉴">
     <a href="#home">대시보드</a><a href="#matches">경기</a><a href="#attendance">출석</a><a href="#squad">스쿼드</a><a href="#players">선수</a><a href="#data" class="staff-only">데이터</a>
   </nav>
@@ -827,7 +827,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='2853760bea';let VERNEW='',verAt=0;
+const VER='cdb95aef6f';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
