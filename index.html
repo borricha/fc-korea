@@ -53,7 +53,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}:where(html.pv) :is(input,select,textarea){font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=418526f3e4"></script>
+<script src="config.js?v=e845227d2a"></script>
 <script>/* 임시 스쿼드 메이커 (?maker=1): 팀 기록과 따로, 시트 '상대팀' 탭의 한 줄에만 저장하는 별도 창 */
 if(/[?&]maker=1(&|$)/.test(location.search)){document.documentElement.classList.add('qk');window.FC_CONFIG={maker:1,api:(window.FC_CONFIG||{}).api,site:(window.FC_CONFIG||{}).id||'fc-korea',id:'squad-maker',team:{name:'스쿼드 메이커',title:'스쿼드 메이커'},ask:false,tactics:false,theme:{light:{accent:'#2463c4',head:'#1b2a41'},dark:{accent:'#4f8ae8',head:'#141f30'}}}}
 (function(){var C=window.FC_CONFIG||{},id=C.site||C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
@@ -864,7 +864,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='418526f3e4';let VERNEW='',verAt=0;
+const VER='e845227d2a';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -1321,8 +1321,8 @@ async function mkLoad(quiet){
   const t=mkRow(r),first=REV===null,ed=canEdit;REV=r.rev;MK.at=Date.now();lastAt=new Date();if(!r.canEdit)asGuest=false;canEdit=!!r.canEdit&&!asGuest;
   if(!quiet&&KEY&&!r.canEdit)toast('코드가 맞지 않아서 보기만 할 수 있어요');
   const nw=first||t!==MK.txt;if(nw){S=mkOpen(t);MK.txt=t;MK.base=JSON.parse(JSON.stringify(S));undo=[]}
-  // 시트에 저장하기 전에 이 기기에서 만들던 게 있으면 한 번만 옮김
-  let mv=false;if(!t&&canEdit&&!S.players.length)try{const c=JSON.parse(lsGet(CACHE)||'null');if(c&&c.state&&(c.state.players||[]).length){S=norm(c.state);mv=MK.mv=true;queueSave();toast('이 기기에 있던 스쿼드를 시트로 옮겼어요')}}catch(e){}
+  // 시트에 저장하기 전에 이 기기에서 만들던 게 있고 시트가 비어 있으면 한 번만 옮김 (옮기고 나면 기기에서는 지움)
+  let mv=false;if(canEdit&&!S.players.length)try{const c=JSON.parse(lsGet(CACHE)||'null');if(c&&c.state&&(c.state.players||[]).length){S=norm(c.state);mv=MK.mv=true;queueSave();toast('이 기기에 있던 스쿼드를 시트로 옮겼어요')}}catch(e){}
   if(nw||mv||ed!==canEdit)mkDraw();
   showSt();
  }catch(e){setSt('err','불러오기 실패 — 인터넷 연결을 확인하고 새로고침을 눌러 주세요')}
