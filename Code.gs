@@ -62,8 +62,9 @@ function doPost(e) {
   try {
     if (p.action === 'load') {
       if (!canView) return json_({ ok: false, error: 'auth' });
-      return json_({ ok: true, canEdit: canEdit, rev: getRev_(), state: canEdit ? readState_() : forGuest_(readState_()), photos: photoIndex_(), ver: 2 });   // ver 2: 출생연도 열을 앎
+      return json_({ ok: true, canEdit: canEdit, rev: getRev_(), state: canEdit ? readState_() : forGuest_(readState_()), photos: photoIndex_(), ver: 3 });   // ver 2: 출생연도 열을 앎, 3: 임시 스쿼드(temp)를 앎
     }
+    if (p.action === 'temp') return json_(tempAction_(p));   // 임시 스쿼드는 코드 없이 보고 고침
     if (p.action === 'photo') {
       if (!canView) return json_({ ok: false, error: 'auth' });
       return json_(photoAction_(p, canEdit));
@@ -156,6 +157,34 @@ function forGuest_(s) {
   Object.keys((s && s.teams) || {}).forEach(function (n) { s.teams[n].phone = ''; });
   return s;
 }
+/** 임시 스쿼드 메이커: '상대팀' 탭의 (임시 스쿼드) 줄 메모 칸 하나만 읽고 씀. 링크를 아는 사람은 누구나 쓸 수 있어서 이 줄 말고는 아무것도 건드리지 않음.
+ *  memo가 없으면 읽기만. was는 마지막으로 받은 내용이고, 그사이 바뀌었으면 conflict와 지금 내용을 돌려줌 */
+const TEMP_ROW = '(임시 스쿼드)', TEMP_MAX = 20000;
+function tempAction_(p) {
+  const read = function () {
+    const sh = sheet_(TAB.teams), r = keyRows_(sh)[TEMP_ROW];
+    return r ? str_(sh.getRange(r, HEAD.teams.indexOf('메모') + 1, 1, 1).getDisplayValues()[0][0]) : '';
+  };
+  if (p.memo == null) return { ok: true, t: read() };
+  const txt = String(p.memo);
+  if (txt.length > TEMP_MAX) return { ok: false, error: 'too_long' };
+  let o = null;
+  try { o = JSON.parse(txt); } catch (err) {}
+  if (!o || !Array.isArray(o.players) || o.players.length > 60 || !o.draft || typeof o.draft !== 'object') return { ok: false, error: 'bad_temp' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const cur = read();
+    if (cur !== str_(p.was)) return { ok: false, error: 'conflict', t: cur };
+    const out = JSON.stringify({ v: 1, players: o.players, draft: o.draft });
+    patchRows_(TAB.teams, 'teams', [{ key: TEMP_ROW, row: teamRow_(TEMP_ROW, { memo: out }) }]);
+    SpreadsheetApp.flush();
+    return { ok: true, t: out };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function videosAction_(p, canEdit) {
   const res = { ok: true };
   if (p.refresh) {

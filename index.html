@@ -53,7 +53,7 @@ a.btn{text-decoration:none;color:inherit}.btn:hover{border-color:var(--ink)}.btn
 @media (pointer:coarse){input,select,textarea{font-size:16px}}:where(html.pv) :is(input,select,textarea){font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="config.js?v=e845227d2a"></script>
+<script src="config.js?v=2e85b3d38e"></script>
 <script>/* 임시 스쿼드 메이커 (?maker=1): 팀 기록과 따로, 시트 '상대팀' 탭의 한 줄에만 저장하는 별도 창 */
 if(/[?&]maker=1(&|$)/.test(location.search)){document.documentElement.classList.add('qk');window.FC_CONFIG={maker:1,api:(window.FC_CONFIG||{}).api,site:(window.FC_CONFIG||{}).id||'fc-korea',id:'squad-maker',team:{name:'스쿼드 메이커',title:'스쿼드 메이커'},ask:false,tactics:false,theme:{light:{accent:'#2463c4',head:'#1b2a41'},dark:{accent:'#4f8ae8',head:'#141f30'}}}}
 (function(){var C=window.FC_CONFIG||{},id=C.site||C.id||'fc-korea';try{var t=localStorage.getItem(id+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
@@ -75,7 +75,7 @@ document.write('<style id="teamTheme">:root{'+v(th.light)+'}:root[data-theme=dar
 .proto{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 0;font-size:13px;color:var(--mute)}
 </style>
 <header class="top">
-  <div class="in"><h1><img id="tlogo" class="mk" alt="" src="logo.png"><span id="tname">FC 꼬레아</span></h1><div class="hr"><span id="stx" role="status"></span><button data-a="mobView" id="mobBtn" hidden>모바일 보기</button><button data-a="code" id="codeBtn">운영진 로그인</button><a class="qkb edit-only" href="./">팀 사이트</a></div></div>
+  <div class="in"><h1><img id="tlogo" class="mk" alt="" src="logo.png"><span id="tname">FC 꼬레아</span></h1><div class="hr"><span id="stx" role="status"></span><button data-a="mobView" id="mobBtn" hidden>모바일 보기</button><button data-a="code" id="codeBtn">운영진 로그인</button><a class="qkb" href="./" hidden>팀 사이트</a></div></div>
   <nav class="tabs" aria-label="메뉴">
     <a href="#home">대시보드</a><a href="#matches">경기</a><a href="#attendance">출석</a><a href="#squad">스쿼드</a><a href="#players">선수</a><a href="#data" class="staff-only">데이터</a>
   </nav>
@@ -196,14 +196,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
 .qt td.q{width:44px;text-align:center}.qt .tag{font-size:11px;border-radius:5px;padding:1px 5px;background:var(--card);color:var(--mute);margin-left:4px;white-space:nowrap}
 .qt .wc{padding-block:4px}.wt{position:relative;display:inline-flex;align-items:center;justify-content:flex-end;min-height:30px;min-width:42px;padding:0 20px 0 8px;border-radius:8px;background:var(--weak);color:var(--ink);font-weight:600}.wt::after{content:'';position:absolute;right:8px;top:50%;width:5px;height:5px;margin-top:-4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);opacity:.55}.wt.on{background:var(--red);color:#fff}.wt:focus-within{outline:2px solid var(--red);outline-offset:2px}.wt select{position:absolute;inset:-4px 0;width:100%;height:auto;min-height:0;opacity:0;cursor:pointer;padding:0;border:0}.wbar{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px}.wbar span{flex:1}
 @media(max-width:600px){.qt :is(th,td){padding-inline:4px}.qt td.q{width:32px;padding-inline:2px}.qt th.q{padding-inline:2px}.qt .tag{padding:1px 4px;margin-left:3px;font-size:10.5px}.wt{min-width:40px;padding:0 17px 0 6px}.wt::after{right:6px}}@media(max-width:380px){.qt :is(th,td){padding-inline:3px}.qt td.q{width:28px;padding-inline:1px}}
-.qkb{display:none;color:#fff;font-size:13px;opacity:.85;text-underline-offset:3px}.qk :is(.tabs,#mobBtn,#tlogo){display:none!important}.qk .qkb{display:inline}.qk .top .in{padding-bottom:16px;align-items:center}
+.qkb{display:none;color:#fff;font-size:13px;opacity:.85;text-underline-offset:3px}.qk :is(.tabs,#mobBtn,#tlogo){display:none!important}.qk .qkb:not([hidden]){display:inline}.qk .top .in{padding-bottom:16px;align-items:center}
 .mka{display:flex;gap:8px;margin-top:14px}.mka input{flex:1;min-width:0;min-height:44px}.mka .btn{min-height:44px;padding:0 18px;font-size:15px}.mke{margin:12px 2px 0;line-height:1.7}.mkf{margin:28px 0 0}
 .mkh{display:flex;align-items:center;justify-content:space-between;margin-top:16px}.mkh .qsw{color:var(--mute)}
 .mkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:32px;margin-top:6px;border-top:1px solid var(--line)}
 .mkr{display:grid;grid-template-columns:minmax(0,1fr) auto 54px 34px;align-items:center;gap:6px;min-height:42px;border-bottom:1px solid var(--line)}
 .mkr button{border:0;background:none;cursor:pointer;color:inherit}.mkn{text-align:left;min-height:40px;padding:0 0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}.mkn b{font-weight:600}.mkn .rq{font-size:11px;font-weight:700;color:#fff;background:var(--red);border-radius:5px;padding:1px 5px;margin-left:5px}.mkn .rq.off{background:#5f6368}
 .mkr .mkp{min-height:30px;padding:0 10px;border-radius:8px;background:var(--weak);font-size:12.5px;font-weight:600;white-space:nowrap}.mkr .mkp.no{color:var(--mute);font-weight:500}.mkr .wt{font-size:12.5px;justify-self:stretch;min-width:0}.mkg{text-align:center;font-size:12.5px;font-weight:700;color:var(--mute)}.mkr .mkx{min-height:40px;color:var(--mute);font-size:17px}
-.nob :is(.q4b>p,.bench){display:none}.mk h2{overflow-wrap:anywhere}
+.gkq{font-size:11px;font-weight:600}.nob :is(.q4b>p,.bench){display:none}.mk h2{overflow-wrap:anywhere}
 .mkl1{display:block;font-size:13px;color:var(--mute);margin-top:10px}.mkl1 input{margin-top:4px}
 .qt .tag.m{background:var(--red);color:#fff}.qt .bad{color:var(--l);font-weight:700}.qt .good{color:var(--w)}
 details.box{background:var(--card);border-radius:12px;padding:12px 16px;margin-top:14px}details.box summary{cursor:pointer;font-weight:500;min-height:28px}
@@ -615,7 +615,10 @@ const isMerc=n=>P(n)?.type==='merc';
 const played=m=>m.gf!=null&&m.ga!=null&&m.gf!==''&&m.ga!=='';
 const res=m=>!played(m)?null:+m.gf>+m.ga?'W':+m.gf<+m.ga?'L':'D';
 const sortedM=()=>[...S.matches].sort((a,b)=>a.date.localeCompare(b.date)||String(a.time).localeCompare(String(b.time)));
-function qOf(lu){const r={};(lu||[]).forEach((Qr,qi)=>Qr.s.forEach(sl=>sl.forEach(n=>{(r[n]??=[0,0,0,0])[qi]+=sl.length>1?.5:1})));return r}
+// 네 쿼터를 다 키퍼로 뛴 사람(전문 키퍼)이 아니면, 키퍼를 본 쿼터는 출전 쿼터로 세지 않음. gkOf: 세지 않은 키퍼 쿼터 {이름:[1Q..4Q]}
+const gkOf=lu=>{const g={};(lu||[]).forEach((Qr,qi)=>{const x=Qr.s[FORM[Qr.f].slots.findIndex(z=>z[0]==='GK')]||[];x.forEach(n=>{(g[n]??=[0,0,0,0])[qi]+=x.length>1?.5:1})});Object.keys(g).forEach(n=>{if(sum(g[n])>=4)delete g[n]});return g};
+function qOf(lu){const r={},g=gkOf(lu);(lu||[]).forEach((Qr,qi)=>Qr.s.forEach(sl=>sl.forEach(n=>{(r[n]??=[0,0,0,0])[qi]+=sl.length>1?.5:1})));Object.entries(g).forEach(([n,a])=>a.forEach((v,i)=>r[n][i]-=v));return r}
+const qTxt=(n,a,g)=>`${fq(sum(a))}${g[n]?` (GK ${fq(sum(g[n]))})`:''}`;
 const tot=a=>a?sum(a):0;
 function season(){const ms=sortedM().filter(played);const t={W:0,D:0,L:0,gf:0,ga:0,n:ms.length};ms.forEach(m=>{t[res(m)]++;t.gf+=+m.gf;t.ga+=+m.ga});return{t,ms}}
 // 경기기록에 저장된 날짜인지: 스쿼드를 저장했거나 스코어가 있는 경기. 다음 경기 참석자·취소된 날짜는 출석으로 치지 않음
@@ -685,15 +688,17 @@ function tryAssign(field,gk,st,prev,sd,forms){
  const rand=rng(sd),key={};field.forEach(n=>key[n]=rand());
  const D=S.draft;
  /* 쿼터 규칙: '꼭 뜀' 쿼터는 먼저 넣고, '쉼' 쿼터에는 안 넣고, 정하지 않은 쿼터는 다른 사람처럼 나눔.
-    고정 골키퍼가 쉬는 쿼터는 골키퍼 자리까지 필드 참석자로 채움 */
+    고정 골키퍼가 쉬는 쿼터는 참석자 중 한 명(골키퍼 포지션 먼저)이 골키퍼를 보고, 그 쿼터는 출전 쿼터로 치지 않음 */
  const RI={},AL={};field.forEach(n=>{const r=ruleOf(n);RI[n]=r?r.i:[];AL[n]=[0,1,2,3].filter(q=>!(r&&r.o.includes(q)))});
  const gkR=gk?ruleOf(gk):null,gkIn=q=>!!gk&&!(gkR&&gkR.o.includes(q));
- const slots=[0,1,2,3].map(q=>gk&&!gkIn(q)?11:10);
+ const slots=[10,10,10,10],KP=[null,null,null,null],kc={};let kcost=0;
+ for(let q=0;q<4;q++){if(!gk||gkIn(q))continue;const f=n=>fit(st[n],P(n),'GK'),c=field.filter(n=>AL[n].includes(q)).map(n=>[n,f(n),kc[n]||0,RI[n].includes(q)?1:0,rand()]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[3]-b[3]||a[4]-b[4])[0];if(!c)continue;
+  const n=KP[q]=c[0];kc[n]=(kc[n]||0)+1;kcost+=c[1];AL[n]=AL[n].filter(x=>x!==q);RI[n]=RI[n].filter(x=>x!==q)}
  const reqIn=[0,1,2,3].map(q=>field.filter(n=>RI[n].includes(q)));
  const room=[0,1,2,3].map(q=>Math.min(slots[q],field.filter(n=>AL[n].includes(q)).length));   // 쿼터마다 실제로 채울 수 있는 자리
  const capN={},floor={},quota={};field.forEach(n=>{capN[n]=AL[n].length*2;floor[n]=RI[n].length*2;quota[n]=floor[n]});
  // 직접 정한 목표는 그대로 고정하고, 남는 시간만 나머지 사람이 나눔
- const FX=field.filter(n=>wantOf(n)!=null);FX.forEach(n=>{capN[n]=floor[n]=quota[n]=wantOf(n)*2});
+ const FX=field.filter(n=>wantOf(n)!=null);FX.forEach(n=>{capN[n]=floor[n]=quota[n]=Math.min(wantOf(n),AL[n].length)*2});
  const avg=n=>st[n]&&st[n].apps?st[n].q/st[n].apps:0;
  const under=n=>prev.q[n]!=null&&prev.q[n]<3;
  /* 몫은 반쿼터 단위(자리 × 2). '반쿼터 없이'면 2칸(1쿼터)씩만. 사람마다 '꼭 뜀' 수만큼은 깔고 시작하고 '쉼'을 뺀 쿼터 수까지만 받음.
@@ -758,7 +763,7 @@ function tryAssign(field,gk,st,prev,sd,forms){
  const{play,pairs,pq}=sch;
  const lu=forms.map(f=>({f,s:FORM[f].slots.map(()=>[])}));let cost=FX.length?20*Math.max(0,Math.max(...room)-Math.min(...room)-1):0;
  // 쿼터 q에 뛰는 사람(units)과 채울 자리(fi)의 비용표. 앞 쿼터(full이면 뒤 쿼터도)와 같은 자리면 조금 유리하게
- const cells=lu.map((Qr,q)=>{const sl=FORM[Qr.f].slots,gi=sl.findIndex(x=>x[0]==='GK');if(gkIn(q))Qr.s[gi]=[gk];return{sl,fi:sl.map((_,i)=>i).filter(i=>i!==gi||(gk&&!gkIn(q))),units:play[q].map(n=>[n]).concat(pairs.filter((_,i)=>pq[i]===q))}});
+ const cells=lu.map((Qr,q)=>{const sl=FORM[Qr.f].slots,gi=sl.findIndex(x=>x[0]==='GK');if(gkIn(q))Qr.s[gi]=[gk];else if(KP[q])Qr.s[gi]=[KP[q]];return{sl,fi:sl.map((_,i)=>i).filter(i=>i!==gi),units:play[q].map(n=>[n]).concat(pairs.filter((_,i)=>pq[i]===q))}});
  const lab=q=>{const m={};if(q>=0&&q<4)lu[q].s.forEach((x,i)=>x.forEach(nm=>m[nm]=[cells[q].sl[i][0],x.length]));return m},stay=(a,k)=>a===k?1.2:mirror(a)===k?.9:0;
  const odd=(nm,k)=>P(nm)?.pos&&fit(st[nm],P(nm),k)>=7?3:0; // 전혀 다른 줄(예: 공격수를 수비에)로 밀리는 건 더 크게 피함
  const mat=(q,full,extra)=>{const{sl,fi,units}=cells[q],pk=lab(q-1),nx=full?lab(q+1):{},n=Math.max(units.length,fi.length),M=[];
@@ -777,7 +782,7 @@ function tryAssign(field,gk,st,prev,sd,forms){
    const cur=units.map(u=>{const j=fi.findIndex(i=>lu[q].s[i]===u);return j<0?null:j}),as=hung(M);if(val(as)<val(cur)-1e-6){put(q,as);ch=true}}
   if(!ch)break}
  for(let q=0;q<4;q++){const M=mat(q),{fi,units}=cells[q];units.forEach((u,i)=>{const j=fi.findIndex(x=>lu[q].s[x]===u);if(j>=0)cost+=M[i][j]+sum(u.map(nm=>odd(nm,cells[q].sl[fi[j]][0])))/u.length})}
- cost+=MW*lack();
+ cost+=MW*lack()+kcost;
  const qq={};field.forEach(n=>qq[n]=quota[n]/2);
  return{lineup:lu,quota:qq,cost};
 }
@@ -785,7 +790,7 @@ function autoAssign(){
  const D=S.draft,gk=D.gk,field=attendees().filter(n=>n!==gk),st=pstats(),prev=prevInfo(D.date),forms=D.lineup.map(x=>x.f);
  const gkR=gk?ruleOf(gk):null;
  for(let q=0;q<4;q++){const n=field.filter(x=>(ruleOf(x)||{i:[]}).i.includes(q)).length,room=gk&&gkR&&gkR.o.includes(q)?11:10;if(n>room)return`${q+1}Q에 꼭 뛰기로 한 사람이 ${n}명이라 자리(${room})보다 많아요`}
- const FX=field.filter(n=>wantOf(n)!=null);if(FX.length){const has=sum([0,1,2,3].map(q=>Math.min(gk&&!(gkR&&gkR.o.includes(q))?10:gk?11:10,field.filter(x=>!(ruleOf(x)||{o:[]}).o.includes(q)).length))),use=sum(field.map(n=>wantOf(n)??(ruleOf(n)||{i:[]}).i.length));
+ const FX=field.filter(n=>wantOf(n)!=null);if(FX.length){const has=sum([0,1,2,3].map(q=>Math.min(10,field.filter(x=>!(ruleOf(x)||{o:[]}).o.includes(q)).length-(gkR&&gkR.o.includes(q)?1:0)))),use=sum(field.map(n=>wantOf(n)??(ruleOf(n)||{i:[]}).i.length));
   if(use>has)return`목표를 다 더하면 ${fq(use)}쿼터라 자리(${has}쿼터)보다 많아요. 조금 줄여 주세요`}
  let best=null;for(let t=0;t<120&&!(best&&t>=60);t++){const r=tryAssign(field,gk,st,prev,D.seed*7919+t*104729,forms);if(r&&(!best||r.cost<best.cost))best=r}
  if(!best)return FX.length?'이 목표로는 자리가 딱 안 맞아요. 한두 명만 0.5쿼터 바꿔 보세요':false;D.lineup=best.lineup;D.quota=best.quota;if(DUTY)fillDuties();return true;
@@ -864,7 +869,7 @@ let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads
  * 브라우저(특히 카톡 안 브라우저)가 예전 화면을 들고 있으면 새로고침해도 업데이트가 안 보임.
  * version.txt는 항상 서버에서 새로 받아 지금 화면의 버전과 비교하고, 다르면 주소에 ?v=새버전을 붙여 새로 받음.
  * VER·version.txt는 올릴 때 stamp.py가 채움. */
-const VER='e845227d2a';let VERNEW='',verAt=0;
+const VER='2e85b3d38e';let VERNEW='',verAt=0;
 const verQ=()=>new URLSearchParams(location.search).get('v')||'';
 function goVer(v){const u=new URL(location.href);u.searchParams.set('v',v);if(verQ()===v)u.searchParams.set('t',Date.now());location.replace(u.href)}
 // 막 열린 참이면 바로 넘어가도 됨. 다만 저장 중이거나 이미 뭔가 입력하고 있으면 띠로만 알림
@@ -901,7 +906,7 @@ const chip=r=>r?`<span class="chip ${r}">${RK[r]}</span>`:'<span class="chip N">
 const hm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
 function setSt(cls,txt){$('#st').innerHTML=`<span class="dot ${cls}"></span>${esc(txt)}`;$('#stbar').classList.toggle('show',cls==='err'||!API);
  const x=$('#stx'),save=/저장/.test(txt);clearTimeout(stT);if(cls==='busy'){x.textContent=save?'저장 중…':'불러오는 중…';x.dataset.save=save?'1':''}else if(cls==='on'&&x.dataset.save){x.textContent='저장됨';x.dataset.save='';stT=setTimeout(()=>{x.textContent=''},2500)}else x.textContent='';
- $('#codeBtn').textContent=!API?'로컬 모드':asGuest?'운영진으로 돌아가기':canEdit?'일반회원 보기':'운영진 로그인';$('#mobBtn').hidden=FRAMED||!(canEdit||asGuest)}
+ $('#codeBtn').textContent=!API?'로컬 모드':QK&&MK.open?(asGuest?'고치기':'보기 화면'):asGuest?'운영진으로 돌아가기':canEdit?'일반회원 보기':'운영진 로그인';$('#mobBtn').hidden=FRAMED||!(canEdit||asGuest)}
 let stT=0;
 function showSt(){
  if(!API)return setSt('','config.js에 Apps Script 주소가 없어서 이 브라우저에만 저장돼요');
@@ -1215,7 +1220,7 @@ const PITCH_SVG='<svg viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidde
 function shortName(who){const c={},g=n=>/^[가-힣]{3,4}$/.test(n)?n.slice(/^(황보|남궁|제갈|사공|독고)/.test(n)?2:1):n;new Set(who).forEach(n=>{const k=g(n);c[k]=(c[k]||0)+1});return n=>c[g(n)]>1?n:g(n)}
 function miniBoard(Qr,qi,all,nm0){const F=FORM[Qr.f]||FORM['4231'],sn=nm0||shortName(all.flatMap(q=>q.s.flat()));const txt=Qr.s.map((x,i)=>x.length?F.slots[i][0]+' '+x.join('/'):'').filter(Boolean).join(', ');
  return `<figure class="minif"><figcaption><b>${qi+1}Q</b><span>${F.name}</span></figcaption><div class="mini" role="img" aria-label="${qi+1}쿼터 ${F.name}: ${esc(txt)}">${PITCH_SVG}${F.slots.map(([k,x,y],i)=>{const nm=Qr.s[i]||[];return nm.length?`<span style="left:${x}%;top:${y}%">${nm.map(n=>`<i class="fn">${esc(n)}</i><i class="sn">${esc(sn(n))}</i>`).join('<br>')}</span>`:''}).join('')}</div></figure>`}
-const qTotals=lu=>Object.entries(qOf(lu)).sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(', ');
+const qTotals=(lu,g=gkOf(lu))=>Object.entries(qOf(lu)).sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0])).map(([n,a])=>`${n} ${qTxt(n,a,g)}`).join(', ');
 
 /* ---------- 스쿼드 ---------- */
 function recentForms(){let r=(S.draft.recentForms||[]).filter(k=>FORM[k]);if(!r.length)sortedM().reverse().forEach(m=>(m.lineup||[]).forEach(Qr=>{if(!r.includes(Qr.f))r.push(Qr.f)}));return r.slice(0,5)}
@@ -1223,7 +1228,7 @@ function formOpts(cur){const r=recentForms(),rest=FORMORD.filter(k=>!r.includes(
 let undo=[];let pick=null;
 function snap(){undo.push(JSON.stringify({l:S.draft.lineup,d:S.draft.duties}));if(undo.length>30)undo.shift()}
 function vSquad(){
- const D=S.draft,att=attendees(),q=qOf(D.lineup),st=pstats(),prev=prevInfo(D.date),w=squadWarn(),dis=canEdit?'':'disabled';
+ const D=S.draft,att=attendees(),q=qOf(D.lineup),gq=gkOf(D.lineup),st=pstats(),prev=prevInfo(D.date),w=squadWarn(),dis=canEdit?'':'disabled';
  const memNot=S.players.filter(p=>p.type==='member'&&!att.includes(p.name));
  const mercAll=S.players.filter(p=>p.type==='merc'&&!D.mercs.includes(p.name));
  const names=[...new Set([...(D.gk?[D.gk]:[]),...att,...Object.keys(q)])];
@@ -1240,8 +1245,8 @@ function vSquad(){
  const sn=shortName([...att,...D.lineup.flatMap(q=>q.s.flat())]),boards=()=>!ph?`<div class="sqgrid">${D.lineup.map(board).join('')}</div>`:sqQ!==null?`<div class="sqgrid" data-swipe="sq">${board(D.lineup[sqQ],sqQ)}</div>`:`<div class="q4">${D.lineup.map((Qr,qi)=>{const du=(DUTY&&D.duties[qi])||{};return `<div class="q4b" role="button" tabindex="0" data-a="qz" data-v="${qi}" aria-label="${qi+1}쿼터 크게 보기">${miniBoard(Qr,qi,D.lineup,sn)}<p>벤치 ${esc(att.filter(n=>n!==D.gk&&!Qr.s.flat().includes(n)).map(sn).join(', ')||'없음')}</p>${du.cam||du.ref?`<p>${[du.cam&&'촬영 '+sn(du.cam),du.ref&&'레프리 '+sn(du.ref)].filter(Boolean).map(esc).join(' · ')}</p>`:''}</div>`}).join('')}</div>`;
  const wn=canEdit&&!QK?att.filter(n=>wantOf(n)!=null).length:0,wantCell=(n,g,tg)=>{const r=ruleOf(n)||{i:[],o:[]},o=[];for(let v=r.i.length;v<=4-r.o.length;v+=D.whole?1:.5)o.push(v);return `<td class="num wc"><span class="wt ${g!=null?'on':''}">${g!=null?fq(g):tg!=null?fq(tg):'자동'}<select data-f="want" data-n="${esc(n)}" aria-label="${esc(n)} 목표 쿼터"><option value="">자동으로</option>${o.map(v=>`<option value="${v}" ${v===g?'selected':''}>${fq(v)}쿼터</option>`).join('')}</select></span></td>`};
  const qTable=()=>`<div class="sec"><h3>쿼터별 출전</h3><div class="scroll"><table class="qt"><thead><tr><th>이름</th>${QK?'':'<th class="num">지난<span class="pcx"> 경기</span></th>'}<th class="num">목표</th><th class="q">1Q</th><th class="q">2Q</th><th class="q">3Q</th><th class="q">4Q</th><th class="num">합계</th></tr></thead><tbody>
-  ${sortN.map(n=>{const a=q[n]||[0,0,0,0],t=sum(a),tg=n===D.gk?4:D.quota?.[n];const pv=prev.q[n];const g=wantOf(n),pri=canEdit&&pv!=null&&pv<3;const bad=n!==D.gk&&(g!=null?canEdit&&t!==g:(isMerc(n)&&t<2.5)||(pri&&t<3)||t===0);
-   return `<tr><td>${esc(n)}${n===D.gk?'<span class="tag">GK</span>':''}${isMerc(n)?'<span class="tag m">용병</span>':''}${pri?'<span class="tag">우선</span>':''}</td>${QK?'':`<td class="num">${pv!=null?fq(pv):'-'}</td>`}${canEdit&&!QK&&n!==D.gk&&att.includes(n)?wantCell(n,g,tg):`<td class="num">${g!=null?fq(g):tg!=null?fq(tg):'-'}</td>`}${a.map(v=>`<td class="q">${v?fq(v):'<span class="mute">·</span>'}</td>`).join('')}<td class="num ${bad?'bad':''}"><b>${fq(t)}</b></td></tr>`}).join('')}
+  ${sortN.map(n=>{const a=q[n]||[0,0,0,0],t=sum(a),tg=n===D.gk?(gq[n]?null:4):D.quota?.[n];const pv=prev.q[n];const g=wantOf(n),pri=canEdit&&pv!=null&&pv<3;const bad=n!==D.gk&&(g!=null?canEdit&&t!==g:(isMerc(n)&&t<2.5)||(pri&&t<3)||(t===0&&!gq[n]));
+   return `<tr><td>${esc(n)}${n===D.gk?'<span class="tag">GK</span>':''}${isMerc(n)?'<span class="tag m">용병</span>':''}${pri?'<span class="tag">우선</span>':''}</td>${QK?'':`<td class="num">${pv!=null?fq(pv):'-'}</td>`}${canEdit&&!QK&&n!==D.gk&&att.includes(n)?wantCell(n,g,tg):`<td class="num">${g!=null?fq(g):tg!=null?fq(tg):'-'}</td>`}${a.map((v,i)=>`<td class="q">${v?fq(v):gq[n]&&gq[n][i]?'<span class="mute gkq">GK</span>':'<span class="mute">·</span>'}</td>`).join('')}<td class="num ${bad?'bad':''}"><b>${fq(t)}</b></td></tr>`}).join('')}
   </tbody></table></div>${wn?`<div class="wbar"><span>직접 정한 목표 <b>${wn}명</b></span><button class="btn" data-a="wantClr">모두 자동으로</button><button class="btn pri" data-a="auto">자동 배치</button></div>`:''}
   ${QK?'':'<p class="mute small view-only">필드 10자리 × 4쿼터를 참석자끼리 나눠요.</p>'}</div>`;
  // 일반회원: 스쿼드를 맨 위에, 경기 정보와 이미지·텍스트 버튼은 맨 아래에
@@ -1274,7 +1279,7 @@ function vSquad(){
   <div class="tools sqt"><button class="btn pri" data-a="auto">자동 배치</button><button class="btn" data-a="shuffle">다시 섞기</button><button class="btn" data-a="undo" ${undo.length?'':'disabled'}>되돌리기</button><button class="btn" data-a="clearL">비우기</button><button class="btn" data-a="img">이미지<span class="pcx"> 만들기</span></button><button class="btn" data-a="kakao">카톡 복사</button>${ph?`<button class="btn wbtn" data-a="warnSh" ${some&&w.length?'':'disabled'}>주의 ${some&&w.length||'없음'}</button>`:''}<button class="btn" data-a="mkNew">새로 만들기</button></div>
   ${ph||!some?'':w.length?`<div class="warn"><b>주의할 것 ${w.length}개</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="ok">모든 쿼터가 채워졌어요.</p>'}
   ${ph?`<div class="qbar">${qseg()}</div>`:''}${boards()}${some?qTable():''}`:`<p class="mute small mke">여러 명은 쉼표로 나눠 적거나 명단을 통째로 붙여넣어도 돼요.<br>포지션과 쿼터는 넣은 다음에 눌러서 정할 수도 있어요.</p>`}
-  <p class="mute small mkf">링크로 들어온 사람은 볼 수만 있고, 고치는 건 운영진만 돼요.</p>
+  <p class="mute small mkf">${MK.open?'링크로 들어온 사람은 누구나 보고 고칠 수 있어요.':'링크로 들어온 사람은 볼 수만 있고, 고치는 건 운영진만 돼요.'}</p>
  </section>`}
  return `<section class="band sqs">
   <div class="row sp"><div class="hq"><h2>스쿼드</h2><button class="qm" data-a="ruleHelp" aria-label="자동 배치 규칙 보기">?</button></div><span class="mute small edit-only">${prev.m?`지난 경기 기준: ${esc(fd(prev.m.date))} vs ${esc(prev.m.opp)}`:''}</span></div>
@@ -1304,38 +1309,42 @@ function vSquad(){
 }
 /* ---------- 임시 스쿼드 메이커 (?maker=1) ----------
  * 다른 팀 스쿼드를 급히 짤 때 쓰는 창. 자동 배치·이미지·글 복사는 스쿼드 탭과 같은 코드를 쓰고, 명단만 여기서 직접 적음.
- * 시트 '상대팀' 탭의 (임시 스쿼드) 줄 메모 칸에 하나만 저장. 링크를 아는 사람은 누구나 보고, 고치는 건 운영진 코드가 있는 기기만.
+ * 시트 '상대팀' 탭의 (임시 스쿼드) 줄 메모 칸에 하나만 저장. 링크를 아는 사람은 누구나 보고, Apps Script 3판부터는 누구나 고칠 수 있고(temp), 그 전 판이면 운영진 코드가 있는 기기만.
  * 팀 스쿼드(설정 탭 draft)와 다른 줄이라 서로 덮어쓰지 않음 */
-const MK={txt:null,base:null,at:0};
+const MK={txt:null,base:null,at:0,open:null}; // open: 코드 없이 고칠 수 있는 판인지
 const mkPack=x=>{const d=x.draft,o={};['date','time','venue','opp','team','gk','whole','seed','lineup','quota','want','rules','recentForms'].forEach(k=>{if(d[k]!==undefined)o[k]=d[k]});return{v:1,players:x.players.map(p=>({name:p.name,pos:p.pos,subs:p.subs})),draft:o}};
-const mkOpen=t=>{try{const o=JSON.parse(t);if(o&&o.draft)return norm(o)}catch(e){}return blank()};
+const mkOpen=t=>{try{const o=JSON.parse(t);if(o&&o.draft){const x=norm(o),d=x.draft; // 누구나 쓸 수 있는 칸이라 형식을 한 번 더 맞춤
+ ['time','venue','opp','team','gk'].forEach(k=>d[k]=String(d[k]||'').slice(0,40));if(!/^\d{4}-\d\d-\d\d$/.test(d.date))d.date=today();d.seed=+d.seed||11;d.quota=Object.fromEntries(Object.entries(d.quota).filter(([,v])=>typeof v==='number'));return x}}catch(e){}return blank()};
+async function mkGet(){if(MK.open!==false){const r=await api({action:'temp'});if(r.ok){MK.open=true;return{t:String(r.t||''),ed:true}}if(r.error!=='unknown_action')throw new Error(r.error);MK.open=false}
+ const r=await api({action:'load',key:KEY});if(!r.ok)throw new Error(r.error);REV=r.rev;return{t:mkRow(r),ed:!!r.canEdit}}
 // 받아 온 내용으로 다시 그릴 때 적던 글은 그대로 둠
 function mkDraw(){const i=$('#mkAdd'),v=i?i.value:'',f=i&&document.activeElement===i;render();const n=$('#mkAdd');if(n&&(v||f)){n.value=v;if(f)n.focus()}}
 const mkRow=r=>String(((r.state&&r.state.teams||{})[MKT]||{}).memo||'');
 async function mkLoad(quiet){
  if(!quiet)setSt('busy','시트에서 불러오는 중…');
  try{
-  const r=await api({action:'load',key:KEY});
-  if(!r.ok){if(r.error==='auth'){const had=!!KEY;KEY='';lsSet(KEYK,null);canEdit=asGuest=false;setSt('err','이 사이트는 코드가 있어야 볼 수 있어요');return codeSheet(had?'코드가 맞지 않아요':'지금은 보는 데도 코드가 필요해요')}throw new Error(r.error)}
+  const first=REV===null,ed=canEdit,{t,ed:can}=await mkGet();
   if(dirty>saved||saving)return;
-  const t=mkRow(r),first=REV===null,ed=canEdit;REV=r.rev;MK.at=Date.now();lastAt=new Date();if(!r.canEdit)asGuest=false;canEdit=!!r.canEdit&&!asGuest;
-  if(!quiet&&KEY&&!r.canEdit)toast('코드가 맞지 않아서 보기만 할 수 있어요');
+  if(REV===null)REV=0;MK.at=Date.now();lastAt=new Date();
+  if(first&&MK.open)asGuest=!KEY&&mkOpen(t).players.length>0; // 코드 없이 들어온 사람은 짜 둔 게 있으면 보기부터
+  if(!can)asGuest=false;canEdit=can&&!asGuest;$('.qkb').hidden=!KEY;
+  if(!quiet&&KEY&&!can)toast('코드가 맞지 않아서 보기만 할 수 있어요');
   const nw=first||t!==MK.txt;if(nw){S=mkOpen(t);MK.txt=t;MK.base=JSON.parse(JSON.stringify(S));undo=[]}
   // 시트에 저장하기 전에 이 기기에서 만들던 게 있고 시트가 비어 있으면 한 번만 옮김 (옮기고 나면 기기에서는 지움)
   let mv=false;if(canEdit&&!S.players.length)try{const c=JSON.parse(lsGet(CACHE)||'null');if(c&&c.state&&(c.state.players||[]).length){S=norm(c.state);mv=MK.mv=true;queueSave();toast('이 기기에 있던 스쿼드를 시트로 옮겼어요')}}catch(e){}
   if(nw||mv||ed!==canEdit)mkDraw();
   showSt();
- }catch(e){setSt('err','불러오기 실패 — 인터넷 연결을 확인하고 새로고침을 눌러 주세요')}
+ }catch(e){if(e.message==='auth'){setSt('err','이 사이트는 코드가 있어야 볼 수 있어요');return codeSheet()}setSt('err','불러오기 실패 — 인터넷 연결을 확인하고 새로고침을 눌러 주세요')}
 }
 async function mkPush(){
  if(saving||dirty<=saved)return;saving=true;const seq=dirty;showSt();
  try{
   // 마지막으로 맞춘 지 좀 됐으면 먼저 받아서, 다른 운영진이 고친 것 위에 내가 바꾼 것만 얹음
-  if(Date.now()-MK.at>4000){const r=await api({action:'load',key:KEY});if(!r.ok)throw new Error(r.error);if(!r.canEdit)throw new Error('auth');REV=r.rev;const t=mkRow(r);
-   if(t!==MK.txt){const th=mkOpen(t);S=norm(merge3(MK.base,S,th));MK.base=JSON.parse(JSON.stringify(th));MK.txt=t;mkDraw()}}
-  const t=JSON.stringify(mkPack(S)),r=await api({action:'patch',key:KEY,rev:REV,ops:[{t:'team',name:MKT,x:{age:'',kit:'',memo:t}}]});
-  if(!r.ok)throw new Error(r.error);
-  REV=r.rev;MK.txt=t;MK.base=mkOpen(t);MK.at=Date.now();saved=seq;lastAt=new Date();failTry=0;if(MK.mv){MK.mv=false;lsSet(CACHE,null)}
+  const take=x=>{const th=mkOpen(x);S=norm(merge3(MK.base,S,th));MK.base=JSON.parse(JSON.stringify(th));MK.txt=x;mkDraw()};let t,r;
+  if(MK.open)for(let k=0;;k++){t=JSON.stringify(mkPack(S));r=await api({action:'temp',was:MK.txt,memo:t});if(r.ok){t=r.t;break}if(r.error!=='conflict'||k>3)throw new Error(r.error);take(String(r.t||''))}
+  else{if(Date.now()-MK.at>4000){const g=await mkGet();if(!g.ed)throw new Error('auth');if(g.t!==MK.txt)take(g.t)}
+   t=JSON.stringify(mkPack(S));r=await api({action:'patch',key:KEY,rev:REV,ops:[{t:'team',name:MKT,x:{age:'',kit:'',memo:t}}]});if(!r.ok)throw new Error(r.error);REV=r.rev}
+  MK.txt=t;MK.base=mkOpen(t);MK.at=Date.now();saved=seq;lastAt=new Date();failTry=0;if(MK.mv){MK.mv=false;lsSet(CACHE,null)}
  }catch(e){saving=false;const m=String(e&&e.message||e);if(m==='auth'){canEdit=asGuest=false;saved=dirty;mkDraw();showSt();return toast('수정 권한이 없는 코드예요')}
   if(failTry<4){const w=[2,5,10,20][failTry++];if(failTry===1)setSt('busy','시트에 저장 중… (한 번 더 시도해요)');else setSt('err',`저장 실패 — ${w}초 뒤 다시 시도해요 (${m})`);clearTimeout(timer);timer=setTimeout(push,w*1000);return}
   failTry=0;return setSt('err',`저장 실패 — 새로고침을 누르면 다시 저장해요 (${m})`)}
@@ -1395,20 +1404,20 @@ function ruleSheet(n){const r=ruleOf(n)||{i:[],o:[]},st=i=>r.i.includes(i)?'in':
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="ruleDone">확인</button><button class="btn" data-a="ruleClr" data-n="${esc(n)}" ${r.i.length||r.o.length?'':'disabled'}>규칙 없애기</button></div>
   <p class="mute small foot">쿼터를 누를 때마다 자동 → <b>꼭 뜀</b> → <b>쉼</b> → 자동으로 바뀌어요. 1Q에 늦게 오면 1Q만 쉼, 일찍 가면 4Q만 쉼으로 두고 나머지는 자동으로 두면 돼요. 꼭 뜀은 그 쿼터를 통째로 뛰어요. 규칙 있는 쿼터를 먼저 지키고 나머지 자리를 원래 규칙대로 나눠요. 날짜를 바꾸면 쿼터 규칙은 지워져요.</p>`,false,true)}
 function squadWarn(){
- const D=S.draft,w=[],q=qOf(D.lineup),att=attendees(),prev=prevInfo(D.date);
+ const D=S.draft,w=[],q=qOf(D.lineup),gq=gkOf(D.lineup),att=attendees(),prev=prevInfo(D.date);
  if(att.length-(att.includes(D.gk)?1:0)<10)w.push(`필드 참석자가 ${att.length-(att.includes(D.gk)?1:0)}명이라 10자리를 다 못 채워요`);
  D.lineup.forEach((Qr,qi)=>{const sl=FORM[Qr.f].slots;const filled=Qr.s.filter((x,i)=>x.length&&sl[i][0]!=='GK').length;if(filled<10)w.push(`${qi+1}Q 필드 ${10-filled}자리 비어 있음`);
   const seen={};Qr.s.flat().forEach(n=>{if(seen[n])w.push(`${qi+1}Q에 ${n} 중복`);seen[n]=1});
   if(DUTY){const du=D.duties[qi]||{};[['cam','촬영'],['ref','레프리']].forEach(([k,l])=>{if(du[k]&&seen[du[k]])w.push(`${qi+1}Q ${l} ${du[k]}이(가) 그 쿼터에 출전해요`)});if(du.cam&&du.cam===du.ref)w.push(`${qi+1}Q 촬영과 레프리가 같은 사람이에요`)}});
  att.forEach(n=>{const r=ruleOf(n);
-  if(r){const per=q[n]||[0,0,0,0],off=r.o.filter(i=>per[i]>0),miss=r.i.filter(i=>per[i]<1);
+  if(r){const per=(q[n]||[0,0,0,0]).map((v,i)=>v+(gq[n]?gq[n][i]:0)),off=r.o.filter(i=>per[i]>0),miss=r.i.filter(i=>per[i]<1);
    if(off.length)w.push(`${n}: ${qLab(off)}는 쉬기로 했는데 들어가 있어요`);
    if(miss.length)w.push(`${n}: ${qLab(miss)}에 꼭 뛰기로 했는데 ${miss.some(i=>per[i]>0)?'반만':'안'} 들어가 있어요`)}
   if(n===D.gk)return;const t=tot(q[n]),g=wantOf(n);
   if(g!=null){if(t!==g)w.push(`${n}: 목표 ${fq(g)}쿼터인데 ${fq(t)}쿼터 들어가 있어요`)}
   else if(isMerc(n)&&t<D.mercMin&&!(r&&4-r.o.length<D.mercMin))w.push(`용병 ${n} ${fq(t)}쿼터 — 최소 ${fq(D.mercMin)}쿼터`);
   else if(!r&&prev.q[n]!=null&&prev.q[n]<3&&t<3)w.push(`${n}: 지난 경기 ${fq(prev.q[n])}쿼터였는데 이번에도 ${fq(t)}쿼터`);
-  else if(t===0)w.push(`${n} 출전 0쿼터`)});
+  else if(t===0&&!gq[n])w.push(`${n} 출전 0쿼터`)});
  Object.keys(q).forEach(n=>{if(!att.includes(n)&&n!==D.gk)w.push(`${n}: 참석자 명단에 없음`)});
  // 고정 골키퍼가 빠지는 쿼터(쿼터 규칙)는 골키퍼 자리에 누가 들어갔는지 확인
  const gR=D.gk?ruleOf(D.gk):null;if(gR&&gR.o.length)D.lineup.forEach((Qr,qi)=>{if(!gR.o.includes(qi))return;const sl=FORM[Qr.f].slots,g=Qr.s[sl.findIndex(x=>x[0]==='GK')]||[];
@@ -1449,7 +1458,7 @@ function kakaoText(){
  D.lineup.forEach((Qr,qi)=>{const sl=FORM[Qr.f].slots;const by={FW:[],MF:[],DF:[],GK:[]};Qr.s.forEach((x,i)=>{if(x.length)by[GROUP[sl[i][0]]].push(`${sl[i][0]} ${x.join('/')}`)});
   const on=new Set(Qr.s.flat());const bench=att.filter(n=>n!==D.gk&&!on.has(n));
   L.push('',`[${qi+1}Q] ${FORM[Qr.f].name}`);['FW','MF','DF','GK'].forEach(g=>{if(by[g].length)L.push(`${GKO[g]}: ${by[g].join(', ')}`)});if(bench.length)L.push(`벤치: ${bench.join(', ')}`);if(DUTY){const du=D.duties[qi]||{};const t=[du.cam?`촬영 ${du.cam}`:'',du.ref?`레프리 ${du.ref}`:''].filter(Boolean).join(' · ');if(t)L.push(t)}});
- L.push('','[출전 쿼터] '+Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0])).map(([n,a])=>`${n} ${fq(sum(a))}`).join(' · '));
+ const gq=gkOf(D.lineup);L.push('','[출전 쿼터] '+Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0])).map(([n,a])=>`${n} ${qTxt(n,a,gq)}`).join(' · '));
  return L.join('\n');
 }
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
@@ -1459,7 +1468,7 @@ function nameTag(x,n,cx,cy,sz,mw){const b=imgBorn(n),f=(w,s)=>`${w} ${s}px ${FF}
  const col=x.fillStyle,l=cx-(a+c)/2;x.textAlign='left';x.font=f(700,sz);x.fillText(n,l,cy);if(b){x.fillStyle='#5f656d';x.font=f(500,sz*.74);x.fillText(b,l+a+sz*.2,cy+.5);x.fillStyle=col}x.textAlign='center'}
 async function makeImage(){
  try{await document.fonts.ready}catch(e){}
- const D=S.draft,att=attendees(),q=qOf(D.lineup),F=FF;await fontsFor(JSON.stringify(D)+att.join('')+TEAM.name+'쿼터벤치촬영레프리물담당골키퍼용병0123456789·:()');
+ const D=S.draft,att=attendees(),q=qOf(D.lineup),gq=gkOf(D.lineup),F=FF;await fontsFor(JSON.stringify(D)+att.join('')+TEAM.name+'쿼터벤치촬영레프리물담당골키퍼용병0123456789·:()');
  const EX=DUTY&&D.duties.some(x=>x.cam||x.ref)?28:0,W=1200,PW=570,PH=500,HD=112,GP=20,names=Object.entries(q).sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0]));
  const rowsT=Math.ceil(names.length/5),H=HD+GP+2*(PH+56+EX)+40+rowsT*32+24;
  const K=2,c=document.createElement('canvas');c.width=W*K;c.height=H*K;const x=c.getContext('2d');x.scale(K,K); // 두 배 크기로 그려서 확대하거나 고해상도 화면에서도 글씨가 또렷하게
@@ -1477,7 +1486,7 @@ async function makeImage(){
   const on=new Set(Qr.s.flat());let bt='벤치 '+(att.filter(n=>n!==D.gk&&!on.has(n)).join(', ')||'없음');x.textAlign='left';x.fillStyle='#5f656d';x.font=`500 18px ${F}`;while(x.measureText(bt).width>PW-8&&bt.length>4)bt=bt.slice(0,-2)+'…';x.fillText(bt,ox+4,oy+PH+24);if(EX){const du=D.duties[qi]||{};let dt=[du.cam?`촬영 ${du.cam}`:'',du.ref?`레프리 ${du.ref}`:''].filter(Boolean).join('  ·  ');x.fillStyle='#15171a';x.fillText(dt,ox+4,oy+PH+52)}
  });
  let y=HD+GP+2*(PH+56+EX)+16;x.fillStyle='#15171a';x.font=`700 22px ${F}`;x.textAlign='left';x.fillText('출전 쿼터',GP+4,y);y+=36;x.font=`500 19px ${F}`;
- names.forEach(([n,a],i)=>{x.fillStyle=isMerc(n)?ACC:'#15171a';const b=imgBorn(n);x.fillText(`${n}${b?' '+b:''}  ${fq(sum(a))}`,GP+4+(i%5)*232,y+Math.floor(i/5)*32)});
+ names.forEach(([n,a],i)=>{x.fillStyle=isMerc(n)?ACC:'#15171a';const b=imgBorn(n);x.fillText(`${n}${b?' '+b:''}  ${qTxt(n,a,gq)}`,GP+4+(i%5)*232,y+Math.floor(i/5)*32)});
  return c;
 }
 async function imgSheet(){
@@ -2051,7 +2060,7 @@ const A={
  // 모바일 보기(PC에서만 버튼이 보임): 같은 사이트를 폰 크기 창에 띄움. 창 안에서 고친 것도 그대로 저장됨
  mobView:()=>mobOpen(),mobW:t=>mobSize(+t.dataset.v),mobX:()=>mobClose(),
  // 일반회원 보기 ↔ 운영진으로 돌아가기
- viewAs:()=>{asGuest=!asGuest;canEdit=!asGuest;closeSheet();render();showSt();toast(asGuest?'일반회원에게 보이는 화면이에요':'운영진 화면으로 돌아왔어요')},
+ viewAs:()=>{asGuest=!asGuest;canEdit=!asGuest;closeSheet();render();showSt();if(!(QK&&MK.open))toast(asGuest?'일반회원에게 보이는 화면이에요':'운영진 화면으로 돌아왔어요')},
  setKey:()=>{const v=$('#k_in').value.trim();if(!v)return;asGuest=false;KEY=v;lsSet(KEYK,v);closeSheet();load()},
  logout:()=>{KEY='';lsSet(KEYK,null);lsSet(GUESTK,'1');canEdit=asGuest=false;REV=null;closeSheet();render();load()},
  iamStaff:()=>codeSheet(''),
@@ -2110,7 +2119,7 @@ const A={
  mkDel:t=>{const D=S.draft,n=t.dataset.n;snap();S.players=S.players.filter(p=>p.name!==n);['want','quota','rules'].forEach(k=>{if(D[k])delete D[k][n]});if(D.gk===n)D.gk='';D.lineup.forEach(q=>q.s=q.s.map(a=>a.filter(z=>z!==n)));undo=[];commit()},
  mkNew:()=>openSheet(`<h3>새로 만들기</h3><p style="margin:8px 0 0">스쿼드는 하나만 저장돼요. 새로 만들면 지금 짜 둔 건 지워져요.</p><div class="row fill" style="margin-top:16px"><button class="btn" data-a="mkGo" data-v="keep">지금 명단 그대로</button><button class="btn pri" data-a="mkGo">빈 명단으로</button></div>`,false,true),
  mkGo:t=>{const D=S.draft,k=t.dataset.v==='keep',pl=JSON.parse(JSON.stringify(S.players)),f=D.lineup.map(x=>x.f),keep=k?{team:D.team,gk:D.gk,whole:D.whole,want:{...D.want}}:{};S=blank();if(k)S.players=pl;Object.assign(S.draft,keep);if(k)S.draft.lineup=f.map(x=>({f:x,s:FORM[x].slots.map(()=>[])}));undo=[];sqQ=null;closeSheet();commit();window.scrollTo(0,0)},
- mkLink:()=>copyText(location.origin+location.pathname+'?maker=1'),
+ mkLink:()=>copyText(new URL('squad',location.href.split('?')[0]).href),
  warnSh:()=>{const w=squadWarn();openSheet(`<h3>주의할 것 ${w.length}개</h3><ul class="wul">${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="row" style="margin-top:14px"><button class="btn" data-a="close">닫기</button></div>`,false,true)},
  newMerc:()=>{const n=$('#newMerc').value.trim();if(!n)return;closeSheet();const isNew=!P(n);if(isNew)S.players.push({name:n,type:'merc',pos:'',subs:[],memo:''});else if(!isMerc(n)){ensureDate(S.draft.date)[n]='O';commit();return}if(!S.draft.mercs.includes(n))S.draft.mercs.push(n);S.draft.sample=false;commit();if(isNew)A.editP({dataset:{n,sq:'1'}})},
  ruleP:t=>ruleSheet(t.dataset.n),
@@ -2145,7 +2154,7 @@ const A={
    ['작전 카드','경기 중에 외칠 약속이에요. 바뀌는 멘탈리티와 팀 지시가 같이 보여요.']
   ].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <div class="row" style="margin-top:14px"><button class="btn" data-a="close">닫기</button></div>`,false,true),
- ruleHelp:()=>openSheet(`<h3>자동 배치 규칙</h3><dl class="rh">${(QK?[['쿼터','정한 사람은 그만큼 뛰고, 자동인 사람이 남는 시간을 똑같이 나눠요.'],['꼭 뜀·쉼','이름을 누르면 쿼터마다 정할 수 있어요. 가장 먼저 지켜요.'],['포지션','되도록 주 포지션에서 한 쿼터는 뛰게 해요. 안 정하면 빈자리에 넣어요.'],['골키퍼','고른 한 명이 4쿼터를 다 뛰어요. 이름을 눌러 쉼으로 두면 그 쿼터는 다른 사람이 들어가요.'],['반쿼터',"둘이 한 자리를 나눠 뛰어요. '반쿼터 없이'를 켜면 안 써요."]]:[
+ ruleHelp:()=>openSheet(`<h3>자동 배치 규칙</h3><dl class="rh">${(QK?[['쿼터','정한 사람은 그만큼 뛰고, 자동인 사람이 남는 시간을 똑같이 나눠요.'],['꼭 뜀·쉼','이름을 누르면 쿼터마다 정할 수 있어요. 가장 먼저 지켜요.'],['포지션','되도록 주 포지션에서 한 쿼터는 뛰게 해요. 안 정하면 빈자리에 넣어요.'],['골키퍼','고른 한 명이 4쿼터를 다 뛰어요. 이름을 눌러 쉼으로 두면 그 쿼터는 다른 사람이 들어가요. 네 쿼터를 다 보는 키퍼가 아니면 키퍼 본 쿼터는 안 세요.'],['반쿼터',"둘이 한 자리를 나눠 뛰어요. '반쿼터 없이'를 켜면 안 써요."]]:[
    ['먼저',"이름을 눌러 정한 '꼭 뜀'과 '쉼'부터 지켜요."],
    ['목표','맨 아래 표에서 목표를 직접 정한 사람은 그만큼 뛰어요. 나머지 사람이 남는 시간을 나눠요.'],
    ['회원','지난 경기에 3쿼터를 못 뛴 사람, 시즌 평균이 적은 사람 순으로 더 뛰어요.'],
@@ -2153,6 +2162,7 @@ const A={
    ['인원','사람이 많으면 모두 똑같이 나눠요. 용병이 회원보다 많이 뛰지 않아요.'],
    ['반쿼터',"둘이 한 자리를 나눠 뛰고, 되도록 2~4쿼터에 넣어요. '반쿼터 없이'를 켜면 안 써요."],
    ['포지션','되도록 주 포지션에서 한 쿼터는 뛰게 하고, 안 되면 부 포지션에 넣어요. 등록을 안 했으면 지난 스쿼드를 따라요.'],
+   ['골키퍼','네 쿼터를 다 보는 키퍼가 아니면, 키퍼 본 쿼터는 출전 쿼터로 안 세요.'],
    ['좌우','센터백, 중앙 미드, 투톱은 지난 스쿼드에서 자주 뛴 쪽에 넣어요.'],
    ...(DUTY?[['촬영','4쿼터 모두 쉬는 사람이 맡아요. 운영진이 먼저예요.'],['레프리','2쿼터와 4쿼터에 쉬는 사람이 맡아요.']]:[])
   ]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="mute small" style="margin:14px 0 0">배치한 뒤 자리를 누르면 직접 바꿀 수 있어요.</p>
